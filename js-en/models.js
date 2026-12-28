@@ -25,7 +25,7 @@ const treeG=(g,x,z,s=1,k=0)=>{g.push(x,0,z,hsh(x,z)*6,s);if(k===0){g.cyl(0,-.1,0
   else if(k===1){g.cyl(0,-.1,0,.06,.04,.35,5,'#4e3524',3,0);for(let i=0;i<4;i++)g.cyl(0,.18+i*.25,0,.36-i*.08,i===3?0:.08,.36,7,i%2?'#2f5f38':'#28543a',0,0)}
   else{g.cyl(0,-.1,0,.04,.03,.75,5,'#d8d3c4',0,0);g.blob(0,.85,0,.22,.4,.22,'#7d9c35',8,4);g.blob(.1,.6,.05,.17,.2,.17,'#8aa83c',8,5)}g.pop()};
 const merlons=(g,w,d,y,c,s=.13)=>{const nx=Math.round(w/(s*2)),nz=Math.round(d/(s*2));for(let i=0;i<nx;i++){const x=-w/2+w*(i+.5)/nx;g.box(x,y,d/2-s/2,s,s,s,c,1);g.box(x,y,-d/2+s/2,s,s,s,c,1)}for(let i=0;i<nz;i++){const z=-d/2+d*(i+.5)/nz;g.box(w/2-s/2,y,z,s,s,s,c,1);g.box(-w/2+s/2,y,z,s,s,s,c,1)}};
-const towerG=(g,x,z,r,h,c,cap,capc)=>{g.push(x,0,z);g.cyl(0,-.4,0,r*1.15,r,.6,10,P.st2,1,0);g.cyl(0,.1,0,r,r*.94,h,10,c,1);g.cyl(0,h,0,r*.94,r*1.2,.14,10,c,1,0);g.cyl(0,h+.14,0,r*1.2,r*1.2,.12,10,c,1);
+let towerG=(g,x,z,r,h,c,cap,capc)=>{g.push(x,0,z);g.cyl(0,-.4,0,r*1.15,r,.6,10,P.st2,1,0);g.cyl(0,.1,0,r,r*.94,h,10,c,1);g.cyl(0,h,0,r*.94,r*1.2,.14,10,c,1,0);g.cyl(0,h+.14,0,r*1.2,r*1.2,.12,10,c,1);
   if(cap)g.cyl(0,h+.26,0,r*1.32,0,r*2.3,10,capc||P.sl,2,0);else for(let i=0;i<8;i++){const a=i/8*6.283;g.push(Math.cos(a)*r*1.08,h+.26,Math.sin(a)*r*1.08,-a);g.box(0,0,0,.09,.13,.15,c,1);g.pop()}
   for(const yy of[h*.45,h*.8])for(let i=0;i<4;i++){const a=i*1.571+.4;g.push(Math.cos(a)*r*.97,yy,Math.sin(a)*r*.97,-a+1.571);g.box(0,0,0,.05,.2,.05,P.dk);g.pop()}g.pop()};
 const animal=(g,x,z,r,c,c2,s=1)=>{g.push(x,0,z,r,s);g.box(0,.12,0,.14,.14,.28,c);g.box(0,.2,.18,.09,.1,.12,c2);for(const a of[-1,1])for(const b of[-1,1])g.box(a*.045,0,b*.1,.035,.13,.035,c2);g.pop()};
@@ -275,4 +275,5 @@ const geoCache={};
 function bgeo(t,l,v=0,o=0){if(o&&!['castle','hall','barracks','tower','port','outpost','market','archery','arena'].includes(t))o=0;const k=t+l+'_'+(t==='house'||t==='farm'?v||0:0)+'_'+o;return geoCache[k]||(geoCache[k]=(()=>{const g=new Geo(),pl=P.lap;g.rec=[];if(o>1)P.lap=REALMS[o-2].c;if(t==='wall'||t==='gate')wallPiece(g,l,5,t==='gate');else MODEL[t](g,l,v);P.lap=pl;const q=g.build();q.flags=g.rec;return q})())}
 const bico=(t,l=0)=>Thumb('b'+t+l,()=>{const g=new Geo();if(t==='road'||t==='paved'||t==='bridge')RM[t](g);else if(t==='wall'){for(const x of[-1,0,1]){g.push(x,0,0);wallPiece(g,l,5);g.pop()}}else if(t==='gate')wallPiece(g,l,5,1);else MODEL[t](g,l,t==='farm'?0:1);return g},t==='castle'?1.15:1.05,208).u;
 const rico=r=>Thumb('r'+r,()=>{const g=new Geo();g.ao=0;RM[r](g);return g},1.08);
-const uico=u=>Thumb('u'+u,()=>{const g=new Geo();g.ao=0;g.push(0,0,0,.35);UM[u](g);g.pop();return g},1.16,176).u;
+const UMI={}; // figure senza asta lunga per le icone
+const uico=u=>Thumb('u'+u,()=>{const g=new Geo();g.ao=0;g.push(0,0,0,.35);(UMI[u]||UM[u])(g);g.pop();return g},1.16,176).u;

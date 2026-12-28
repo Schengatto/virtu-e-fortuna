@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.6';
+const VER = '0.7';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -166,11 +166,12 @@ const FOES = {
   pirate:{n:"Pirates",c:'#1f1b1d',mix:[['pirate',.75],['pirgun',.25]],cost:1.5,sea:1,aim:['port','store','market','fisher','bank'],txt:"Black sails on the horizon."},
   realm:{n:"Army",c:'#7a2f8f',sea:1,mix:[['kspear',.3],['ksword',.3],['karch',.22],['kknight',.12],['kcata',.06]],cost:1.9,aim:['castle'],txt:"A regular army with artillery lands and marches on the castle."}
 };
+const GAPMIN = 720; // mai più di un attacco ogni due anni di gioco
 const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, ai: velocità dei rivali, up: costi di mantenimento, st: scorte iniziali
-  pace:{n:"Easy",d:"Rare, weak attacks, slow rivals, full coffers and holds. For learning or building in peace.",first:1300,gap:560,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
-  norm:{n:"Normal",d:"A balance of economy and defence. Rivals grow at your pace.",first:1170,gap:420,k:.8,gold:2200,ai:1,up:1,st:1},
-  hard:{n:"Hard",d:"Stronger, more frequent enemies, fewer supplies, higher costs and enterprising rivals.",first:1110,gap:320,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
-  epic:{n:"Legendary",d:"Once the three years of peace are over, assaults never let up and rivals race ahead. Every coin counts.",first:1080,gap:240,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
+  pace:{n:"Easy",d:"Rare, weak attacks, slow rivals, full coffers and holds. For learning or building in peace.",first:1500,gap:1260,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
+  norm:{n:"Normal",d:"A balance of economy and defence. Rivals grow at your pace.",first:1260,gap:1020,k:.8,gold:2200,ai:1,up:1,st:1},
+  hard:{n:"Hard",d:"Stronger enemies, fewer supplies, higher costs and enterprising rivals.",first:1170,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
+  epic:{n:"Legendary",d:"Once the three years of peace are over, attacks hit very hard and rivals race ahead. Every coin counts.",first:1110,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
 };
 const START = {wood:40,planks:80,stone:45,bricks:10,tools:24,fish:60,meat:15,bread:35}; // la stiva della nave
 
@@ -208,5 +209,5 @@ const GOALS = [
 ];
 const GOALS_V1 = ['Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','Cinquanta anime','Pietra e mattoni','Pronti a difendersi','Pane quotidiano','La prima evoluzione','Respingi gli assalitori','Bisogni degli artigiani','Fuoco e ferro','Mura di pietra','L’età dei mercanti','Signori della guerra','La corona'];
 const GOALS_V2 = ['Un tetto e un focolare', 'Il mare provvede', 'Dal bosco alle assi', 'Cinquanta anime', 'Pietra e mattoni', 'Pronti a difendersi', 'La casa del borgomastro', 'Pane quotidiano', 'La prima evoluzione', 'Respingi gli assalitori', 'Oltre il mare', 'La prima colonia', 'Bisogni degli artigiani', 'Il municipio', 'Fuoco e ferro', 'Una mano tesa', 'Mura di pietra', 'L’età dei mercanti', 'Signori della guerra', 'La corona'];
-const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':"normal"},m=s=>(s/60).toFixed(1).replace('.0','')+' min';return`<p>${d.d}</p><dl>${[["Initial peace","3 years"],["First attack","after "+m(d.first)],["Later attacks","every "+m(d.gap)],["Enemy strength",pc(d.k,n.k)],["Rival growth",pc(d.ai,n.ai)],["Starting coins",d.gold],["Goods in the hold",pc(d.st,n.st)],["Running costs",pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
+const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':"normal"},m=s=>(s/60).toFixed(1).replace('.0','')+' min';return`<p>${d.d}</p><dl>${[["Initial peace","3 years"],["First attack","after "+(d.first/360).toFixed(1).replace('.0','')+" years"],["Later attacks","every "+(d.gap/360).toFixed(1).replace('.0','')+" years or so"],["Enemy strength",pc(d.k,n.k)],["Rival growth",pc(d.ai,n.ai)],["Starting coins",d.gold],["Goods in the hold",pc(d.st,n.st)],["Running costs",pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
 const GID = ['Terra!','La casa comune','Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','La scuola d’abaco','Pietra e mattoni','Il mastio','Cinquanta anime','Pronti a difendersi','La casa del borgomastro','Mercanti di mare','Pane quotidiano','La prima evoluzione','Lume dell’ingegno','Respingi gli assalitori','Oltre il mare','La prima colonia','Bisogni degli artigiani','Il municipio','Fuoco e ferro','Una mano tesa','Vie lastricate','Mura di pietra','L’età dei mercanti','Un genio a corte','Signori della guerra','La corona']; // nomi fissi degli obiettivi per i salvataggi, uguali in ogni lingua
