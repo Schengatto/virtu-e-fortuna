@@ -1,0 +1,12 @@
+{
+  "name": "virtu-e-fortuna",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gioco di strategia 3D nel browser ambientato nel Rinascimento italiano",
+  "scripts": {
+    "build": "node i18n/build.js && node tools/sw.js",
+    "check": "node i18n/build.js -v",
+    "start": "npx --yes serve ."
+  },
+  "devDependencies": { "acorn": "^8.0.0", "acorn-walk": "^8.0.0" }
+}

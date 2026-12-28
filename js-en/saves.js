@@ -1,0 +1,56 @@
+// Salvataggi: slot nel localStorage del browser, automatici a rotazione, esportazione e importazione su file
+const SLOTS=['1','2','3','4','5','6'], SKEY={auto:'bc_save',back:'bc_back',prev:'bc_prev'}; // bc_save resta la chiave storica dell'automatico
+const skey=k=>SKEY[k]||'bc_slot_'+k;
+const Store={get(k){try{return JSON.parse(localStorage.getItem(skey(k)))}catch(e){return null}},set(k,o){try{localStorage.setItem(skey(k),JSON.stringify(o));return''}catch(e){return e?.name==='QuotaExceededError'?"the browser storage is full: delete or export a slot":"the browser does not allow saving: export the game to a file"}},del(k){try{localStorage.removeItem(skey(k))}catch(e){}}};
+let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')||null;if(UI.saveOpen)UI.saves()}catch(e){}})();
+function shotOf(){try{rend.render(sc,cam);const c=document.createElement('canvas');c.width=192;c.height=112;const w=cv.width,h=cv.height,r=Math.min(w/192,h/112);c.getContext('2d').drawImage(cv,(w-192*r)/2,(h-112*r)/2,192*r,112*r,0,0,192,112);return c.toDataURL('image/jpeg',.62)}catch(e){return''}}
+const metaOf=()=>({n:S.name,p:Math.round(POP()),h:HL(),y:year(),s:season(),d:S.diff,m:Math.round(S.time/60),g:Math.round(S.gold)});
+function record(shot){return{app:'borgo-e-corona',t:Date.now(),m:metaOf(),i:shot?shotOf():'',j:pack()}}
+const gid=j=>{try{return JSON.parse(j).gid||''}catch(e){return''}};
+function saveGame(force){if(!PLAY||S.demo||S.over)return'';const old=Store.get('auto'),o=record(1);
+  // un'altra partita nell'automatico non va persa: passa a "partita precedente"; ogni 5 minuti si tiene una copia di riserva
+  if(old&&gid(old.j)!==(S.gid||''))Store.set('prev',old);else if(old&&(Date.now()-(Store.get('back')?.t||0)>3e5||gid(Store.get('back')?.j)!==(S.gid||'')))Store.set('back',old);
+  let e=Store.set('auto',o);if(e){Store.del('back');e=Store.set('auto',o)}
+  if(CLOUD&&(force||Date.now()-(saveGame.c||0)>60000)&&!saveGame.b){saveGame.c=Date.now();saveGame.b=1;CLOUD.set({t:o.t,j:o.j}).catch(()=>{}).finally(()=>saveGame.b=0)}
+  if(e&&!saveGame.w){saveGame.w=1;emit(e[0].toUpperCase()+e.slice(1)+'.','bad')}return e}
+function autoRec(){const l=Store.get('auto'),c=cloudSave;return!l?.j?c:!c?.j?l:c.t>l.t+2000?c:l}
+const bestSave=()=>autoRec()?.j;
+// un file importato è dato estraneo: si accettano solo chiavi, parole semplici e numeri previsti
+function checkSave(j){if(typeof j!=='string'||j.length>3e6)throw 0;const d=JSON.parse(j);if(!d||(d.v!==1&&d.v!==2)||!Number.isFinite(d.seed)||!Array.isArray(d.b)||!Array.isArray(d.road)||!Object.hasOwn(DIFF,d.diff)||typeof d.name!=='string'||d.name.length>40)throw 0;
+  const walk=(o,k)=>{if(typeof o==='string'){if(k!=='name'&&!/^\w{0,24}$/.test(o))throw 0}else if(o&&typeof o==='object')for(const q in o){if(!Array.isArray(o)&&(!/^\w{1,24}$/.test(q)||q==='__proto__'||q==='constructor'))throw 0;walk(o[q],q)}};walk(d,'');
+  if((d.founded===undefined&&!d.b.some(b=>b[1]==='castle'))||(d.founded&&!d.b.length)||d.b.some(b=>!Object.hasOwn(B,b[1]))||(d.u||[]).some(u=>!Object.hasOwn(U,u[0])))throw 0;return d}
+function parseImport(txt){txt=txt.trim();let o;try{o=JSON.parse(txt)}catch(e){o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(txt),c=>c.charCodeAt(0))))}
+  const j=typeof o.j==='string'?o.j:JSON.stringify(o),d=checkSave(j);let hall=(d.b.find(b=>b[1]==='hall')||[])[5];hall=Number.isInteger(hall)?hall+1:d.founded===undefined?1:0;const N0=v=>Number.isFinite(+v)?Math.round(+v):0;
+  return{app:'borgo-e-corona',t:Number.isFinite(o.t)?o.t:Date.now(),i:typeof o.i==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.i)&&o.i.length<6e4?o.i:'',j,m:{n:d.name,p:(Array.isArray(d.pop)?d.pop:[]).reduce((a,b)=>a+N0(b),N0(d.camp||0)),h:hall,y:year(N0(d.time)),s:Math.floor(N0(d.time)/SEASON_LEN)%4,d:d.diff,m:Math.round(N0(d.time)/60),g:N0(d.gold)}}}
+const fromJ=r=>{if(!r?.j)return null;if(r.m)return r;try{return{...parseImport(r.j),t:r.t}}catch(e){return null}};
+const recOf=k=>k==='now'?record(1):k==='auto'?fromJ(autoRec()):fromJ(Store.get(k));
+function loadRec(r){if(!r?.j)return"save not found";if(PLAY&&!S.over)saveGame();try{load(r.j);startPlay();return''}catch(e){console.error(e);showTitle();return"this save is damaged"}}
+const fileName=r=>'Virtù e Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||"game")+" - year "+r.m.y+'.json';
+const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+async function exportRec(k){const r=recOf(k);if(!r)return;const note=t=>{UI.svNote=t;UI.saves()};
+  if(DL)try{await DL.save({filename:fileName(r),data:JSON.stringify(r)});return note("Game exported: keep the file, you can import it on any device.")}catch(e){if(e?.code==='declined')return note("Export cancelled.");if(e?.code==='rate_limited')return note("A request is already open: try again shortly.")}
+  UI.svCode=b64(JSON.stringify(r));note("The file cannot be downloaded here: copy the code below, it works as a save.")}
+function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote="File not recognised: it must be a Virtù e Fortuna save.";sfx('err');return UI.saves()}
+  const k=SLOTS.find(k=>!Store.get(k));if(!k){UI.svImp=r;UI.svNote="“"+r.m.n+"” is valid but the slots are full: choose where to put it with “Replace”, or load it right away.";return UI.saves()}
+  const e=Store.set(k,r);UI.svNote=e?e[0].toUpperCase()+e.slice(1)+'.':"“"+r.m.n+"” imported into slot "+k+'.';sfx(e?'err':'up');UI.saves()}
+UI.saves=function(){this.saveOpen=1;const play=PLAY&&!S.over,ask=this.svAsk||'';
+  const row=(k,t)=>{const r=recOf(k),man=!SKEY[k],bt=(a,l,c='',q=a+k)=>`<button data-a="sv" data-v="${a}" data-k="${k}" class="${c}">${ask===q?"Are you sure?":l}</button>`;if(!r)return man?`<div class="slot emp"><div class="sh"></div><div class="f"><b>Slot ${k}</b><br><small>Empty</small></div>${this.svImp?bt('put',"Put here",'pri'):play?bt('save',"Save here",'pri'):''}</div>`:'';
+    const m=r.m;return`<div class="slot"><div class="sh">${r.i?`<img src="${r.i}" alt="">`:''}</div><div class="f"><b>${esc(m.n)}</b> <small>${t}</small><br><small>${SEASONS[m.s]||''} ${+m.y}, ${+m.p} inhabitants, town hall ${+m.h}, ${DIFF[m.d].n.toLowerCase()}<br>${new Date(r.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}, ${+m.m} min played</small></div><div class="sb">${this.svImp&&man?bt('put',"Replace",'pri'):bt('load',"Load",'pri')}${play&&man&&!this.svImp?bt('save',"Overwrite"):''}${bt('exp',"Export")}${man||k==='prev'?bt('del',"Delete"):''}</div></div>`};
+  const y=$('modal').firstElementChild.scrollTop;this.modal(`<h2>Saved games</h2><p>${play?"Slots stay in this browser. ":"Choose where to resume. "}To change device, or to be safe, export the file.</p>${this.svNote?`<p class="box" role="status"><b>${esc(this.svNote)}</b></p>`:''}
+  <div class="act">${play?"<button data-a=\"sv\" data-v=\"exp\" data-k=\"now\">Export the current game</button>":''}<button data-a="sv" data-v="file">Import from file</button>${this.svImp?"<button class=\"pri\" data-a=\"sv\" data-v=\"impl\">Load the imported one now</button>":''}</div>
+  ${SLOTS.map(k=>row(k,'slot '+k)).join('')}<h3 class="svh">Automatic</h3>${row('auto',"latest automatic")}${row('back',"backup copy")}${row('prev',"previous game")}${recOf('auto')?'':"<p>The game saves itself every 30 seconds.</p>"}
+  <details ${this.svCode?'open':''}><summary>Code to copy or paste</summary><textarea id="code" spellcheck="false" aria-label="Game code"></textarea><div class="act"><button data-a="sv" data-v="cpy">Copy</button><button data-a="sv" data-v="pst">Import from code</button></div></details><div class="act"><button data-a="sv" data-v="close">${play?"Back to the game":"Close"}</button></div>`);
+  if(this.svCode)$('code').value=this.svCode;$('modal').firstElementChild.scrollTop=y};
+function svAct(v,k){const sure=()=>{const q=v+k;if(UI.svAsk===q){UI.svAsk='';return 1}UI.svAsk=q;UI.saves();return 0};
+  const done=t=>{UI.svNote=t;UI.saves()};
+  if(v==='close'){UI.saveOpen=0;UI.svNote=UI.svCode=UI.svAsk='';UI.svImp=null;UI.closeM();if(!PLAY)contBtn();else if(S.over)UI.end(0);return}
+  if(v==='file'){const f=$('impf');f.value='';return f.click()}
+  if(v==='exp')return exportRec(k);
+  if(v==='save'){if(Store.get(k)&&!sure())return;const e=Store.set(k,record(1));sfx(e?'err':'goal');return done(e?e[0].toUpperCase()+e.slice(1)+'.':"Saved in slot "+k+'.')}
+  if(v==='put'){if(Store.get(k)&&!sure())return;const e=Store.set(k,UI.svImp);if(!e)UI.svImp=null;return done(e?e[0].toUpperCase()+e.slice(1)+'.':"Imported into slot "+k+'.')}
+  if(v==='del'){if(!sure())return;Store.del(k);return done("Save deleted.")}
+  if(v==='load'||v==='impl'){const r=v==='impl'?UI.svImp:recOf(k);UI.saveOpen=0;UI.svNote=UI.svCode=UI.svAsk='';UI.svImp=null;UI.closeM();const e=loadRec(r);if(e){UI.svNote=e[0].toUpperCase()+e.slice(1)+'.';UI.saves()}else emit("Game loaded.",'good');return}
+  if(v==='cpy'){const t=$('code');if(!t.value&&PLAY)t.value=b64(JSON.stringify(record(0)));t.select();navigator.clipboard?.writeText(t.value).then(()=>{UI.svCode='';done("Code copied.")},()=>{});return}
+  if(v==='pst')return importTxt($('code').value)}
+$('impf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>4e6)return importTxt('');f.text().then(importTxt)});
+{const m=$('modal');m.addEventListener('dragover',e=>{if(UI.saveOpen)e.preventDefault()});m.addEventListener('drop',e=>{if(!UI.saveOpen)return;e.preventDefault();e.dataTransfer.files[0]?.text().then(importTxt)})}

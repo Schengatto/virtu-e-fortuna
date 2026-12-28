@@ -1,0 +1,199 @@
+// Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
+const RES = {
+  wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
+  clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
+  fish:{n:"Fish",g:"Food",p:5}, meat:{n:"Game",g:"Food",p:7}, grain:{n:"Grain",g:"Larder",p:4}, flour:{n:"Flour",g:"Larder",p:6},
+  bread:{n:"Bread",g:"Food",p:7}, cheese:{n:"Cheese",g:"Food",p:8}, salt:{n:"Salt",g:"Larder",p:8}, hops:{n:"Hops",g:"Larder",p:5},
+  beer:{n:"Beer",g:"Larder",p:10}, grapes:{n:"Grapes",g:"Larder",p:6}, wine:{n:"Wine",g:"Larder",p:15}, spice:{n:"Spices",g:"Larder",p:24},
+  wool:{n:"Wool",g:"Goods",p:6}, cloth:{n:"Cloth",g:"Goods",p:12}, hides:{n:"Hides",g:"Goods",p:8}, clothes:{n:"Velvets",g:"Goods",p:24},
+  wax:{n:"Wax",g:"Goods",p:8}, candles:{n:"Candles",g:"Goods",p:16}, jewels:{n:"Jewellery",g:"Goods",p:52}, art:{n:"Works of art",g:"Goods",p:64}, books:{n:"Printed books",g:"Goods",p:44},
+  ore:{n:"Iron ore",g:"Metals",p:7}, coal:{n:"Coal",g:"Metals",p:6}, iron:{n:"Iron",g:"Metals",p:14}, gold:{n:"Gold ore",g:"Metals",p:28},
+  weapons:{n:"Swords",g:"Arms and horses",p:30}, bows:{n:"Crossbows",g:"Arms and horses",p:20}, armor:{n:"Armour",g:"Arms and horses",p:38}, horses:{n:"Horses",g:"Arms and horses",p:42}, powder:{n:"Gunpowder",g:"Arms and horses",p:26}
+};
+// gruppi della barra delle risorse: k = merci mostrate sempre in vista, i = icona
+const RGROUPS = [{n:"Building",i:'planks',k:['wood','planks','stone']},{n:"Food",i:'bread',k:['fish','bread']},{n:"Larder",i:'beer',k:['grain','beer']},{n:"Goods",i:'cloth',k:['cloth','clothes']},{n:"Metals",i:'iron',k:['coal','iron']},{n:"Arms and horses",i:'weapons',k:['weapons','bows']}];
+for (const g of RGROUPS) g.r = Object.keys(RES).filter(r => RES[r].g === g.n);
+const FOODS = ['fish','meat','bread','cheese'];
+const SEASONS = ["Spring","Summer","Autumn","Winter"];
+const SEASON_LEN = 90;
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"], PEACE = 1080; // tre anni di pace dalla fondazione
+const HARVEST = [1,1.35,1.2,.35];
+
+// c=categoria, s=[larghezza,profondità], k=costo (g=monete), w=lavoratori, u=manutenzione/min, i=ingressi, o=uscite, t=secondi per ciclo
+// un=[classe minima, abitanti richiesti], r=raggio, sv=servizio, site=vincolo di posizione, act=attività per la gestione dei lavoratori
+const CATS = [['casa',"Town"],['cibo',"Food"],['mat',"Materials"],['min',"Mines and metals"],['art',"Crafts"],['serv',"Services"],['mil',"Defence"]];
+const B = {
+  castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Stone fortress","Ducal castle"],d:"The heart of the town. It stores goods, shoots arrows at attackers and trains the militia. If it falls, the game is lost.",s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
+    ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20}]},
+  hall:{n:"Town hall",c:'casa',uniq:1,lv:["Common house","Podestà’s palace","People’s palace","Palace of the Signoria","Ducal palace"],d:"The keystone of the town: its level decides which buildings you can build and how far you can upgrade them.",s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
+    ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
+  road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle or a warehouse. Drag to lay it.",s:[1,1],k:{g:1},line:1},
+  paved:{n:"Paved road",c:'casa',d:"Carts go about 40% faster. Drag over a dirt road to pave it, or tap an existing road.",s:[1,1],k:{g:3,stone:1},line:1},
+  house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"A roof for your people. Once their needs are met you can upgrade it, all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
+    ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
+  store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified granary","Trading house"],d:"Collection point: adds storage and shortens cart trips. Place it near distant mines and fields.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900]},
+  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port"],d:"Where your fief begins: it stores goods, welcomes ships and improves prices. Must be built on the shore.",s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000]},
+
+  outpost:{n:"Outpost",c:'casa',lv:["Outpost","Landing","Colony"],d:"Founds a colony on another land. A ship leaves your port with people and materials; a cargo ship then brings the goods home.",s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
+
+  fisher:{n:"Fisherman",c:'cibo',lv:["Fisherman’s hut","Fishermen’s house","Fishery"],d:"Boats put out to sea and return with the catch, in every season.",s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
+  hunter:{n:"Hunter",c:'cibo',lv:["Hunting hut","Hunting lodge","Game reserve"],d:"Game and hides. Hunters chase deer in the nearby woods.",s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
+  farm:{n:"Grain farm",c:'cibo',lv:["Grain field","Farm","Great estate"],d:"Grain for bread, beer and horses. Yields little in winter.",s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
+  mill:{n:"Mill",c:'cibo',lv:["Windmill","Great mill","Master millers’ mill"],d:"Grinds grain into flour.",s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
+  bakery:{n:"Bakery",c:'cibo',lv:["Bakery","Bakehouse","Court bakery"],d:"Fresh bread: the most efficient food for a growing town.",s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
+  dairy:{n:"Dairy",c:'cibo',lv:["Pasture","Dairy","Farmstead"],d:"Grazing cows: cheese and a few hides.",s:[4,3],k:{g:160,planks:8,tools:3},w:3,u:6,o:{cheese:1,hides:.35},t:11,},
+  saltmine:{n:"Saltworks",c:'cibo',lv:["Salt quarry","Saltworks","Royal saltworks"],d:"Salt preserves the artisans’ food. Goes on a salt deposit.",s:[3,3],k:{g:140,planks:8,tools:4},w:3,u:6,o:{salt:1},t:10,site:'salt',},
+  hopfarm:{n:"Hop garden",c:'cibo',lv:["Hop garden","Rowed hop garden","Great hop garden"],d:"Hops for the brewers.",s:[3,3],k:{g:100,planks:5,tools:2},w:2,u:4,o:{hops:1},t:11,sea:1,},
+  brewery:{n:"Brewery",c:'cibo',lv:["Brewery","Beer house","Court brewery"],d:"Turns hops and grain into beer.",s:[2,2],k:{g:140,planks:6,bricks:6,tools:2},w:2,u:6,i:{hops:1,grain:.5},o:{beer:1.5},t:11,},
+  vineyard:{n:"Vineyard",c:'cibo',lv:["Vineyard","Terraced vineyard","Estate"],d:"Grapes for the merchants’ wine.",s:[4,3],k:{g:180,planks:6,tools:4},w:3,u:6,o:{grapes:1.3},t:12,sea:1,},
+  winery:{n:"Winery",c:'cibo',lv:["Winery","Vaulted winery","Ducal winery"],d:"Presses grapes and fills the barrels.",s:[2,2],k:{g:220,planks:6,bricks:8,tools:4},w:2,u:8,i:{grapes:1},o:{wine:1},t:10,},
+
+  lumber:{n:"Woodcutter",c:'mat',lv:["Woodcutter’s hut","Woodcutters’ house","Forestry lodge"],d:"Logs for building and burning. Woodcutters go out, fell trees one by one and haul them back: the forest regrows in about 4 minutes.",s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
+  sawmill:{n:"Sawmill",c:'mat',lv:["Sawmill","Water-powered sawmill","Carpentry"],d:"Cuts logs into planks.",s:[2,2],k:{g:70,wood:6,tools:1},w:2,u:3,i:{wood:1},o:{planks:1.25},t:7},
+  quarry:{n:"Stone quarry",c:'mat',lv:["Quarry","Stepped quarry","Master masons’ quarry"],d:"Stone for walls, churches and palaces. Goes on a stone deposit.",s:[3,3],k:{g:100,planks:8,tools:3},w:4,u:5,o:{stone:1},t:8,site:'stone'},
+  claypit:{n:"Clay pit",c:'mat',lv:["Clay pit","Deep pit","Great pit"],d:"Clay for bricks. Goes on a clay deposit.",s:[3,3],k:{g:70,planks:5,tools:1},w:2,u:3,o:{clay:1},t:7,site:'clay'},
+  kiln:{n:"Kiln",c:'mat',lv:["Kiln","Double kiln","Brickworks"],d:"Fires clay into bricks.",s:[2,2],k:{g:90,planks:4,stone:6},w:3,u:4,i:{clay:1,wood:.4},o:{bricks:1.2},t:8},
+  glassworks:{n:"Glassworks",c:'mat',lv:["Glassworks","Glassblowers’ workshop","Art glassworks"],d:"Melts quarry sand into glass.",s:[3,2],k:{g:300,bricks:14,stone:8,tools:8},w:3,u:9,i:{stone:.5,coal:.6},o:{glass:1},t:12,},
+
+  coalmine:{n:"Coal mine",c:'min',lv:["Coal shaft","Coal mine","Deep mine"],d:"Fuel for forges and glassworks.",s:[3,3],k:{g:160,planks:10,tools:4},w:4,u:7,o:{coal:1},t:9,site:'coal',},
+  ironmine:{n:"Iron mine",c:'min',lv:["Iron shaft","Iron mine","Deep mine"],d:"Ore for smelting.",s:[3,3],k:{g:180,planks:10,tools:4},w:4,u:7,o:{ore:1},t:9,site:'ore',},
+  smelter:{n:"Smelter",c:'min',lv:["Bloomery","Smelter","Blast furnace"],d:"Turns ore and coal into iron.",s:[2,2],k:{g:180,bricks:8,stone:8,tools:3},w:3,u:7,i:{ore:1,coal:.5},o:{iron:1},t:9,},
+  toolmaker:{n:"Toolsmith",c:'min',lv:["Toolsmith","Toolsmith’s workshop","Master toolsmith"],d:"Tools for building and upgrading.",s:[2,2],k:{g:140,planks:4,bricks:6,stone:4},w:2,u:5,i:{iron:.5,wood:.5},o:{tools:1},t:10,},
+  goldmine:{n:"Gold mine",c:'min',lv:["Gold vein","Gold mine","Royal mine"],d:"Gold for the goldsmiths. Rare, and coveted by enemies.",s:[3,3],k:{g:600,planks:20,tools:12,stone:10},w:5,u:14,o:{gold:1},t:15,site:'gold',},
+
+  sheep:{n:"Sheepfold",c:'art',lv:["Sheepfold","Sheep farm","Great sheepfold"],d:"Wool for the weavers.",s:[3,3],k:{g:90,planks:5},w:2,u:3,o:{wool:1},t:10,},
+  weaver:{n:"Weaver",c:'art',lv:["Weaver","Loom workshop","Drapery"],d:"Turns wool into cloth.",s:[2,2],k:{g:120,planks:5,bricks:4},w:2,u:5,i:{wool:1},o:{cloth:1},t:10,},
+  tailor:{n:"Tailor",c:'art',lv:["Tailor","Fine tailor","Court atelier"],d:"Elegant clothes from cloth and hides.",s:[2,2],k:{g:240,planks:6,bricks:8,tools:4},w:3,u:8,i:{cloth:1,hides:.5},o:{clothes:1},t:12,},
+  apiary:{n:"Apiary",c:'art',lv:["Apiary","Large apiary","Bee garden"],d:"Wax for candles.",s:[2,2],k:{g:100,planks:5},w:1,u:3,o:{wax:1},t:13,sea:1,},
+  chandler:{n:"Chandler",c:'art',lv:["Chandler","Candleworks","Royal candleworks"],d:"Candles for homes, schools and scriptoria.",s:[2,2],k:{g:180,planks:4,bricks:6,tools:3},w:2,u:6,i:{wax:1},o:{candles:1},t:11,},
+  scriptorium:{n:'Scriptorium',c:'art',lv:['Scriptorium',"Printing house","Aldine press"],d:"From copyists to presses: hides and candles become books. Also produces knowledge points.",s:[3,2],k:{g:500,bricks:16,stone:12,glass:6,tools:8},w:3,u:12,i:{hides:1,candles:.4},o:{books:1},t:15,},
+  goldsmith:{n:"Goldsmith",c:'art',lv:["Goldsmith","Goldsmith’s workshop","Court jeweller"],d:"Jewellery for the nobles.",s:[2,2],k:{g:500,bricks:12,glass:6,tools:8},w:2,u:12,i:{gold:1,coal:.3},o:{jewels:1},t:14,},
+
+  artshop:{n:"Artist’s workshop",c:'art',lv:["Artist’s workshop","Master’s workshop","School of art"],d:"Marble, canvas and pigments become statues and paintings for the nobles.",s:[2,2],k:{g:450,bricks:14,stone:10,glass:4},w:3,u:11,i:{stone:.6,cloth:.4},o:{art:.8},t:18},
+  bank:{n:"Bank",c:'serv',uniq:1,lv:["Money changer","Family bank","Great bank"],d:"Lends and changes money: earns every minute according to your population. Only one allowed.",s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900]},
+  academy:{n:"Academy",c:'serv',uniq:1,lv:["Academy","Platonic Academy","Academy of the Lynxes"],d:"Philosophers, physicians and engineers in debate: many knowledge points. Only one allowed.",s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200]},
+  market:{n:"Market",c:'serv',lv:["Market square","Covered market","Merchants’ loggia"],d:"Every house needs a market nearby.",s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
+  well:{n:"Well",c:'serv',lv:["Well","Fountain","Monumental fountain"],d:"Clean water: puts out nearby fires and makes neighbouring houses happier.",s:[1,1],k:{g:40,stone:4},u:1,sv:'well',r:6},
+  chapel:{n:"Chapel",c:'serv',lv:["Chapel",'Basilica',"Domed cathedral"],d:"The faith of the town. Artisans want a chapel, merchants a basilica, nobles a cathedral.",s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
+    ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
+  tavern:{n:"Tavern",c:'serv',lv:["Tavern","Inn","Grand inn"],d:"Beer, music and gossip for the artisans.",s:[2,2],k:{g:140,planks:8,bricks:4},w:2,u:6,sv:'tavern',r:9,},
+  infirmary:{n:"Infirmary",c:'serv',lv:["Herbalist","Infirmary","Hospital"],d:"Curbs plagues and heals wounded soldiers nearby.",s:[2,2],k:{g:180,planks:6,bricks:8},w:2,u:7,sv:'infirmary',r:11,},
+  school:{n:"School",c:'serv',lv:["Abacus school","College","University"],d:"Produces the knowledge points to spend in the tree of knowledge. Merchants want it near home.",s:[3,2],k:{g:180,planks:12,stone:8,tools:2},w:2,u:6,sv:'school',r:10,},
+  bath:{n:"Public bath",c:'serv',lv:["Public bath","Baths","Ducal baths"],d:"Hot water and good company for the merchants.",s:[2,2],k:{g:300,bricks:14,stone:10,tools:4},w:2,u:9,sv:'bath',r:9,},
+  arena:{n:"Palio field",c:'serv',lv:["Palio field","Lists","Classical theatre"],d:"Horse races, jousts and comedies for the nobles.",s:[4,4],k:{g:900,planks:40,stone:24,cloth:12,tools:12},w:4,u:20,sv:'arena',r:13,},
+
+  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls"],d:"Drag to lay the walls. A gate appears wherever they cross a road.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1}]},
+  gate:{n:"Gate",c:'mil',lv:["Wooden gate","Iron-bound gate","Barbican"],d:"Lets your people through and stops enemies. Placed on a road.",s:[1,1],k:{g:30,wood:6,planks:4},hp:[320,900,1700],ups:[{g:60,stone:10,tools:2},{g:120,stone:14,iron:4}]},
+  tower:{n:"Tower",c:'mil',lv:["Wooden turret","Stone tower","Culverin tower"],d:"Shoots at approaching enemies on its own.",s:[1,1],k:{g:80,planks:10,stone:4},w:1,u:4,hp:[380,900,1500],rng:[6.5,7.5,9],dmg:[9,15,28],rate:1.3,ups:[{g:180,stone:16,tools:3},{g:450,stone:20,iron:8,planks:12}]},
+  barracks:{n:"Barracks",c:'mil',lv:["Barracks","Drill ground","Military academy"],d:"Trains pikemen; mercenary swordsmen at level 2, mounted men-at-arms at level 3.",s:[3,3],k:{g:200,planks:14,stone:6},w:2,u:8,hp:[600,900,1400]},
+  archery:{n:"Marksmen’s range",c:'mil',lv:["Marksmen’s range","Shooting range","Arquebusiers’ school"],d:"Trains crossbowmen; at level 2, with the right technology, arquebusiers.",s:[3,3],k:{g:200,planks:16},w:2,u:7,hp:[450,700,1000]},
+  siege:{n:"Cannon foundry",c:'mil',lv:["Cannon foundry","Arsenal","Great arsenal"],d:"Casts bronze bombards to break enemy armies.",s:[3,3],k:{g:500,planks:24,stone:12,tools:10},w:3,u:12,hp:[500,800,1100]},
+  bowyer:{n:"Crossbow maker",c:'mil',lv:["Crossbow maker","Crossbow workshop","Master crossbow maker"],d:"Wooden crossbows with woollen strings.",s:[2,2],k:{g:120,planks:6},w:2,u:5,i:{wood:1,wool:.3},o:{bows:1},t:12,},
+  weaponsmith:{n:"Swordsmith",c:'mil',lv:["Swordsmith","Weapon forge","Ducal armoury"],d:"Swords for infantry and men-at-arms.",s:[2,2],k:{g:220,bricks:8,stone:6,tools:4},w:3,u:8,i:{iron:1,coal:.5},o:{weapons:1},t:13,},
+  armorer:{n:"Armourer",c:'mil',lv:["Armourer","Armour workshop","Master armourer"],d:"Armour of iron and leather.",s:[2,2],k:{g:280,bricks:10,stone:6,tools:5},w:3,u:9,i:{iron:1,hides:.5},o:{armor:1},t:16,},
+  powdermill:{n:"Powder mill",c:'mil',lv:["Powder mill","Water-powered powder mill","Ducal powder works"],d:"Saltpetre and coal ground by water power: powder for arquebuses and cannons.",s:[2,2],k:{g:320,planks:12,stone:14,tools:5},w:2,u:9,i:{coal:.7,salt:.5},o:{powder:1},t:14},
+  stable:{n:"Horse breeder",c:'mil',lv:["Stud farm","Stables","Royal stables"],d:"Grain-fed warhorses.",s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
+};
+for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c; d.u ||= 0; d.w ||= 0; }
+const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' ? 0 : 2;
+function upCost(t, l) { // costo per passare dal livello l a l+1
+  const d = B[t]; if (d.ups) return d.ups[l];
+  const s = Math.max(1, Math.round(d.s[0] * d.s[1] / 4)), g = d.k.g;
+  return l === 0 ? {g:Math.round(g*1.5), planks:4+2*s, bricks:4+2*s, tools:2} : {g:g*4, stone:8+4*s, tools:4+2*s, glass:2+s};
+}
+// sblocchi: [livello del municipio, edifici che devono già esistere]
+const REQ = {
+  hall:[0,['port']],house:[0,['port']],road:[0,['port']],lumber:[0,['port']],fisher:[0,['port']],market:[1,[]],well:[1,[]],castle:[1,['quarry']],paved:[2,['quarry']],
+  sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],
+  farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],saltmine:[2,['port']],
+  coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],
+  dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
+  goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
+};
+// livello di municipio richiesto per portare un edificio al livello successivo
+const HREQ = {house:[2,3,4],castle:[3,5],chapel:[3,4],wall:[3,4],gate:[3,4],tower:[3,4]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4])[l];
+// requisiti per far crescere il municipio: abitanti ed edifici
+const HALL_UP = [{p:45,b:['market','sawmill','quarry','castle']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
+const RESERVE = {stone:1100,clay:1100,ore:800,coal:900,salt:700,gold:350}; // quantità estraibile prima che la vena si esaurisca
+const LVMUL = [1,1.6,2.4];
+
+const TIERS = [
+  {n:"Peasants", cap:8,  wf:.8, tax:1.0, needs:['food'], sv:[['market',0]]},
+  {n:"Artisans", cap:16, wf:.7, tax:1.7, needs:['food','salt','cloth','beer'], sv:[['market',0],['chapel',0],['tavern',0]]},
+  {n:"Merchants",  cap:28, wf:.5, tax:2.8, needs:['food','salt','beer','clothes','wine','candles'], sv:[['market',0],['chapel',1],['bath',0],['school',0]]},
+  {n:"Nobles",    cap:42, wf:.2, tax:4.6, needs:['food','wine','clothes','art','spice','jewels','books'], sv:[['market',0],['chapel',2],['bath',0],['arena',0]]}
+];
+// consumo al minuto ogni 100 abitanti
+const USE = {food:12, salt:3, cloth:3, beer:5, clothes:3, wine:4, candles:3, spice:2.4, jewels:1.6, books:1.6, art:1.2};
+
+const U = { // truppe: a=sprite, rng=gittata in caselle
+  militia:{n:"Militiaman",hp:45,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:"Townsfolk with billhooks. Ready at once, but weak."},
+  spear:{n:"Pikeman",hp:75,dmg:8,rng:1.2,sp:1.6,cd:1.1,k:{g:25,wood:3},from:['barracks',0],t:7,vs:'cav',d:"Stops cavalry: double damage to knights."},
+  sword:{n:"Mercenary swordsman",hp:130,dmg:14,rng:.9,sp:1.55,cd:1,k:{g:50,weapons:1,armor:1},from:['barracks',1],t:10,d:"Sword and Milanese armour: the backbone of the army."},
+  knight:{n:"Man-at-arms",hp:210,dmg:24,rng:1.1,sp:2.9,cd:1.1,cav:1,k:{g:120,weapons:1,armor:1,horses:1},from:['barracks',2],t:14,d:"Heavy cavalry, fast and devastating. Fears pikes."},
+  archer:{n:"Crossbowman",hp:50,dmg:8,rng:5.5,sp:1.7,cd:1.5,k:{g:30,bows:1},from:['archery',0],t:8,d:"Shoots from afar, even from behind walls."},
+  xbow:{n:"Arquebusier",hp:75,dmg:21,rng:6,sp:1.45,cd:2.6,k:{g:60,wood:2,iron:1,powder:1},from:['archery',1],t:11,d:"A lead shot now and then, but it pierces armour."},
+  cata:{n:"Bombard",hp:160,dmg:38,rng:8.5,sp:.85,cd:4.2,siege:1,k:{g:250,planks:6,iron:9,powder:3},from:['siege',0],t:20,d:"Iron balls that crush whole groups."},
+  // nemici
+  bandit:{n:"Marauder",hp:48,dmg:6,rng:.9,sp:1.6,cd:1.1,e:1,loot:3}, bandarch:{n:"Poacher",hp:36,dmg:6,rng:4.6,sp:1.6,cd:1.7,e:1},
+  barb:{n:"Landsknecht",hp:88,dmg:11,rng:.95,sp:1.65,cd:1.1,e:1,loot:1}, brute:{n:"Doppelsöldner",hp:230,dmg:26,rng:1.1,sp:1.2,cd:1.7,e:1,big:1.35},
+  viking:{n:"Corsair",hp:105,dmg:13,rng:.95,sp:1.6,cd:1,e:1,loot:4}, berserk:{n:"Janissary",hp:125,dmg:22,rng:.95,sp:2.1,cd:.85,e:1,loot:4},
+  pirate:{n:"Pirate",hp:82,dmg:11,rng:.95,sp:1.7,cd:1,e:1,loot:4}, pirgun:{n:"Pirate with arquebus",hp:58,dmg:13,rng:5,sp:1.55,cd:2.4,e:1,loot:2},
+  kspear:{n:"Enemy pikeman",hp:85,dmg:9,rng:1.2,sp:1.5,cd:1.1,e:1,vs:'cav'}, ksword:{n:"Enemy swordsman",hp:145,dmg:15,rng:.9,sp:1.45,cd:1,e:1},
+  karch:{n:"Enemy arquebusier",hp:55,dmg:10,rng:5.5,sp:1.5,cd:1.6,e:1}, kknight:{n:"Enemy knight",hp:220,dmg:25,rng:1.1,sp:2.6,cd:1.1,e:1,cav:1}, kcata:{n:"Culverin",hp:180,dmg:60,rng:8,sp:.75,cd:5,e:1,siege:1}
+};
+const REALMS = [
+  {n:"Duchy of Milan",r:"Duke Francesco Sforza",c:'#3f7a3a',ag:.55,base:5,isl:"Milan",sell:['iron','weapons','armor','tools'],buy:['bread','beer','wine','cloth'],d:"Armourers and condottieri. Respects strength, loathes those who arm his neighbours."},
+  {n:"Republic of Venice",r:"Doge Francesco Foscari",c:'#9b1c31',ag:.2,base:20,isl:"Venice",sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels'],d:"Queen of the sea and of spices. Prefers treaties to swords."},
+  {n:"Kingdom of Naples",r:"King Alfonso of Aragon",c:'#d08a1b',ag:.9,base:-30,isl:"Naples",sell:['salt','gold','coal','grain'],buy:['planks','stone','weapons','bread'],d:"Gold, salt and ambition. If he thinks you weak, he attacks."}];
+const FOES = {
+  bandit:{n:"Marauders",c:'#8a5a2b',mix:[['bandit',.75],['bandarch',.25]],cost:1,aim:['store','market','fisher','lumber','sawmill'],txt:"A band of marauders comes out of the inland woods to steal coins and goods."},
+  barb:{n:"Landsknechts",c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:"Unpaid mercenaries land on the coast to plunder and burn the houses."},
+  viking:{n:"Barbary corsairs",c:'#2b7a9b',mix:[['viking',.75],['berserk',.25]],cost:1.6,sea:1,aim:['port','fisher','store','market','chapel'],txt:"Oared galleys on the horizon: the corsairs are heading for the port."},
+  pirate:{n:"Pirates",c:'#1f1b1d',mix:[['pirate',.75],['pirgun',.25]],cost:1.5,sea:1,aim:['port','store','market','fisher','bank'],txt:"Black sails on the horizon."},
+  realm:{n:"Army",c:'#7a2f8f',sea:1,mix:[['kspear',.3],['ksword',.3],['karch',.22],['kknight',.12],['kcata',.06]],cost:1.9,aim:['castle'],txt:"A regular army with artillery lands and marches on the castle."}
+};
+const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, ai: velocità dei rivali, up: costi di mantenimento, st: scorte iniziali
+  pace:{n:"Easy",d:"Rare, weak attacks, slow rivals, full coffers and holds. For learning or building in peace.",first:1300,gap:560,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
+  norm:{n:"Normal",d:"A balance of economy and defence. Rivals grow at your pace.",first:1170,gap:420,k:.8,gold:2200,ai:1,up:1,st:1},
+  hard:{n:"Hard",d:"Stronger, more frequent enemies, fewer supplies, higher costs and enterprising rivals.",first:1110,gap:320,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
+  epic:{n:"Legendary",d:"Once the three years of peace are over, assaults never let up and rivals race ahead. Every coin counts.",first:1080,gap:240,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
+};
+const START = {wood:40,planks:80,stone:45,bricks:10,tools:24,fish:60,meat:15,bread:35}; // la stiva della nave
+
+const cnt = (t,l=0) => S.b.filter(b => b.t === t && b.l >= l && !b.dead && b.grow >= 1).length;
+const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => { const h = S.b.find(b => b.t === 'hall'); return h && h.grow >= 1 ? h.l + 1 : 0; };
+const GOALS = [
+  {n:"Land ahoy!",d:"Sail along the coast, choose a landing and found the trading port: it will be the heart of your fief.",f:()=>[S.founded?1:0,1],k:{g:100}},
+  {n:"The common house",d:"Lay a road from the port and build the town hall: without it the town cannot grow.",f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
+  {n:"A roof and a hearth",d:"Build 3 houses along the road so the settlers can leave their tents. Labourers bring the materials, then the builders arrive.",f:()=>[cnt('house')-S.h0,3],k:{g:100,planks:10}},
+  {n:"The sea provides",d:"Build a fisherman’s hut on the shore and a market near the houses.",f:()=>[has('fisher','market'),2],k:{g:150}},
+  {n:"From forest to planks",d:"Build 2 woodcutters: they unlock the sawmill. Then build that too.",f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
+  {n:"The abacus school",d:"Build a school: it produces knowledge points. Then open the Science tab and unlock the first node of the tree.",f:()=>[Math.min(1,cnt('school'))+Math.min(1,Object.keys(S.tech).length),2],k:{g:200,tools:4}},
+  {n:"Stone and bricks",d:"Open a stone quarry, a clay pit and a kiln. Deposits show up when you pick the building.",f:()=>[has('quarry','claypit','kiln'),3],k:{g:150,tools:5}},
+  {n:"The keep",d:"Build the castle: it defends the town and opens the way to arms. From then on, if it falls, the game is lost.",f:()=>[has('castle'),1],k:{g:250,stone:15}},
+  {n:"Fifty souls",d:"Bring the population to 50.",f:()=>[POP(),50],k:{g:200}},
+  {n:"Ready to defend",d:"Build a barracks and train 6 soldiers.",f:()=>[S.u.filter(u=>!U[u.k].e).length,6],k:{g:200,wood:20}},
+  {n:"The Podestà",d:"Select the town hall and upgrade it to level 2: it opens new trades.",f:()=>[HL(),2],k:{g:300,bricks:15}},
+  {n:"Sea traders",d:"Load the ship with goods, dock at a foreign port and strike a deal.",f:()=>[S.shT>0||!S.rv.some(r=>r.alive)?1:0,1],k:{g:400}},
+  {n:"Daily bread",d:"Complete the chain: farm, mill and bakery.",f:()=>[has('farm','mill','bakery'),3],k:{g:250}},
+  {n:"The first upgrade",d:"Upgrade 4 houses to artisans’ houses: select them when they are full and happy.",f:()=>[cnt('house',1),4],k:{g:300,bricks:20}},
+  {n:"Light of genius",d:"Unlock 5 nodes in the tree, on at least 2 different branches.",f:()=>{const L=Object.keys(S.tech);return[Math.min(L.length,new Set(L.map(k=>TECH[k].r)).size>1?5:4),5]},k:{g:350,glass:6}},
+  {n:"Repel the attackers",d:"Defeat the first enemy raid.",f:()=>[S.won,1],k:{g:300,weapons:4}},
+  {n:"Beyond the sea",d:"Explore another land: sail close to it, or use the Lands tab.",f:()=>[S.seen.reduce((a,b)=>a+(b?1:0),0)-1,1],k:{g:300,planks:20}},
+  {n:"The first colony",d:"Found an outpost on an unclaimed land: there you will find what yours lacks.",f:()=>[cnt('outpost'),1],k:{g:500,tools:10}},
+  {n:"Artisans’ needs",d:"Supply the town with cloth, beer and salt, and build a chapel and a tavern. Salt is mined in a colony or bought.",f:()=>[(S.got.cloth>0)+(S.got.beer>0)+(S.got.salt>0)+has('chapel','tavern'),5],k:{g:500}},
+  {n:"The town hall",d:"Bring the town hall to level 3 to welcome the merchants.",f:()=>[HL(),3],k:{g:600,tools:10}},
+  {n:"Fire and iron",d:"Make 20 tools in your forges.",f:()=>[Math.floor(S.got.tools||0),20],k:{g:400,iron:10}},
+  {n:"An outstretched hand",d:"Sign a trade treaty with one of the rival powers.",f:()=>[S.rv.some(r=>r.alive)?S.pact.filter(p=>p>0).length:1,1],k:{g:500}},
+  {n:"Paved streets",d:"Pave 30 road tiles: the carts will fly.",f:()=>{let n=0;for(let i=0;i<N*N;i++)if(W.road[i]===2&&S.own[W.isl[i]]===1)n++;return[n,30]},k:{g:300,stone:20}},
+  {n:"Stone walls",d:"Raise 20 stretches of stone wall and 3 towers.",f:()=>[Math.min(20,cnt('wall',1))+Math.min(3,cnt('tower')),23],k:{g:500,stone:30}},
+  {n:"The age of merchants",d:"House 100 merchants.",f:()=>[S.pop[2]+S.pop[3],100],k:{g:1000,glass:15}},
+  {n:"A genius at court",d:"From the Science tab, call 2 illustrious figures to your court.",f:()=>[S.court.length,2],k:{g:900,books:4}},
+  {n:"Lords of war",d:"Repel 8 attacks.",f:()=>[S.won,8],k:{g:1500}},
+  {n:"The crown",d:"Ducal palace, domed cathedral, ducal castle and 80 nobles: then Italy will look to you.",f:()=>[Math.min(1,cnt('chapel',2))*30+Math.min(80,S.pop[3])+Math.min(1,cnt('castle',2))*40+(HL()>4?50:0),200],k:{g:5000},win:1}
+];
+const GOALS_V1 = ['Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','Cinquanta anime','Pietra e mattoni','Pronti a difendersi','Pane quotidiano','La prima evoluzione','Respingi gli assalitori','Bisogni degli artigiani','Fuoco e ferro','Mura di pietra','L’età dei mercanti','Signori della guerra','La corona'];
+const GOALS_V2 = ['Un tetto e un focolare', 'Il mare provvede', 'Dal bosco alle assi', 'Cinquanta anime', 'Pietra e mattoni', 'Pronti a difendersi', 'La casa del borgomastro', 'Pane quotidiano', 'La prima evoluzione', 'Respingi gli assalitori', 'Oltre il mare', 'La prima colonia', 'Bisogni degli artigiani', 'Il municipio', 'Fuoco e ferro', 'Una mano tesa', 'Mura di pietra', 'L’età dei mercanti', 'Signori della guerra', 'La corona'];
+const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':"normal"},m=s=>(s/60).toFixed(1).replace('.0','')+' min';return`<p>${d.d}</p><dl>${[["Initial peace","3 years"],["First attack","after "+m(d.first)],["Later attacks","every "+m(d.gap)],["Enemy strength",pc(d.k,n.k)],["Rival growth",pc(d.ai,n.ai)],["Starting coins",d.gold],["Goods in the hold",pc(d.st,n.st)],["Running costs",pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
+const GID = ['Terra!','La casa comune','Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','La scuola d’abaco','Pietra e mattoni','Il mastio','Cinquanta anime','Pronti a difendersi','La casa del borgomastro','Mercanti di mare','Pane quotidiano','La prima evoluzione','Lume dell’ingegno','Respingi gli assalitori','Oltre il mare','La prima colonia','Bisogni degli artigiani','Il municipio','Fuoco e ferro','Una mano tesa','Vie lastricate','Mura di pietra','L’età dei mercanti','Un genio a corte','Signori della guerra','La corona']; // nomi fissi degli obiettivi per i salvataggi, uguali in ogni lingua
