@@ -26,7 +26,7 @@ const cropOf=b=>b.t==='farm'?CROPS[b.v]||CROPS[0]:null, outOf=b=>cropOf(b)?.o||B
 // i tessitori passano alla canapa quando la lana è finita
 const insOf=b=>b.t==='weaver'&&b.hm?{hemp:B.weaver.i.wool}:B[b.t].i;
 function setCrop(b,v){if(b.t!=='farm'||!CROPS[v]||v===(b.v||0))return'';if(!soilOf(b,v))return"it does not grow on this land";if((CROPS[v].l||0)>b.l)return"you need a farm of level "+(CROPS[v].l+1);if(S.gold<20)return"not enough coins";S.gold-=20;b.v=v;b.lg=[];for(const w of b.ws||[]){w.st=0;w.ld='';w.t=12+Math.random()*6}meshOf(b);emit("New sowing: "+CROPS[v].n+'.','',bcx(b),bcz(b));return''}
-const spd=b=>LVMUL[b.l]/(1+(B[b.t].w>1?b.l/B[b.t].w:0))*(cropOf(b)?cropOf(b).h[season()]*Math.max(.1,soilOf(b)):B[b.t].sea?HARVEST[season()]:1)*(S.fest>0?1.1:1)*(b.dp&&b.dp.q<=0?.2:1)*prodMul(b.t);
+const spd=b=>LVMUL[b.l]/(1+(B[b.t].w>1?b.l/B[b.t].w:0))*(cropOf(b)?cropOf(b).h[season()]*Math.max(.1,soilOf(b)):B[b.t].sea?HARVEST[season()]:1)*(S.frost>0&&(cropOf(b)||B[b.t].sea)?.25:1)*(S.fest>0?1.1:1)*(b.dp&&b.dp.q<=0?.2:1)*prodMul(b.t);
 const REGROW=240;
 
 // alberi: scelta, abbattimento, ricrescita

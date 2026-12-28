@@ -101,3 +101,5 @@ function layBridges(FI,PO,pr){W.rq=null;for(const[n,v,ax]of PO){const L=FI.find(
 // anteprima della mappa nella schermata di partenza
 function drawMapPrev(cv,map,col){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.fillStyle='#2c6a8c';c.fillRect(0,0,w,h);const s=h/(map==='ita'?EUN:320);c.lineJoin='round';if(map==='ita')prev4(c,s,col);
   else{const G=[[70,72,42],[250,72,42],[250,250,42],[70,250,42],[136,136,17],[186,184,17],[160,50,18],[160,272,18],[48,160,17],[272,160,17]];G.forEach(([x,z,r],i)=>{c.beginPath();for(let k=0;k<=20;k++){const a=k/20*6.283,q=r*(.85+.3*hsh(k%20+i*7,i));c[k?'lineTo':'moveTo']((x+Math.cos(a)*q)*s,(z+Math.sin(a)*q)*s)}c.fillStyle=i===0?col:i<4?REALMS[i-1].c:'#9fb878';c.strokeStyle='#f1e3b8';c.lineWidth=2;c.fill();c.stroke()})}}
+
+RM.lente=g=>{g.push(-.08,.42,0,0,1,Math.PI/2-.25);g.cyl(0,-.03,0,.3,.3,.06,16,P.gd,0,0);g.cyl(0,.0,0,.27,.27,.02,16,'#a8d8e6',6);g.cyl(0,.022,0,.13,.13,.006,3,'#5aa04a');g.pop();g.seg([.12,.22,.05],[.38,-.08,.1],.05,.06,'#7a4a2a',3,8);g.seg([.1,.25,.05],[.15,.19,.06],.055,.055,P.gd,0,8)};

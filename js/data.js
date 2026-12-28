@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.8.0';
+const VER = '0.9.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -33,7 +33,18 @@ const HARVEST = [1,1.35,1.2,.35];
 
 // c=categoria, s=[larghezza,profondità], k=costo (g=monete), w=lavoratori, u=manutenzione/min, i=ingressi, o=uscite, t=secondi per ciclo
 // un=[classe minima, abitanti richiesti], r=raggio, sv=servizio, site=vincolo di posizione, act=attività per la gestione dei lavoratori
-const CATS = [['casa','Borgo'],['cibo','Cibo'],['mat','Materiali'],['min','Miniere e metalli'],['art','Artigianato'],['serv','Servizi'],['mil','Difesa']];
+// schede delle costruzioni: id, nome, icona, edifici in ordine di filiera
+const CATS = [
+  ['casa','Borgo','hall',['hall','house','market','well','garden','gabella','bank']],
+  ['via','Strade e scali','port',['road','paved','bridge','store','port','outpost']],
+  ['cibo','Cibo e vino','bakery',['fisher','hunter','farm','mill','bakery','dairy','hopfarm','brewery','vineyard','winery']],
+  ['mat','Legno e mattoni','sawmill',['lumber','sawmill','quarry','claypit','kiln','glassworks']],
+  ['min','Miniere e metalli','smelter',['coalmine','ironmine','smelter','toolmaker','saltmine','goldmine']],
+  ['art','Botteghe','weaver',['sheep','weaver','tailor','apiary','chandler','scriptorium','goldsmith','artshop']],
+  ['sal','Salute e svago','infirmary',['doctor','dentist','infirmary','bath','tavern','arena']],
+  ['sap','Fede e sapere','chapel',['chapel','school','academy']],
+  ['mil','Mura e castello','tower',['castle','wall','gate','tower']],
+  ['arm','Esercito','barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
   castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca di pietra','Castello ducale'],d:'Il cuore del borgo. Raccoglie le merci, tira frecce sugli assalitori e addestra la milizia. Se cade, la partita è persa.',s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
     ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20}]},
@@ -93,6 +104,10 @@ const B = {
   infirmary:{n:'Infermeria',c:'serv',lv:['Erborista','Infermeria','Ospedale'],d:'Limita le pestilenze e cura i soldati feriti nei dintorni.',s:[2,2],k:{g:180,planks:6,bricks:8},w:2,u:7,sv:'infirmary',r:11,},
   school:{n:'Scuola',c:'serv',lv:['Scuola d’abaco','Collegio','Studio universitario'],d:'Produce i punti sapere da spendere nell’albero dei saperi. I mercanti la vogliono vicino a casa.',s:[3,2],k:{g:180,planks:12,stone:8,tools:2},w:2,u:6,sv:'school',r:10,},
   bath:{n:'Bagno pubblico',c:'serv',lv:['Bagno pubblico','Terme','Terme ducali'],d:'Acqua calda e buona compagnia per i mercanti.',s:[2,2],k:{g:300,bricks:14,stone:10,tools:4},w:2,u:9,sv:'bath',r:9,},
+  garden:{n:'Giardino',c:'serv',lv:['Giardino','Giardino all’italiana','Giardino delle fontane'],d:'Verde, siepi e statue: rende più gradita la zona, così le case possono evolvere anche vicino alle botteghe.',s:[2,2],k:{g:60,planks:2,stone:2},u:2,r:8},
+  gabella:{n:'Casa del gabelliere',c:'serv',lv:['Gabella','Esattoria','Camera dei conti'],d:'Gli esattori passano di casa in casa a riscuotere. Senza di loro una parte delle tasse non arriva mai in cassa.',s:[2,2],k:{g:140,planks:8,stone:6},w:1,u:3,r:20,act:'serv'},
+  doctor:{n:'Medico',c:'serv',lv:['Medico condotto','Speziale e medico','Collegio dei medici'],d:'Visita le case vicine: rallenta il contagio e accorcia le malattie.',s:[2,2],k:{g:110,planks:8,stone:3},w:1,u:4,sv:'doctor',r:12,act:'serv'},
+  dentist:{n:'Cavadenti',c:'serv',lv:['Barbiere cavadenti','Cerusico','Maestro cerusico'],d:'Denti, salassi e piccole ferite: aiuta a guarire e tiene su il morale.',s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
   arena:{n:'Campo del palio',c:'serv',lv:['Campo del palio','Lizza','Teatro all’antica'],d:'Palii, giostre e commedie per i nobili.',s:[4,4],k:{g:900,planks:40,stone:24,cloth:12,tools:12},w:4,u:20,sv:'arena',r:13,},
 
   wall:{n:'Mura',c:'mil',lv:['Palizzata','Mura di pietra','Mura bastionate'],d:'Trascina per tracciare la cinta. Dove incrocia una strada nasce una porta.',s:[1,1],k:{g:5,wood:2},hp:[260,800,1500],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1}]},
@@ -107,7 +122,8 @@ const B = {
   powdermill:{n:'Polveriera',c:'mil',lv:['Polveriera','Mulino da polvere','Polverificio ducale'],d:'Salnitro e carbone macinati ad acqua: polvere per archibugi e cannoni.',s:[2,2],k:{g:320,planks:12,stone:14,tools:5},w:2,u:9,i:{coal:.7,salt:.5},o:{powder:1},t:14},
   stable:{n:'Allevamento di cavalli',c:'mil',lv:['Allevamento','Scuderia','Scuderia reale'],d:'Destrieri da guerra nutriti a grano.',s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
 };
-for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c; d.u ||= 0; d.w ||= 0; }
+for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
+for (const [c,,,L] of CATS) for (const t of L) B[t].c = c;
 const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : 2;
 function upCost(t, l) { // costo per passare dal livello l a l+1
   const d = B[t]; if (d.ups) return d.ups[l];
@@ -119,7 +135,7 @@ const REQ = {
   hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[1,['quarry']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],saltmine:[2,['port']],
-  coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],
+  coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
   goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
@@ -152,6 +168,7 @@ const U = { // truppe: a=sprite, rng=gittata in caselle
   barb:{n:'Lanzichenecco',hp:88,dmg:11,rng:.95,sp:1.65,cd:1.1,e:1,loot:1}, brute:{n:'Doppiosoldo',hp:230,dmg:26,rng:1.1,sp:1.2,cd:1.7,e:1,big:1.35},
   viking:{n:'Corsaro',hp:105,dmg:13,rng:.95,sp:1.6,cd:1,e:1,loot:4}, berserk:{n:'Giannizzero',hp:125,dmg:22,rng:.95,sp:2.1,cd:.85,e:1,loot:4},
   pirate:{n:'Pirata',hp:82,dmg:11,rng:.95,sp:1.7,cd:1,e:1,loot:4}, pirgun:{n:'Pirata con archibugio',hp:58,dmg:13,rng:5,sp:1.55,cd:2.4,e:1,loot:2},
+  rebel:{n:'Ribelle',hp:46,dmg:6,rng:.95,sp:1.6,cd:1.1,e:1}, rebela:{n:'Popolana in rivolta',hp:38,dmg:5,rng:3.6,sp:1.6,cd:1.8,e:1},
   kspear:{n:'Picchiere nemico',hp:85,dmg:9,rng:1.2,sp:1.5,cd:1.1,e:1,vs:'cav'}, ksword:{n:'Fante nemico',hp:145,dmg:15,rng:.9,sp:1.45,cd:1,e:1},
   karch:{n:'Archibugiere nemico',hp:55,dmg:10,rng:5.5,sp:1.5,cd:1.6,e:1}, kknight:{n:'Cavaliere nemico',hp:220,dmg:25,rng:1.1,sp:2.6,cd:1.1,e:1,cav:1}, kcata:{n:'Colubrina',hp:180,dmg:60,rng:8,sp:.75,cd:5,e:1,siege:1}
 };
@@ -160,6 +177,7 @@ const REALMS = [
   {n:'Repubblica di Venezia',r:'il doge Francesco Foscari',c:'#9b1c31',ag:.2,base:20,isl:'Venezia',sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels','saffron'],d:'Regina del mare e delle spezie. Preferisce i trattati alle spade.'},
   {n:'Regno di Napoli',r:'il re Alfonso d’Aragona',c:'#d08a1b',ag:.9,base:-30,isl:'Napoli',sell:['salt','gold','coal','grain'],buy:['planks','stone','weapons','bread','hemp'],d:'Oro, sale e ambizione. Se ti crede debole, attacca.'}];
 const FOES = {
+  rebel:{n:'Ribelli',c:'#a5452a',mix:[['rebel',.7],['rebela',.3]],cost:1,aim:['gabella','hall','bank','store','castle','market'],txt:'Il popolo infelice prende le armi e assalta i palazzi.'},
   bandit:{n:'Predoni',c:'#8a5a2b',mix:[['bandit',.75],['bandarch',.25]],cost:1,aim:['store','market','fisher','lumber','sawmill'],txt:'Una banda di predoni esce dai boschi dell’interno per rubare monete e merci.'},
   barb:{n:'Lanzichenecchi',c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:'Mercenari senza paga sbarcano sulla costa per saccheggiare e bruciare le case.'},
   viking:{n:'Corsari barbareschi',c:'#2b7a9b',mix:[['viking',.75],['berserk',.25]],cost:1.6,sea:1,aim:['port','fisher','store','market','chapel'],txt:'Galee a remi all’orizzonte: i corsari puntano sul porto.'},
