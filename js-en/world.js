@@ -1,6 +1,6 @@
 // Mappa: arcipelago con isole, rilievo, boschi, giacimenti, strade. Una casella = una unità di mondo.
-const MG=8, RS=2, HB=88, CH=32;let N=320, F=(N+MG*2)*RS+1, CN=N/CH; // la mappa Italia è più grande
-function setN(n){N=n;F=(N+MG*2)*RS+1;CN=N/CH}
+const MG=8, HB=88, CH=32;let RS=2, CV=CH*RS+1, N=320, F=(N+MG*2)*RS+1, CN=N/CH; // la mappa Italia è più grande
+function setN(n,rs=2){if(rs!==RS){RS=rs;CV=CH*RS+1;G3.tidx=null}N=n;F=(N+MG*2)*RS+1;CN=N/CH}
 const BRH=.44, isRiv=(x,z)=>inb(x,z)&&W.riv[ix(x,z)]&&W.T[ix(x,z)]===0; // altezza dei ponti; casella d'acqua di un fiume
 const W={h:null,T:null,tree:null,dep:null,occ:null,road:null,isl:null,deps:[],I:[],cx:0,cz:0,home:0};
 const ix=(x,z)=>z*N+x, inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N;
@@ -29,8 +29,9 @@ function smallIsland(seed,r){const R=rng(seed),ox=R()*500,oz=R()*500,a=R()*6.28,
   return{ox,oz,cx:0,cz:0,R,H:(x,z)=>{const n=fbm((x+ox)*.11,(z+oz)*.11)-.5,n2=vn((x+ox)*.4,(z+oz)*.4);const d=r-Math.hypot(x*sx,z/sx)+n*15;let h=d<0?Math.max(-2.6,d*.32):Math.min(d*.26,.62)+(n*.9+n2*.14)*sst(1,9,d)*.7;
     const m=sst(r*.48,r*.1,Math.hypot(x-q[0],z-q[1])+n*4)*sst(1,6,d);if(m>0)h+=m*(2.6+3*n2);return h}}}
 function genWorld(seed,legacy,map){
-  W.seed=seed;W.lg=legacy?1:0;W.map=['ita','it2','it3'].includes(map)?map:'arc';setN(W.map==='it3'?960:W.map==='it2'?480:320);W.dv=(W.dv||0)+1;W.bv=(W.bv||0)+1;W.riv=new Uint8Array(N*N);W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint8Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
+  W.seed=seed;W.lg=legacy?1:0;W.map=['ita','it2','it3','it4'].includes(map)?map:'arc';if(W.map==='it4')setN(EUN,1);else setN(W.map==='it3'?960:W.map==='it2'?480:320);W.dv=(W.dv||0)+1;W.bv=(W.bv||0)+1;W.riv=new Uint8Array(N*N);W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint16Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
   const Q=rng(seed^0x5bd1e995),pq=Math.floor(Q()*4),I=W.I=[];
+  W.rq=null;if(W.map==='it4')return genEu(seed);
   // 4 isole maggiori negli angoli: 0 = giocatore, 1..3 = regni rivali
   if(W.map==='it3')I.push(...italy3(seed));else if(W.map==='it2')I.push(...italy2(seed,Q));else if(W.map==='ita')I.push(...italy(seed,Q));else{
   const quad=[pq,(pq+1)%4,(pq+2)%4,(pq+3)%4];
@@ -70,52 +71,54 @@ const dm=new THREE.Object3D();
 function terrainColor(x,z,h,slope){const n=fbm(x*.22+9,z*.22+4),n2=vn(x*1.7,z*1.7);let c;const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
   const sand=lin('#dcc68e'),g1=lin('#7fa446'),g2=lin('#5d8a38'),dry=lin('#a9a452'),rock=lin('#8b857b'),rk2=lin('#6d675f'),deep=lin('#5f7f6a'),snow=lin('#f3f6fa');
   c=mix(g1,g2,sst(.35,.65,n));c=mix(c,dry,sst(.62,.82,n2)*.35);c=mix(sand,c,sst(.12,.42,h+(n2-.5)*.14));if(h<0)c=mix(sand,deep,sst(0,-1.6,h));
-  c=mix(c,mix(rock,rk2,n2),sst(.55,1.1,slope));c=mix(c,rock,sst(3.2,5.5,h)*.8);c=mix(c,snow,sst(6.5,9,h+n*2));return c}
-const CV=CH*RS+1;
+  c=mix(c,mix(rock,rk2,n2),sst(.55,1.1,slope));c=mix(c,rock,sst(3.2,5.5,h)*.8);c=mix(c,snow,BIG()?sst(7.4,9.6,h+n*2.2+(n2-.5)*2.4)*(1-.9*sst(.7,1.35,slope)):sst(6.5,9,h+n*2));return c}
 function paintTerrain(i0=0,j0=0,i1=F-1,j1=F-1,one){if(one){i0--;j0--;i1++;j1++}const o=MG*RS;for(const c of one?[one]:G3.ch){if(!c.terr)continue;const a=c.cx*CH*RS+o,b=c.cz*CH*RS+o;if(i1<a||j1<b||i0>=a+CV||j0>=b+CV)continue;const g=c.terr.geometry,p=g.attributes.position,n=g.attributes.normal,q=g.attributes.color;
   for(let j=Math.max(b,j0);j<Math.min(b+CV,j1+1);j++)for(let i=Math.max(a,i0);i<Math.min(a+CV,i1+1);i++){const k=(j-b)*CV+i-a,x=i/RS-MG,z=j/RS-MG,h=W.h[j*F+i],dx=(hi(i+1,j)-hi(i-1,j))*RS/2,dz=(hi(i,j+1)-hi(i,j-1))*RS/2,L=Math.hypot(dx,1,dz);
     p.setXYZ(k,x,h,z);n.setXYZ(k,-dx/L,1/L,-dz/L);const w=h<-2.3?lin('#5f7f6a'):terrainColor(x,z,h,Math.hypot(dx,dz));let f=1;const tx=Math.floor(x),tz=Math.floor(z);if(inb(tx,tz)&&W.tree[ix(tx,tz)])f=.8;q.setXYZ(k,w[0]*f,w[1]*f,w[2]*f)}
   p.needsUpdate=n.needsUpdate=q.needsUpdate=true}}
-function flatten(x,z,w,d){let s=0,n=0;for(let j=0;j<=d*2;j++)for(let i=0;i<=w*2;i++){s+=hAt(x+i/2,z+j/2);n++}const h=Math.max(.3,s/n),i0=(x+MG)*RS,j0=(z+MG)*RS;for(let j=j0;j<=j0+d*RS;j++)for(let i=i0;i<=i0+w*RS;i++)W.h[j*F+i]=h;paintTerrain(i0-2,j0-2,i0+w*RS+2,j0+d*RS+2);if(h<.45)G3.hDirty=1;return h}
+function flatten(x,z,w,d){let s=0,n=0;for(let j=0;j<=d*2;j++)for(let i=0;i<=w*2;i++){s+=hAt(x+i/2,z+j/2);n++}const h=Math.max(.3,s/n),i0=(x+MG)*RS,j0=(z+MG)*RS;for(let j=j0;j<=j0+d*RS;j++)for(let i=i0;i<=i0+w*RS;i++)W.h[j*F+i]=h;paintTerrain(i0-2,j0-2,i0+w*RS+2,j0+d*RS+2);if(h<(G3.big?.34:.45))G3.hDirty=1;return h}
 // bacino davanti ad approdi e pontili: la spiaggia viene scavata, così il molo sta sempre nell'acqua
 function dredge(x,z,w,r,len,wide){const[a,c]=dirV[r],cx=x+w/2,cz=z+w/2,e=w/2,i0=Math.max(0,Math.floor((cx-len-e-2+MG)*RS)),i1=Math.min(F-1,Math.ceil((cx+len+e+2+MG)*RS)),j0=Math.max(0,Math.floor((cz-len-e-2+MG)*RS)),j1=Math.min(F-1,Math.ceil((cz+len+e+2+MG)*RS));
   const busy=(X,Z)=>{for(const[p,q]of[[0,0],[-1,0],[0,-1],[-1,-1]]){const u=Math.floor(X)+p,v=Math.floor(Z)+q;if(X%1&&p||Z%1&&q)continue;if(inb(u,v)&&(W.occ[ix(u,v)]||W.road[ix(u,v)]||W.dep[ix(u,v)]))return 1}return 0};
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const X=i/RS-MG,Z=j/RS-MG,u=(X-cx)*a+(Z-cz)*c-e,v=Math.abs((X-cx)*c-(Z-cz)*a);if(u<.2||u>len||v>wide+1.6)continue;const k=sst(wide+1.6,wide-.2,v)*sst(len,len-2,u),t=-.55-.75*sst(.2,2.4,u);if(k<=0||busy(X,Z))continue;const q=j*F+i;W.h[q]=Math.min(W.h[q],lerp(W.h[q],t,k))}
-  for(let Z=Math.floor(j0/RS-MG);Z<=j1/RS-MG;Z++)for(let X=Math.floor(i0/RS-MG);X<=i1/RS-MG;X++){if(!inb(X,Z)||!inb(X+1,Z+1))continue;const q=ix(X,Z);if(W.T[q]===0||W.occ[q]||W.road[q])continue;const m=(hAt(X,Z)+hAt(X+1,Z)+hAt(X,Z+1)+hAt(X+1,Z+1))/4;if(m<.06){clearTile(q);W.T[q]=0;W.isl[q]=W.isl[q]}}W.dv++;W.bv++
+  for(let Z=Math.floor(j0/RS-MG);Z<=j1/RS-MG;Z++)for(let X=Math.floor(i0/RS-MG);X<=i1/RS-MG;X++){if(!inb(X,Z)||!inb(X+1,Z+1))continue;const q=ix(X,Z);if(W.T[q]===0||W.occ[q]||W.road[q])continue;const m=(hAt(X,Z)+hAt(X+1,Z)+hAt(X,Z+1)+hAt(X+1,Z+1))/4;if(m<.06){clearTile(q);W.T[q]=0;W.isl[q]=W.isl[q]}}if(BIG())seaPatch(Math.floor(i0/RS-MG)-1,Math.floor(j0/RS-MG)-1,Math.ceil(i1/RS-MG)+1,Math.ceil(j1/RS-MG)+1);else{W.dv++;W.bv++}
   paintTerrain(i0,j0,i1,j1);G3.hDirty=1}
 // il terreno e gli alberi di un blocco nascono solo quando il blocco entra in vista
 function chunkTerr(c){const sc=G3.sc;    const g=new THREE.BufferGeometry(),n=CV*CV;for(const[a,s]of[['position',3],['normal',3],['color',3]])g.setAttribute(a,new THREE.BufferAttribute(new Float32Array(n*s),s));g.setAttribute('aM',new THREE.BufferAttribute(new Float32Array(n).fill(11),1));g.setIndex(G3.tidx);
     c.terr=new THREE.Mesh(g,mat3);c.terr.receiveShadow=true;g.boundingSphere=new THREE.Sphere(c.s.center,CH*.8);sc.add(c.terr)}
 function chunkTree(c){const sc=G3.sc;c.tr=1;for(let k=0;k<4;k++){const L=c.p[k];if(!L.length)continue;const m=new THREE.InstancedMesh(G3.tgeo[k],mat3,L.length);L.forEach((t,i)=>{dm.position.set(t[0],t[1],t[2]);dm.rotation.set(0,hsh(i,k)*6.28,0);dm.scale.setScalar(t[3]||0);dm.updateMatrix();m.setMatrixAt(i,dm.matrix)});m.castShadow=m.receiveShadow=k<3;m.frustumCulled=false;c.m[k]=m;sc.add(m)}}
-function chunkMake(c){chunkTerr(c);const o=MG*RS,a=c.cx*CH*RS+o,b=c.cz*CH*RS+o;paintTerrain(a+1,b+1,a+CV-2,b+CV-2,c);chunkTree(c);for(const f of S?.fell||[])if(f.e[3]===c.id&&G3.tmap[f.t]?.includes(f.e))setTree(f.e,0)}
+function chunkMake(c){G3.lst?.(c);chunkTerr(c);const o=MG*RS,a=c.cx*CH*RS+o,b=c.cz*CH*RS+o;paintTerrain(a+1,b+1,a+CV-2,b+CV-2,c);chunkTree(c);for(const f of S?.fell||[])if(f.e[3]===c.id&&tm(f.t)?.includes(f.e))setTree(f.e,0)}
 function buildScene(){
   const sc=G3.sc;for(const c of G3.ch||[]){for(const m of[c.terr,c.road,...c.m])if(m){sc.remove(m);if(m===c.terr||m===c.road)m.geometry.dispose();else m.dispose()}}for(const k of['depG','walls'])if(G3[k]){(G3[k].children?.length?G3[k].children:[G3[k]]).forEach(m=>m.geometry?.dispose());sc.remove(G3[k])}
-  if(!G3.tidx){const id=new Uint16Array((CV-1)*(CV-1)*6);let q=0;for(let j=0;j<CV-1;j++)for(let i=0;i<CV-1;i++){const a=j*CV+i,b=a+1,c=a+CV,d=c+1;id[q++]=a;id[q++]=c;id[q++]=b;id[q++]=b;id[q++]=c;id[q++]=d}G3.tidx=new THREE.BufferAttribute(id,1);
+  if(!G3.tidx){G3.big=0;const id=new Uint16Array((CV-1)*(CV-1)*6);let q=0;for(let j=0;j<CV-1;j++)for(let i=0;i<CV-1;i++){const a=j*CV+i,b=a+1,c=a+CV,d=c+1;id[q++]=a;id[q++]=c;id[q++]=b;id[q++]=b;id[q++]=c;id[q++]=d}G3.tidx=new THREE.BufferAttribute(id,1);
     G3.tgeo=[0,1,2,3].map(k=>{const ge=new Geo();if(k<3)treeG(ge,0,0,1,k);else for(let i=0;i<4;i++){const a=i*1.6;ge.cyl(Math.cos(a)*.07,0,Math.sin(a)*.07,.022,0,.16+.05*(i%2),3,'#6f9a3d',0,0)}return ge.build()})}
-  G3.ch=[];G3.tmap={};G3.rdC=new Set();
+  G3.big=BIG();G3.ch=[];G3.tmap={};G3.rdC=new Set();
   for(let cz=0;cz<CN;cz++)for(let cx=0;cx<CN;cx++){const c={cx,cz,id:cz*CN+cx,m:[null,null,null,null],p:[[],[],[],[]],s:new THREE.Sphere(new THREE.Vector3((cx+.5)*CH,1,(cz+.5)*CH),CH*.78)};G3.ch.push(c);let top=-9;const o=MG*RS;for(let j=0;j<CV;j+=2)for(let i=0;i<CV;i+=2)top=Math.max(top,W.h[(cz*CH*RS+o+j)*F+cx*CH*RS+o+i]);if(top<-2.35)continue;c.land=1}
-  const lazy=W.map==='it3';if(!lazy)for(const c of G3.ch)if(c.land)chunkTerr(c);
+  const lazy=N>500;if(!lazy)for(const c of G3.ch)if(c.land)chunkTerr(c);
   if(!lazy)paintTerrain();
   const chOf=(x,z)=>G3.ch[Math.floor(z/CH)*CN+Math.floor(x/CH)];
   const add=(k,x,z,s,t)=>{const c=chOf(x,z);if(t>=0)(G3.tmap[t]||(G3.tmap[t]=[])).push([k,c.p[k].length,0,c.id]);c.p[k].push([x,hAt(x,z)-.03,z,s])};
-  for(let z=0;z<N;z++)for(let x=0;x<N;x++){const t=ix(x,z),c=W.tree[t],ty=W.T[t];if(ty===2){if(hsh(x,z*3)>.93&&hAt(x+.5,z+.5)<5)add(1,x+.5,z+.5,.7+hsh(x,z)*.5,-1);continue}if(ty!==1)continue;const e=W.I[W.isl[t]],lv=e.fz?HB-(z-e.z):z-e.z;
+  const fillTiles=(x0,z0,x1,z1)=>{for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){const t=ix(x,z),c=W.tree[t],ty=W.T[t];if(W.road[t]||W.occ[t])continue;if(ty===2){if(hsh(x,z*3)>.93&&hAt(x+.5,z+.5)<5)add(1,x+.5,z+.5,.7+hsh(x,z)*.5,-1);continue}if(ty!==1)continue;const e=W.I[W.isl[t]],lv=e.fz?HB-(z-e.z):z-e.z;
     for(let i=0;i<c;i++){const X=x+.2+.6*hsh(x+i*7,z),Z=z+.2+.6*hsh(z+i*3,x+9),v=vn(x*.12+80,z*.12);add(v>.55||(e.big&&lv<24)?1:hsh(x,z+i)>.78?2:0,X,Z,.95+.65*hsh(x+i,z*3),t)}
-    if(!c&&hsh(x*3,z)>.6)for(let i=0;i<2;i++)add(3,x+hsh(x+i,z)*.98,z+hsh(z,x+i*5)*.98,.7+hsh(x,i+z),t)}
+    if(!c&&hsh(x*3,z)>.6)for(let i=0;i<2;i++)add(3,x+hsh(x+i,z)*.98,z+hsh(z,x+i*5)*.98,.7+hsh(x,i+z),t)}};
+  if(G3.big)G3.lst=c=>{if(!c.ls){c.ls=1;fillTiles(c.cx*CH,c.cz*CH,c.cx*CH+CH,c.cz*CH+CH)}};else{G3.lst=null;fillTiles(0,0,N,N)}
   if(!lazy)for(const c of G3.ch)chunkTree(c);
-  G3.depG=new THREE.Group();W.deps.forEach((d,i)=>{const ge=new Geo();rocks(ge,...DEP[d.k],1.05,i);const m=new THREE.Mesh(ge.build(),mat3);m.position.set(d.x+.5,hAt(d.x+.5,d.z+.5),d.z+.5);m.castShadow=m.receiveShadow=true;d.m=m;G3.depG.add(m)});sc.add(G3.depG);depVis();
+  G3.depG=new THREE.Group();W.deps.forEach((d,i)=>{d.m=null;d.mk=()=>{const ge=new Geo();rocks(ge,...DEP[d.k],1.05,i);const m=new THREE.Mesh(ge.build(),mat3);m.position.set(d.x+.5,hAt(d.x+.5,d.z+.5),d.z+.5);m.castShadow=m.receiveShadow=true;d.m=m;G3.depG.add(m)};if(!G3.big)d.mk()});sc.add(G3.depG);depVis();
   G3.walls=new THREE.Mesh(new THREE.BufferGeometry(),mat3);G3.walls.castShadow=G3.walls.receiveShadow=true;G3.walls.frustumCulled=false;sc.add(G3.walls);
   makeWater();
 }
 const tp=e=>G3.ch[e[3]].p[e[0]][e[1]];
-function depVis(){for(const d of W.deps)if(d.m)d.m.visible=!W.occ[ix(d.x,d.z)]&&(!S||S.demo||!S.seen||!!S.seen[d.i])}
-function clearTile(t){if(W.tree[t]||G3.tmap[t]){for(const[k,i,,c]of G3.tmap[t]||[]){const m=G3.ch[c].m[k];G3.ch[c].p[k][i][3]=0;if(!m)continue;dm.scale.setScalar(0);dm.position.set(0,-9,0);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.instanceMatrix.needsUpdate=true}delete G3.tmap[t];W.tree[t]=0}}
+function depVis(){for(const d of W.deps){const v=!W.occ[ix(d.x,d.z)]&&(!S||S.demo||!S.seen||!!S.seen[d.i]);if(v&&!d.m&&d.mk&&S)d.mk();if(d.m)d.m.visible=v}}
+// alberi di una casella: sulla mappa grande l'elenco del blocco nasce alla prima richiesta
+const tm=t=>{if(G3.lst)G3.lst(G3.ch[Math.floor(Math.floor(t/N)/CH)*CN+Math.floor(t%N/CH)]);return G3.tmap[t]};
+function clearTile(t){if(G3.lst&&!G3.ch[Math.floor(Math.floor(t/N)/CH)*CN+Math.floor(t%N/CH)].ls){W.tree[t]=0;return}if(W.tree[t]||G3.tmap[t]){for(const[k,i,,c]of G3.tmap[t]||[]){const m=G3.ch[c].m[k];G3.ch[c].p[k][i][3]=0;if(!m)continue;dm.scale.setScalar(0);dm.position.set(0,-9,0);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.instanceMatrix.needsUpdate=true}delete G3.tmap[t];W.tree[t]=0}}
 function makeWater(){ // il rilievo in una texture dà schiuma a riva e profondità
   const d=W.h;const up=()=>{G3.hT.needsUpdate=true};
   G3.hT?.dispose();G3.hT=new THREE.DataTexture(d,F,F,THREE.RedFormat,THREE.FloatType);G3.hT.minFilter=G3.hT.magFilter=THREE.NearestFilter;G3.hUp=up;up();
-  if(!G3.water){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:UNI.uT,uF:{value:F},uH:{value:null},uFog:{value:new THREE.Color()},uFr:{value:new THREE.Vector2(70,190)},uSun:{value:new THREE.Vector3(.5,.7,.3)},uIce:UNI.uSnow},
+  if(!G3.water){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:UNI.uT,uF:{value:F},uR:{value:RS},uH:{value:null},uFog:{value:new THREE.Color()},uFr:{value:new THREE.Vector2(70,190)},uSun:{value:new THREE.Vector3(.5,.7,.3)},uIce:UNI.uSnow},
     vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:`varying vec3 w;uniform float uT,uIce,uF;uniform sampler2D uH;uniform vec3 uFog,uSun;uniform vec2 uFr;${GLSL_N}
-     float H(vec2 p){vec2 u=(p+${MG}.)*${RS}.;vec2 i=floor(u),f=fract(u);float F=uF;
+    fragmentShader:`varying vec3 w;uniform float uT,uIce,uF,uR;uniform sampler2D uH;uniform vec3 uFog,uSun;uniform vec2 uFr;${GLSL_N}
+     float H(vec2 p){vec2 u=(p+${MG}.)*uR;vec2 i=floor(u),f=fract(u);float F=uF;
        #define S(a) texture2D(uH,(clamp(i+a,0.,F-1.)+.5)/F).r
        return mix(mix(S(vec2(0,0)),S(vec2(1,0)),f.x),mix(S(vec2(0,1)),S(vec2(1,1)),f.x),f.y);}
      float wv(vec2 p){return vnz(p*.9+vec2(uT*.35,uT*.2))+.5*vnz(p*2.3-vec2(uT*.4,-uT*.3))+.25*vnz(p*5.+uT*.6);}
@@ -128,7 +131,7 @@ function makeWater(){ // il rilievo in una texture dà schiuma a riva e profondi
        float D=length(cameraPosition-w);float fg=smoothstep(uFr.x,uFr.y,D);c=mix(c,uFog,fg);al=max(al,fg);
        gl_FragColor=vec4(pow(c,vec3(1./2.2)),al);}`});
     G3.water=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500).rotateX(-Math.PI/2),m);G3.water.renderOrder=2;G3.sc.add(G3.water)}
-  G3.water.position.set(N/2,0,N/2);G3.water.material.uniforms.uF.value=F;G3.water.material.uniforms.uH.value=G3.hT}
+  G3.water.position.set(N/2,0,N/2);G3.water.scale.setScalar(Math.max(1,(N+1100)/1500));G3.water.material.uniforms.uF.value=F;G3.water.material.uniforms.uR.value=RS;G3.water.material.uniforms.uH.value=G3.hT}
 function markRd(x,z){const f=(a,b)=>{if(inb(a,b))G3.rdC.add(Math.floor(b/CH)*CN+Math.floor(a/CH))};f(x,z);f(x+1,z);f(x-1,z);f(x,z+1);f(x,z-1);G3.rd=1}
 function rebuildRoads(){for(const c of G3.rdC)roadChunk(G3.ch[c]);G3.rdC.clear()}
 function roadChunk(C){const g=new Geo();g.ao=0;let c='#b8ab92',mt=12;const Y=(x,z)=>hAt(x,z)+.035;
@@ -147,4 +150,4 @@ function rebuildWalls(){const g=new Geo(),is=(x,z)=>{if(!inb(x,z))return 0;const
   G3.walls.geometry.dispose();G3.walls.geometry=g.build();G3.walls.visible=g.p.length>0}
 const frus=new THREE.Frustum(),prM=new THREE.Matrix4();
 // quanti blocchi creare per fotogramma: tutti insieme al primo colpo d'occhio, pochi durante il gioco
-function cullChunks(cam){cullChunks.n=W.fresh!==W.seed+W.map?400:7;W.fresh=W.seed+W.map;prM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);frus.setFromProjectionMatrix(prM);const far=G3.sc.fog.far+CH;let mk=0;for(const c of G3.ch){const v=frus.intersectsSphere(c.s),d=Math.hypot(c.s.center.x-cam.position.x,c.s.center.z-cam.position.z),near=Math.hypot(c.s.center.x-CAM.sx,c.s.center.z-CAM.sz)<72;const on=(v||near)&&d<far;if(on&&c.land&&!c.terr&&mk<(cullChunks.n||0)){mk++;chunkMake(c)}if(c.terr)c.terr.visible=v&&d<far;for(let k=0;k<4;k++)if(c.m[k]){c.m[k].visible=k===3?v&&d<75:on;c.m[k].castShadow=k<3&&near}if(c.road)c.road.visible=v&&c.road.geometry.attributes.position?.count>0}}
+function cullChunks(cam){cullChunks.n=W.fresh!==W.seed+W.map?400:7;W.fresh=W.seed+W.map;prM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);frus.setFromProjectionMatrix(prM);const far=G3.sc.fog.far+CH;let mk=0;for(const c of G3.ch){const d=Math.hypot(c.s.center.x-cam.position.x,c.s.center.z-cam.position.z);if(d>=far){if(c.on){c.on=0;if(c.terr)c.terr.visible=false;for(const m of c.m)if(m)m.visible=false;if(c.road)c.road.visible=false}if(G3.big&&c.terr&&d>far+240){const sc=G3.sc;sc.remove(c.terr);c.terr.geometry.dispose();c.terr=null;c.m.forEach((m,k)=>{if(m){sc.remove(m);m.dispose();c.m[k]=null}})}continue}c.on=1;const v=frus.intersectsSphere(c.s),near=Math.hypot(c.s.center.x-CAM.sx,c.s.center.z-CAM.sz)<72;const on=(v||near)&&d<far;if(on&&c.land&&!c.terr&&mk<(cullChunks.n||0)){mk++;chunkMake(c)}if(c.terr)c.terr.visible=v&&d<far;for(let k=0;k<4;k++)if(c.m[k]){c.m[k].visible=k===3?v&&d<75:on;c.m[k].castShadow=k<3&&near}if(c.road)c.road.visible=v&&c.road.geometry.attributes.position?.count>0}}

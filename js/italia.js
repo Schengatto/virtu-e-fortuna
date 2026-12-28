@@ -1,5 +1,5 @@
 // Italia a grande scala: ventuno regioni che condividono gli stessi confini, coste, fiumi e rilievi. Coordinate in longitudine e latitudine.
-const IT=()=>W.map==='it2'||W.map==='it3'; // terraferma continua
+const IT=()=>W.map==='it2'||W.map==='it3'||W.map==='it4'; // terraferma continua
 const itP3=([a,b])=>[88+(a-6.5)*64.8,36+(47.1-b)*84.6];
 const IN3={L1:[7.5,43.78],L2:[8.2,44],L3:[8.75,44.42],L4:[9.5,44.2],L5:[10.05,44.02],
 T1:[10.25,43.85],T2:[10.3,43.5],T3:[10.5,42.95],T4:[11.05,42.4],T5:[11.45,42.35],Z1:[11.8,42.05],Z2:[12.25,41.72],Z3:[12.9,41.3],Z4:[13.35,41.25],Z5:[13.8,41.2],

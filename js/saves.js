@@ -24,7 +24,7 @@ function parseImport(txt){txt=txt.trim();let o;try{o=JSON.parse(txt)}catch(e){o=
   return{app:'borgo-e-corona',t:Number.isFinite(o.t)?o.t:Date.now(),i:typeof o.i==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.i)&&o.i.length<6e4?o.i:'',j,m:{n:d.name,p:(Array.isArray(d.pop)?d.pop:[]).reduce((a,b)=>a+N0(b),N0(d.camp||0)),h:hall,y:year(N0(d.time)),s:Math.floor(N0(d.time)/SEASON_LEN)%4,d:d.diff,m:Math.round(N0(d.time)/60),g:N0(d.gold)}}}
 const fromJ=r=>{if(!r?.j)return null;if(r.m)return r;try{return{...parseImport(r.j),t:r.t}}catch(e){return null}};
 const recOf=k=>k==='now'?record(1):k==='auto'?fromJ(autoRec()):fromJ(Store.get(k));
-function loadRec(r){if(!r?.j)return'salvataggio non trovato';if(PLAY&&!S.over)saveGame();try{load(r.j);startPlay();return''}catch(e){console.error(e);showTitle();return'questo salvataggio è danneggiato'}}
+function loadRec(r){if(!r?.j)return'salvataggio non trovato';if(PLAY&&!S.over)saveGame();try{load(r.j);startPlay();if(['ita','it2','it3'].includes(W.map))emit('Questa partita usa la vecchia mappa. Per la nuova Italia con le terre confinanti inizia una nuova partita.','');return''}catch(e){console.error(e);showTitle();return'questo salvataggio è danneggiato'}}
 const fileName=r=>'Virtù e Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'partita')+' - anno '+r.m.y+'.json';
 const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function exportRec(k){const r=recOf(k);if(!r)return;const note=t=>{UI.svNote=t;UI.saves()};
@@ -49,7 +49,7 @@ function svAct(v,k){const sure=()=>{const q=v+k;if(UI.svAsk===q){UI.svAsk='';ret
   if(v==='save'){if(Store.get(k)&&!sure())return;const e=Store.set(k,record(1));sfx(e?'err':'goal');return done(e?e[0].toUpperCase()+e.slice(1)+'.':'Salvata nello slot '+k+'.')}
   if(v==='put'){if(Store.get(k)&&!sure())return;const e=Store.set(k,UI.svImp);if(!e)UI.svImp=null;return done(e?e[0].toUpperCase()+e.slice(1)+'.':'Importata nello slot '+k+'.')}
   if(v==='del'){if(!sure())return;Store.del(k);return done('Salvataggio eliminato.')}
-  if(v==='load'||v==='impl'){const r=v==='impl'?UI.svImp:recOf(k);UI.saveOpen=0;UI.svNote=UI.svCode=UI.svAsk='';UI.svImp=null;UI.closeM();const e=loadRec(r);if(e){UI.svNote=e[0].toUpperCase()+e.slice(1)+'.';UI.saves()}else emit('Partita caricata.','good');return}
+  if(v==='load'||v==='impl'){const r=v==='impl'?UI.svImp:recOf(k);UI.saveOpen=0;UI.svNote=UI.svCode=UI.svAsk='';UI.svImp=null;UI.closeM();busy('Si riapre la partita…',()=>{const e=loadRec(r);if(e){UI.svNote=e[0].toUpperCase()+e.slice(1)+'.';UI.saves()}else emit('Partita caricata.','good')});return}
   if(v==='cpy'){const t=$('code');if(!t.value&&PLAY)t.value=b64(JSON.stringify(record(0)));t.select();navigator.clipboard?.writeText(t.value).then(()=>{UI.svCode='';done('Codice copiato.')},()=>{});return}
   if(v==='pst')return importTxt($('code').value)}
 $('impf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>4e6)return importTxt('');f.text().then(importTxt)});

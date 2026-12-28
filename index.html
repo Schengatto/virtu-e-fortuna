@@ -46,13 +46,13 @@ canvas#c,canvas#o{position:fixed;inset:0;width:100%;height:100%;touch-action:non
 @media(max-width:700px){#title h1{font-size:clamp(34px,10.4vw,46px)}#title h1::after{margin-top:11px}#title:not(.form)>div>p{margin:10px 0 18px;font-size:16.5px}.mm,.mf{width:100%}.mf{margin-top:14px}.mf button{min-height:44px}}@media(max-height:520px){#title:not(.form)>div>p{display:none}#title h1{font-size:32px}#title h1::after{margin:8px 0}.mm button{min-height:46px}.mm button.pri{min-height:54px;margin-bottom:4px}.mf{margin-top:6px}.ml{width:auto}}@media(prefers-reduced-motion:reduce){.mm *,.mm button{transition:none}}
 </style>
 <div id="title"><div><h1>Virtù e Fortuna</h1><p>Italia, 1450. Una nave, pochi coloni e le potenze del Rinascimento come rivali. Fonda il porto, coltiva arti e scienze, fanne una signoria.</p>
-<div id="load"><i></i></div>
+<div id="busy" hidden role="status"><div><span id="busyt"></span><small id="busys"></small></div></div><div id="load"><i></i></div>
 <div id="tmain" class="hid"><nav class="mm" aria-label="Menu principale">
 <button id="tcont"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></svg><span><b>Continua</b><small id="tcs"></small></span><i></i></button>
 <button id="tgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18l-3 4H6zM12 3v14M12 4c4 1 7 5 7 10h-7M10 7c-3 1-5 4-5 7h5"/></svg><span><b>Nuova partita</b></span><i></i></button>
 <button id="tload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM9 3v6h6V3M8 21v-7h8v7"/></svg><span><b>Partite salvate</b></span><i></i></button></nav>
 <div class="mf"><div class="ml" id="tlang" role="group" aria-label="Lingua / Language"><button data-lang="it" lang="it">Italiano</button><button data-lang="en" lang="en">English</button></div>
-<button id="tfs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button><button id="tinst" class="hid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Installa come app</span></button></div><p class="by">Creato da <a href="https://enricoschintu.com" target="_blank" rel="noopener author">Enrico Schintu</a></p></div>
+<button id="tfs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button><button id="tinst" class="hid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Installa come app</span></button></div><p class="by">Creato da <a href="https://enricoschintu.com" target="_blank" rel="noopener author">Enrico Schintu</a><small id="ver"></small></p></div>
 <div id="tform" class="hid"><h2>Fonda la tua signoria</h2><div class="tf"><canvas id="tban" width="240" height="288" aria-label="Anteprima dello stendardo"></canvas><div><label for="tname">Nome del borgo</label><input id="tname" maxlength="18" value="Firenze" autocomplete="off">
 <label>Potenze rivali</label><div class="seg" id="tnr"></div></div></div>
 <div class="t2"><div><label>Difficoltà e minaccia dei nemici</label><div class="seg" id="tdiff"><button data-d="pace">Facile</button><button data-d="norm" class="on">Normale</button><button data-d="hard">Difficile</button><button data-d="epic">Leggendaria</button></div><div id="tdd" class="tdd" aria-live="polite"></div></div><div>
@@ -135,6 +135,7 @@ canvas#c,canvas#o{position:fixed;inset:0;width:100%;height:100%;touch-action:non
 #dfx .up,.dlg .up,.hn.up{color:#3c6f22;font-weight:700}#dfx .dn,.dlg .dn,.hn.dn{color:#a52a17;font-weight:700}.hn{display:block;font-weight:600;opacity:.95}#modal button .hn.up{color:#cfeaa2}#modal button .hn.dn{color:#ffc4b2}#modal button.pri .hn{color:#fff3dc}.dlg{border-left:3px solid #7a5a2a66;padding-left:9px;margin:4px 0 6px;font-size:15px}
 .crg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}.crg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px;min-height:92px;line-height:1.1;font-size:15px}.crg img{width:38px;height:38px}.crg button.on{outline:3px solid #7d2413;outline-offset:-3px}.crg small{font-size:13px;opacity:.85}
 #title>div>p.by,#title:not(.form)>div>p.by{display:block;margin:12px 0 0;font-size:15px;color:#dcc89c}.by a{display:inline-block;padding:6px 0;color:#f3d58a;font-weight:700;text-underline-offset:3px}#title.form .by{display:none!important}@media(max-height:520px){#title:not(.form)>div>p.by{margin-top:2px}}
+#busy{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#1d1209ee;color:#f3e4c0;font:600 22px 'Alegreya Sans',sans-serif;text-align:center;padding:24px}#busy[hidden]{display:none}#busy small{display:block;margin-top:8px;font-size:15px;font-weight:500;color:#dcc89c}.by small{margin-left:10px;opacity:.75;font-size:13px}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
@@ -152,6 +153,6 @@ if(LANG==='en')document.getElementById('tname').value='Florence';
 for(const b of document.querySelectorAll('[data-lang]')){b.classList.toggle('on',b.dataset.lang===LANG);b.setAttribute('aria-pressed',b.dataset.lang===LANG)}
 function setLang(l){if(l===LANG)return;try{window.saveGame&&saveGame()}catch(e){}try{localStorage.setItem('bc_lang',l)}catch(e){}window.name='bc_'+l;location.reload()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
-for(const f of ["data", "gfx", "models", "rina", "banner", "world", "italia", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "pirates", "music", "main", "saves"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
+for(const f of ["data", "gfx", "models", "rina", "banner", "world", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "pirates", "music", "main", "saves"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
 </script>
 </body></html>
