@@ -130,6 +130,10 @@ canvas#c,canvas#o{position:fixed;inset:0;width:100%;height:100%;touch-action:non
 .land #side{left:auto;right:54px;bottom:0;top:var(--th,46px);width:min(350px,48vw);max-height:none;border-width:0 0 0 8px;border-radius:0}
 .land #grab{display:none!important}.land .hero{height:88px}.land .hero img{width:110px;height:110px}
 @media(max-width:380px){.mob #rail button{font-size:13px;letter-spacing:-.3px}.mob #r1{gap:6px}}
+#dfx{position:fixed;z-index:45;left:50%;top:calc(var(--th,85px) + 10px);width:min(430px,calc(100vw - 24px));padding:12px 16px 10px;transform:translate(-50%,-14px);opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;cursor:pointer}#dfx.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#dfx p{margin:6px 0 2px;font-style:italic}
+.dr{display:flex;gap:12px;align-items:center;margin-top:6px}.dr img{width:26px;height:31px;flex:none}.dr.big img{width:40px;height:48px}.dr>div{flex:1;min-width:0}.dr.big>div>b{font-size:20px}.db{position:relative;height:9px;margin:5px 0 3px;border-radius:5px;background:linear-gradient(90deg,#b5402c55,#c9a24a55 50%,#4f8a3566);box-shadow:inset 0 0 0 1px #7a5a2a66}.db i,.db s{position:absolute;top:-2px;width:3px;height:13px;margin-left:-1px;background:#7a5a2a88}.db s{background:#3a2412}.db u{position:absolute;top:0;height:9px}.db u.up{background:#4f8a35}.db u.dn{background:#b5402c}
+#dfx .up,.dlg .up,.hn.up{color:#3c6f22;font-weight:700}#dfx .dn,.dlg .dn,.hn.dn{color:#a52a17;font-weight:700}.hn{display:block;font-weight:600;opacity:.95}#modal button .hn.up{color:#cfeaa2}#modal button .hn.dn{color:#ffc4b2}#modal button.pri .hn{color:#fff3dc}.dlg{border-left:3px solid #7a5a2a66;padding-left:9px;margin:4px 0 6px;font-size:15px}
+.crg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}.crg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px;min-height:92px;line-height:1.1;font-size:15px}.crg img{width:38px;height:38px}.crg button.on{outline:3px solid #7d2413;outline-offset:-3px}.crg small{font-size:13px;opacity:.85}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>

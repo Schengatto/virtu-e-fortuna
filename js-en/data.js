@@ -2,10 +2,10 @@
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
-  fish:{n:"Fish",g:"Food",p:5}, meat:{n:"Game",g:"Food",p:7}, grain:{n:"Grain",g:"Larder",p:4}, flour:{n:"Flour",g:"Larder",p:6},
+  fish:{n:"Fish",g:"Food",p:5}, meat:{n:"Game",g:"Food",p:7}, grain:{n:"Grain",g:"Larder",p:4}, veg:{n:"Vegetables",g:"Food",p:5}, citrus:{n:"Citrus",g:"Food",p:9}, oil:{n:"Olive oil",g:"Larder",p:13}, saffron:{n:"Saffron",g:"Larder",p:36}, flour:{n:"Flour",g:"Larder",p:6},
   bread:{n:"Bread",g:"Food",p:7}, cheese:{n:"Cheese",g:"Food",p:8}, salt:{n:"Salt",g:"Larder",p:8}, hops:{n:"Hops",g:"Larder",p:5},
   beer:{n:"Beer",g:"Larder",p:10}, grapes:{n:"Grapes",g:"Larder",p:6}, wine:{n:"Wine",g:"Larder",p:15}, spice:{n:"Spices",g:"Larder",p:24},
-  wool:{n:"Wool",g:"Goods",p:6}, cloth:{n:"Cloth",g:"Goods",p:12}, hides:{n:"Hides",g:"Goods",p:8}, clothes:{n:"Velvets",g:"Goods",p:24},
+  wool:{n:"Wool",g:"Goods",p:6}, hemp:{n:"Hemp and flax",g:"Goods",p:6}, cloth:{n:"Cloth",g:"Goods",p:12}, hides:{n:"Hides",g:"Goods",p:8}, clothes:{n:"Velvets",g:"Goods",p:24},
   wax:{n:"Wax",g:"Goods",p:8}, candles:{n:"Candles",g:"Goods",p:16}, jewels:{n:"Jewellery",g:"Goods",p:52}, art:{n:"Works of art",g:"Goods",p:64}, books:{n:"Printed books",g:"Goods",p:44},
   ore:{n:"Iron ore",g:"Metals",p:7}, coal:{n:"Coal",g:"Metals",p:6}, iron:{n:"Iron",g:"Metals",p:14}, gold:{n:"Gold ore",g:"Metals",p:28},
   weapons:{n:"Swords",g:"Arms and horses",p:30}, bows:{n:"Crossbows",g:"Arms and horses",p:20}, armor:{n:"Armour",g:"Arms and horses",p:38}, horses:{n:"Horses",g:"Arms and horses",p:42}, powder:{n:"Gunpowder",g:"Arms and horses",p:26}
@@ -13,7 +13,18 @@ const RES = {
 // gruppi della barra delle risorse: k = merci mostrate sempre in vista, i = icona
 const RGROUPS = [{n:"Building",i:'planks',k:['wood','planks','stone']},{n:"Food",i:'bread',k:['fish','bread']},{n:"Larder",i:'beer',k:['grain','beer']},{n:"Goods",i:'cloth',k:['cloth','clothes']},{n:"Metals",i:'iron',k:['coal','iron']},{n:"Arms and horses",i:'weapons',k:['weapons','bows']}];
 for (const g of RGROUPS) g.r = Object.keys(RES).filter(r => RES[r].g === g.n);
-const FOODS = ['fish','meat','bread','cheese'];
+const FOODS = ['fish','meat','bread','cheese','veg','citrus'];
+// colture delle fattorie: o = raccolto per giro di lavoro, h = resa per stagione (primavera, estate, autunno, inverno), l = livello di fattoria richiesto
+const CROPS = [
+  {n:"Grain",o:{grain:2},h:[1,1.35,1.2,.35],d:"Flour for bread and malt for beer."},
+  {n:"Vegetables and beans",o:{veg:1.5},h:[1.2,1.2,1,.7],d:"Cabbages, broad beans and onions: ready to eat, even in winter."},
+  {n:"Olive trees",o:{oil:.8},h:[.7,.8,1.9,.7],d:"Oil for tables and lamps: people are happier when the larder has some."},
+  {n:"Citrus",o:{citrus:1.1},h:[1.1,.6,.9,1.4],d:"Oranges and lemons: prized food that ripens in winter."},
+  {n:"Hemp and flax",o:{hemp:1.7},h:[.9,1.6,1.1,.3],d:"Fibre for the weavers when wool runs out."},
+  {n:"Saffron",o:{saffron:.3},h:[.6,.5,2.3,.4],l:1,d:"Red gold of the fields: small yield, high price."}];
+// resa dei terreni per coltura, nell’ordine qui sopra; 0 = non cresce
+const SOIL_I = [[1,1,1.3,0,1,1.1],[1.2,1.1,.6,0,1.3,0],[1.1,1.2,.6,0,1.4,0],[1,1.4,1.1,1.2,1,0],[1.4,1,1.1,1.5,.7,.6],[1.1,.8,1.1,1,.7,1.4],[.7,.8,1.1,1.1,.7,0],[1,1.1,1.2,.6,.9,1.5],[1.3,1,1.6,.9,.7,0],[.8,.9,1.4,1.4,.8,.7]];
+const SOIL_A = [[1.1,1,1,0,1,.8],[1.2,1.1,.6,0,1.3,0],[1,1.2,.8,0,1.3,.6],[1.1,1.1,1.2,1.1,.8,0],[1,1,1.3,1.3,.7,0],[1.2,1,.8,0,1.2,1.2],[.9,1.2,1.2,1.2,.8,0],[1.1,.9,1,0,1,1.4],[1,1,1.5,.9,.8,0],[.9,1.1,1.1,1.5,.7,.8]];
 const SEASONS = ["Spring","Summer","Autumn","Winter"];
 const SEASON_LEN = 90;
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"], PEACE = 1080; // tre anni di pace dalla fondazione
@@ -29,6 +40,7 @@ const B = {
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
   road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle or a warehouse. Drag to lay it.",s:[1,1],k:{g:1},line:1},
   paved:{n:"Paved road",c:'casa',d:"Carts go about 40% faster. Drag over a dirt road to pave it, or tap an existing road.",s:[1,1],k:{g:3,stone:1},line:1},
+  bridge:{n:"Bridge",c:'casa',d:"Crosses rivers. Drag from one bank to the other: you get a bridge over water and a road on land. Pave it and it turns to stone.",s:[1,1],k:{g:8,planks:3},line:1},
   house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"A roof for your people. Once their needs are met you can upgrade it, all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified granary","Trading house"],d:"Collection point: adds storage and shortens cart trips. Place it near distant mines and fields.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900]},
@@ -38,7 +50,7 @@ const B = {
 
   fisher:{n:"Fisherman",c:'cibo',lv:["Fisherman’s hut","Fishermen’s house","Fishery"],d:"Boats put out to sea and return with the catch, in every season.",s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
   hunter:{n:"Hunter",c:'cibo',lv:["Hunting hut","Hunting lodge","Game reserve"],d:"Game and hides. Hunters chase deer in the nearby woods.",s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
-  farm:{n:"Grain farm",c:'cibo',lv:["Grain field","Farm","Great estate"],d:"Grain for bread, beer and horses. Yields little in winter.",s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
+  farm:{n:"Farm",c:'cibo',lv:["Fields","Farm","Great estate"],d:"Works the land: grain, vegetables, olives, citrus, hemp or saffron. Choose the crop once it is built.",s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
   mill:{n:"Mill",c:'cibo',lv:["Windmill","Great mill","Master millers’ mill"],d:"Grinds grain into flour.",s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
   bakery:{n:"Bakery",c:'cibo',lv:["Bakery","Bakehouse","Court bakery"],d:"Fresh bread: the most efficient food for a growing town.",s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
   dairy:{n:"Dairy",c:'cibo',lv:["Pasture","Dairy","Farmstead"],d:"Grazing cows: cheese and a few hides.",s:[4,3],k:{g:160,planks:8,tools:3},w:3,u:6,o:{cheese:1,hides:.35},t:11,},
@@ -95,7 +107,7 @@ const B = {
   stable:{n:"Horse breeder",c:'mil',lv:["Stud farm","Stables","Royal stables"],d:"Grain-fed warhorses.",s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
 };
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c; d.u ||= 0; d.w ||= 0; }
-const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' ? 0 : 2;
+const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : 2;
 function upCost(t, l) { // costo per passare dal livello l a l+1
   const d = B[t]; if (d.ups) return d.ups[l];
   const s = Math.max(1, Math.round(d.s[0] * d.s[1] / 4)), g = d.k.g;
@@ -143,9 +155,9 @@ const U = { // truppe: a=sprite, rng=gittata in caselle
   karch:{n:"Enemy arquebusier",hp:55,dmg:10,rng:5.5,sp:1.5,cd:1.6,e:1}, kknight:{n:"Enemy knight",hp:220,dmg:25,rng:1.1,sp:2.6,cd:1.1,e:1,cav:1}, kcata:{n:"Culverin",hp:180,dmg:60,rng:8,sp:.75,cd:5,e:1,siege:1}
 };
 const REALMS = [
-  {n:"Duchy of Milan",r:"Duke Francesco Sforza",c:'#3f7a3a',ag:.55,base:5,isl:"Milan",sell:['iron','weapons','armor','tools'],buy:['bread','beer','wine','cloth'],d:"Armourers and condottieri. Respects strength, loathes those who arm his neighbours."},
-  {n:"Republic of Venice",r:"Doge Francesco Foscari",c:'#9b1c31',ag:.2,base:20,isl:"Venice",sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels'],d:"Queen of the sea and of spices. Prefers treaties to swords."},
-  {n:"Kingdom of Naples",r:"King Alfonso of Aragon",c:'#d08a1b',ag:.9,base:-30,isl:"Naples",sell:['salt','gold','coal','grain'],buy:['planks','stone','weapons','bread'],d:"Gold, salt and ambition. If he thinks you weak, he attacks."}];
+  {n:"Duchy of Milan",r:"Duke Francesco Sforza",c:'#3f7a3a',ag:.55,base:5,isl:"Milan",sell:['iron','weapons','armor','tools'],buy:['bread','beer','wine','cloth','oil'],d:"Armourers and condottieri. Respects strength, loathes those who arm his neighbours."},
+  {n:"Republic of Venice",r:"Doge Francesco Foscari",c:'#9b1c31',ag:.2,base:20,isl:"Venice",sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels','saffron'],d:"Queen of the sea and of spices. Prefers treaties to swords."},
+  {n:"Kingdom of Naples",r:"King Alfonso of Aragon",c:'#d08a1b',ag:.9,base:-30,isl:"Naples",sell:['salt','gold','coal','grain'],buy:['planks','stone','weapons','bread','hemp'],d:"Gold, salt and ambition. If he thinks you weak, he attacks."}];
 const FOES = {
   bandit:{n:"Marauders",c:'#8a5a2b',mix:[['bandit',.75],['bandarch',.25]],cost:1,aim:['store','market','fisher','lumber','sawmill'],txt:"A band of marauders comes out of the inland woods to steal coins and goods."},
   barb:{n:"Landsknechts",c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:"Unpaid mercenaries land on the coast to plunder and burn the houses."},

@@ -1,6 +1,6 @@
 // Pirati: galee nere che pattugliano il mare, inseguono i mercantili carichi e a volte sbarcano
 const PIRN={pace:1,norm:2,hard:3,epic:4};
-function pirSpot(far){const g=seaGrid();for(let t=0;t<200;t++){const x=Math.floor(Math.random()*SN),z=Math.floor(Math.random()*SN);if(!g[z*SN+x])continue;const X=x*SG+2,Z=z*SG+2;if(far&&(Math.hypot(X-W.cx,Z-W.cz)<70||S.rv.some((r,i)=>r.alive&&Math.hypot(X-W.I[i+1].wx,Z-W.I[i+1].wz)<34)))continue;return[X,Z]}return null}
+function pirSpot(far){const g=seaGrid();for(let t=0;t<200;t++){const x=Math.floor(Math.random()*N),z=Math.floor(Math.random()*N);if(g[z*N+x]!==1)continue;const X=x+.5,Z=z+.5;if(far&&(Math.hypot(X-W.cx,Z-W.cz)<70||S.rv.some((r,i)=>r.alive&&Math.hypot(X-W.I[i+1].wx,Z-W.I[i+1].wz)<34)))continue;return[X,Z]}return null}
 function addPirate(){const p=pirSpot(1);if(!p)return;S.pir.push({id:++S.uid,x:p[0],z:p[1],ry:0,p:null,i:0,hp:260,st:'roam',t:Math.random()*4,cool:60})}
 function pirGo(s,x,z){s.p=seaPath(s.x,s.z,x,z);s.i=0}
 function sinkPirate(s,why){for(let i=0;i<22;i++)puff(s.x+(Math.random()-.5)*2,.3+Math.random(),s.z+(Math.random()-.5)*2,i%2?1:0,1.6);S.pir.splice(S.pir.indexOf(s),1);S.pirAt=S.time+200;const g=110+Math.floor(Math.random()*70);S.gold+=g;S.sunk=(S.sunk||0)+1;emit(why+' Bottino recuperato: '+g+' monete.','good',s.x,s.z);sfx('boom')}

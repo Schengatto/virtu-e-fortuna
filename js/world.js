@@ -1,9 +1,11 @@
 // Mappa: arcipelago con isole, rilievo, boschi, giacimenti, strade. Una casella = una unità di mondo.
-const N=320, MG=8, RS=2, F=(N+MG*2)*RS+1, HB=88, CH=32, CN=N/CH;
+const MG=8, RS=2, HB=88, CH=32;let N=320, F=(N+MG*2)*RS+1, CN=N/CH; // la mappa Italia è più grande
+function setN(n){N=n;F=(N+MG*2)*RS+1;CN=N/CH}
+const BRH=.44, isRiv=(x,z)=>inb(x,z)&&W.riv[ix(x,z)]&&W.T[ix(x,z)]===0; // altezza dei ponti; casella d'acqua di un fiume
 const W={h:null,T:null,tree:null,dep:null,occ:null,road:null,isl:null,deps:[],I:[],cx:0,cz:0,home:0};
 const ix=(x,z)=>z*N+x, inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N;
 const hi=(i,j)=>W.h[clamp(j,0,F-1)*F+clamp(i,0,F-1)];
-function hAt(x,z){const u=(x+MG)*RS,v=(z+MG)*RS,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;return lerp(lerp(hi(i,j),hi(i+1,j),a),lerp(hi(i,j+1),hi(i+1,j+1),a),b)}
+function hAt(x,z){if(W.riv){const p=Math.floor(x),q=Math.floor(z);if(p>=0&&q>=0&&p<N&&q<N){const k=q*N+p;if(W.riv[k]&&W.road[k]&&W.T[k]===0)return BRH}}const u=(x+MG)*RS,v=(z+MG)*RS,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;return lerp(lerp(hi(i,j),hi(i+1,j),a),lerp(hi(i,j+1),hi(i+1,j+1),a),b)}
 const INAMES=['Isola del Sale','Scoglio d’Oro','Isola dei Pini','Terra Alta','Isola delle Vigne','Cala Ferraia','Isola del Vento','Punta Corvo'];
 // isola maggiore: profilo in coordinate locali 0..88, mare a ovest e sud, monti a nord ed est
 function bigIsland(seed,rnd){
@@ -27,19 +29,20 @@ function smallIsland(seed,r){const R=rng(seed),ox=R()*500,oz=R()*500,a=R()*6.28,
   return{ox,oz,cx:0,cz:0,R,H:(x,z)=>{const n=fbm((x+ox)*.11,(z+oz)*.11)-.5,n2=vn((x+ox)*.4,(z+oz)*.4);const d=r-Math.hypot(x*sx,z/sx)+n*15;let h=d<0?Math.max(-2.6,d*.32):Math.min(d*.26,.62)+(n*.9+n2*.14)*sst(1,9,d)*.7;
     const m=sst(r*.48,r*.1,Math.hypot(x-q[0],z-q[1])+n*4)*sst(1,6,d);if(m>0)h+=m*(2.6+3*n2);return h}}}
 function genWorld(seed,legacy,map){
-  W.seed=seed;W.lg=legacy?1:0;W.map=map==='ita'?'ita':'arc';W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint8Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
+  W.seed=seed;W.lg=legacy?1:0;W.map=map==='ita'||map==='it2'?map:'arc';setN(W.map==='it2'?480:320);W.dv=(W.dv||0)+1;W.bv=(W.bv||0)+1;W.riv=new Uint8Array(N*N);W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint8Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
   const Q=rng(seed^0x5bd1e995),pq=Math.floor(Q()*4),I=W.I=[];
   // 4 isole maggiori negli angoli: 0 = giocatore, 1..3 = regni rivali
-  if(W.map==='ita')I.push(...italy(seed,Q));else{
+  if(W.map==='it2')I.push(...italy2(seed,Q));else if(W.map==='ita')I.push(...italy(seed,Q));else{
   const quad=[pq,(pq+1)%4,(pq+2)%4,(pq+3)%4];
   quad.forEach((k,o)=>{const g=bigIsland(o?Math.floor(Q()*1e9):seed,o||!legacy),ri=k%2,bo=k>1,fx=o?Q()<.5:false,fz=o?Q()<.5:false;const X=ri?(fx?226:208):(fx?28:6),Z=bo?(fz?206:228):(fz?4:24);
     I.push({...g,x:X,z:Z,fx,fz,big:1,rad:46,n:o?'':'Terra madre',own:o?o+1:1,wx:X+(fx?HB-g.cx:g.cx),wz:Z+(fz?HB-g.cz:g.cz)})});
   const nm=[...INAMES].sort(()=>Q()-.5);
   [[136,136,17],[186,184,17],[160,50,18],[160,272,18],[48,160,17],[272,160,17]].forEach(([x,z,r],i)=>{const g=smallIsland(Math.floor(Q()*1e9),r+Q()*4);I.push({...g,x:Math.round(x+Q()*12-6),z:Math.round(z+Q()*12-6),rad:r+4,n:nm[i],own:0});const e=I[I.length-1];e.wx=e.x;e.wz=e.z})}
-  I.forEach((e,id)=>{const lo=e.big?-26:-e.rad*1.6-6,up=e.big?HB+26:e.rad*1.6+6;let x0=Math.max(-MG,e.x+lo),x1=Math.min(N+MG,e.x+up),z0=Math.max(-MG,e.z+lo),z1=Math.min(N+MG,e.z+up);if(e.bx){x0=Math.max(-MG,Math.floor(e.bx[0]));z0=Math.max(-MG,Math.floor(e.bx[1]));x1=Math.min(N+MG,Math.ceil(e.bx[2]));z1=Math.min(N+MG,Math.ceil(e.bx[3]))}e.box=[Math.max(0,Math.floor(x0)),Math.max(0,Math.floor(z0)),Math.min(N,Math.ceil(x1)),Math.min(N,Math.ceil(z1))];
+  if(W.map==='it2')riseItaly(seed);else I.forEach((e,id)=>{const lo=e.big?-26:-e.rad*1.6-6,up=e.big?HB+26:e.rad*1.6+6;let x0=Math.max(-MG,e.x+lo),x1=Math.min(N+MG,e.x+up),z0=Math.max(-MG,e.z+lo),z1=Math.min(N+MG,e.z+up);if(e.bx){x0=Math.max(-MG,Math.floor(e.bx[0]));z0=Math.max(-MG,Math.floor(e.bx[1]));x1=Math.min(N+MG,Math.ceil(e.bx[2]));z1=Math.min(N+MG,Math.ceil(e.bx[3]))}e.box=[Math.max(0,Math.floor(x0)),Math.max(0,Math.floor(z0)),Math.min(N,Math.ceil(x1)),Math.min(N,Math.ceil(z1))];
     for(let j=Math.floor((z0+MG)*RS);j<=(z1+MG)*RS;j++)for(let i=Math.floor((x0+MG)*RS);i<=(x1+MG)*RS;i++){const x=i/RS-MG-e.x,z=j/RS-MG-e.z,h=e.H(e.fx?HB-x:x,e.fz?HB-z:z),k=j*F+i;if(h>W.h[k]){W.h[k]=h;if(h>-.3&&!(i%RS)&&!(j%RS)){const X=i/RS-MG,Z=j/RS-MG;for(const[a,b]of[[0,0],[-1,0],[0,-1],[-1,-1]])if(inb(X+a,Z+b))W.isl[ix(X+a,Z+b)]=id}}}});
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const q=ix(x,z);if(W.isl[q]===255)continue;let a=9,b=-9;const i=(x+MG)*RS,j=(z+MG)*RS;for(let v=0;v<=2;v++)for(let u=0;u<=2;u++){const h=W.h[(j+v)*F+i+u];if(h<a)a=h;if(h>b)b=h}
-    const c=(a+b)/2;W.T[q]=c<.06?0:b-a>.62||c>2?2:c<.24?3:1}
+    const c=(a+b)/2;W.T[q]=c<.06?0:b-a>.62||c>2?2:c<.24?3:1;if(W.rq){const r=W.rq[q];if(W.riv[q]&&r<9&&c<.1&&W.T[q])W.T[q]=0;if(r<9&&W.T[q]>1&&(W.T[q]===3||c<1.3))W.T[q]=1}}
+  if(W.map==='it2')oldBridges();
   W.cx=I[0].wx;W.cz=I[0].wz;W.home=0;
   // giacimenti: dotazione fissa per isola, così ogni regno ha le basi e le rarità stanno sulle isole minori
   const T=(x,z)=>inb(x,z)?W.T[ix(x,z)]:0,free=(x,z)=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(T(x+i,z+j)!==1)return 0;return 1};
@@ -52,8 +55,9 @@ function genWorld(seed,legacy,map){
   if(!legacy)dist(0,[['stone',10,20],['clay',9,18],['coal',16,30],['ore',18,34],['stone',26,46],['clay',24,44]]);
   dist(1,[['stone',9,20],['clay',9,20],['ore',12,28],['coal',12,28],['ore',22,44]]);dist(2,[['stone',9,20],['clay',9,20],['coal',12,30],['clay',22,40]]);dist(3,[['stone',9,20],['clay',9,20],['salt',12,30],['gold',18,40],['coal',14,34]]);
   [['gold','salt','coal'],['gold','ore','stone'],['salt','coal','clay'],['ore','salt','stone'],['coal','gold','ore'],['salt','stone','coal']].forEach((l,i)=>dist(4+i,l.map(k=>[k])));
+  if(W.map==='it2')for(const[i,l]of[[0,['stone','clay','coal']],[1,['stone','clay']],[2,['stone','clay']],[3,['stone','clay']],[4,['stone','clay','ore']],[5,['stone','clay','coal']],[7,['clay','ore']],[8,['stone','clay']],[9,['clay','ore']]])dist(i,l.map(k=>[k,0,60]));
   // terreni adatti alle colture speciali
-  I.forEach((e,i)=>{e.fert=legacy&&!i?{hop:1,vine:1}:{hop:[1,0,1,1,0,1,1,0,1,0][i],vine:[0,0,1,0,1,0,1,1,0,1][i]}});
+  I.forEach((e,i)=>{e.fert=legacy&&!i?{hop:1,vine:1}:{hop:[1,0,1,1,0,1,1,0,1,0][i],vine:[0,0,1,0,1,0,1,1,0,1][i]};e.fert.c=(W.map==='arc'?SOIL_A:SOIL_I)[i]||[1,1,1,0,1,0]});if(W.map!=='arc')I[0].fert.vine=1;
   // boschi
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=ix(x,z);if(W.T[i]!==1)continue;const e=I[W.isl[i]],u=x-e.x,v=z-e.z,f=fbm((u+e.ox)*.16+40,(v+e.oz)*.16+40);if(e.big&&Math.hypot(x-e.wx,z-e.wz)<8)continue;if(W.deps.some(g=>Math.abs(g.x-x)<2&&Math.abs(g.z-z)<2))continue;
     if(f>.53)W.tree[i]=f>.6?2:1;else if(hsh(u+e.ox,v)>.96)W.tree[i]=1}
@@ -76,7 +80,7 @@ function flatten(x,z,w,d){let s=0,n=0;for(let j=0;j<=d*2;j++)for(let i=0;i<=w*2;
 function dredge(x,z,w,r,len,wide){const[a,c]=dirV[r],cx=x+w/2,cz=z+w/2,e=w/2,i0=Math.max(0,Math.floor((cx-len-e-2+MG)*RS)),i1=Math.min(F-1,Math.ceil((cx+len+e+2+MG)*RS)),j0=Math.max(0,Math.floor((cz-len-e-2+MG)*RS)),j1=Math.min(F-1,Math.ceil((cz+len+e+2+MG)*RS));
   const busy=(X,Z)=>{for(const[p,q]of[[0,0],[-1,0],[0,-1],[-1,-1]]){const u=Math.floor(X)+p,v=Math.floor(Z)+q;if(X%1&&p||Z%1&&q)continue;if(inb(u,v)&&(W.occ[ix(u,v)]||W.road[ix(u,v)]||W.dep[ix(u,v)]))return 1}return 0};
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const X=i/RS-MG,Z=j/RS-MG,u=(X-cx)*a+(Z-cz)*c-e,v=Math.abs((X-cx)*c-(Z-cz)*a);if(u<.2||u>len||v>wide+1.6)continue;const k=sst(wide+1.6,wide-.2,v)*sst(len,len-2,u),t=-.55-.75*sst(.2,2.4,u);if(k<=0||busy(X,Z))continue;const q=j*F+i;W.h[q]=Math.min(W.h[q],lerp(W.h[q],t,k))}
-  for(let Z=Math.floor(j0/RS-MG);Z<=j1/RS-MG;Z++)for(let X=Math.floor(i0/RS-MG);X<=i1/RS-MG;X++){if(!inb(X,Z)||!inb(X+1,Z+1))continue;const q=ix(X,Z);if(W.T[q]===0||W.occ[q]||W.road[q])continue;const m=(hAt(X,Z)+hAt(X+1,Z)+hAt(X,Z+1)+hAt(X+1,Z+1))/4;if(m<.06){clearTile(q);W.T[q]=0;W.isl[q]=W.isl[q]}}
+  for(let Z=Math.floor(j0/RS-MG);Z<=j1/RS-MG;Z++)for(let X=Math.floor(i0/RS-MG);X<=i1/RS-MG;X++){if(!inb(X,Z)||!inb(X+1,Z+1))continue;const q=ix(X,Z);if(W.T[q]===0||W.occ[q]||W.road[q])continue;const m=(hAt(X,Z)+hAt(X+1,Z)+hAt(X,Z+1)+hAt(X+1,Z+1))/4;if(m<.06){clearTile(q);W.T[q]=0;W.isl[q]=W.isl[q]}}W.dv++;W.bv++
   paintTerrain(i0,j0,i1,j1);G3.hDirty=1}
 function buildScene(){
   const sc=G3.sc;for(const c of G3.ch||[]){for(const m of[c.terr,c.road,...c.m])if(m){sc.remove(m);if(m===c.terr||m===c.road)m.geometry.dispose();else m.dispose()}}for(const k of['depG','walls'])if(G3[k]){(G3[k].children?.length?G3[k].children:[G3[k]]).forEach(m=>m.geometry?.dispose());sc.remove(G3[k])}
@@ -103,10 +107,10 @@ function clearTile(t){if(W.tree[t]||G3.tmap[t]){for(const[k,i,,c]of G3.tmap[t]||
 function makeWater(){ // il rilievo in una texture dà schiuma a riva e profondità
   const d=W.h;const up=()=>{G3.hT.needsUpdate=true};
   G3.hT?.dispose();G3.hT=new THREE.DataTexture(d,F,F,THREE.RedFormat,THREE.FloatType);G3.hT.minFilter=G3.hT.magFilter=THREE.NearestFilter;G3.hUp=up;up();
-  if(!G3.water){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:UNI.uT,uH:{value:null},uFog:{value:new THREE.Color()},uFr:{value:new THREE.Vector2(70,190)},uSun:{value:new THREE.Vector3(.5,.7,.3)},uIce:UNI.uSnow},
+  if(!G3.water){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:UNI.uT,uF:{value:F},uH:{value:null},uFog:{value:new THREE.Color()},uFr:{value:new THREE.Vector2(70,190)},uSun:{value:new THREE.Vector3(.5,.7,.3)},uIce:UNI.uSnow},
     vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:`varying vec3 w;uniform float uT,uIce;uniform sampler2D uH;uniform vec3 uFog,uSun;uniform vec2 uFr;${GLSL_N}
-     float H(vec2 p){vec2 u=(p+${MG}.)*${RS}.;vec2 i=floor(u),f=fract(u);const float F=${F}.;
+    fragmentShader:`varying vec3 w;uniform float uT,uIce,uF;uniform sampler2D uH;uniform vec3 uFog,uSun;uniform vec2 uFr;${GLSL_N}
+     float H(vec2 p){vec2 u=(p+${MG}.)*${RS}.;vec2 i=floor(u),f=fract(u);float F=uF;
        #define S(a) texture2D(uH,(clamp(i+a,0.,F-1.)+.5)/F).r
        return mix(mix(S(vec2(0,0)),S(vec2(1,0)),f.x),mix(S(vec2(0,1)),S(vec2(1,1)),f.x),f.y);}
      float wv(vec2 p){return vnz(p*.9+vec2(uT*.35,uT*.2))+.5*vnz(p*2.3-vec2(uT*.4,-uT*.3))+.25*vnz(p*5.+uT*.6);}
@@ -118,16 +122,21 @@ function makeWater(){ // il rilievo in una texture dà schiuma a riva e profondi
        c=mix(c,vec3(.9,.96,.98),clamp(fo*.8+l2*.28,0.,1.));float al=clamp(.52+d*.55+fo*.3+fr*.3,0.,.97);
        float D=length(cameraPosition-w);float fg=smoothstep(uFr.x,uFr.y,D);c=mix(c,uFog,fg);al=max(al,fg);
        gl_FragColor=vec4(pow(c,vec3(1./2.2)),al);}`});
-    G3.water=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500).rotateX(-Math.PI/2).translate(N/2,0,N/2),m);G3.water.renderOrder=2;G3.sc.add(G3.water)}
-  G3.water.material.uniforms.uH.value=G3.hT}
+    G3.water=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500).rotateX(-Math.PI/2),m);G3.water.renderOrder=2;G3.sc.add(G3.water)}
+  G3.water.position.set(N/2,0,N/2);G3.water.material.uniforms.uF.value=F;G3.water.material.uniforms.uH.value=G3.hT}
 function markRd(x,z){const f=(a,b)=>{if(inb(a,b))G3.rdC.add(Math.floor(b/CH)*CN+Math.floor(a/CH))};f(x,z);f(x+1,z);f(x-1,z);f(x,z+1);f(x,z-1);G3.rd=1}
 function rebuildRoads(){for(const c of G3.rdC)roadChunk(G3.ch[c]);G3.rdC.clear()}
 function roadChunk(C){const g=new Geo();g.ao=0;let c='#b8ab92',mt=12;const Y=(x,z)=>hAt(x,z)+.035;
   const q=(x0,z0,x1,z1)=>g.quad([x0,Y(x0,z1),z1],[x1,Y(x1,z1),z1],[x1,Y(x1,z0),z0],[x0,Y(x0,z0),z0],c,mt);
   const on=(x,z)=>inb(x,z)&&(W.road[ix(x,z)]||(W.occ[ix(x,z)]>0&&(()=>{const b=S.by[W.occ[ix(x,z)]];return b&&b.t!=='wall'&&b.t!=='tower'})()));
-  for(let z=C.cz*CH;z<C.cz*CH+CH;z++)for(let x=C.cx*CH;x<C.cx*CH+CH;x++)if(W.road[ix(x,z)]){const pv=W.road[ix(x,z)]===2,a=pv?.2:.24,b=1-a;c=pv?'#b8ab92':hsh(x,z)>.5?'#9c7a4e':'#a5835a';mt=pv?12:11;q(x+a,z+a,x+b,z+.5);q(x+a,z+.5,x+b,z+b);if(on(x+1,z))q(x+b,z+a,x+1,z+b);if(on(x-1,z))q(x,z+a,x+a,z+b);if(on(x,z+1))q(x+a,z+b,x+b,z+1);if(on(x,z-1))q(x+a,z,x+b,z+a);
+  for(let z=C.cz*CH;z<C.cz*CH+CH;z++)for(let x=C.cx*CH;x<C.cx*CH+CH;x++)if(W.road[ix(x,z)]&&isRiv(x,z))bridgeG(g,x,z,on,W.road[ix(x,z)]===2);else if(W.road[ix(x,z)]){const pv=W.road[ix(x,z)]===2,a=pv?.2:.24,b=1-a;c=pv?'#b8ab92':hsh(x,z)>.5?'#9c7a4e':'#a5835a';mt=pv?12:13;for(const[p,r]of dirV)if(isRiv(x+p,z+r)&&W.road[ix(x+p,z+r)]){const s=a+.02,A=[x+.5+p*.5,z+.5+r*.5],B0=[x+.5-p*.2,z+.5-r*.2],y1=BRH+.02,y0=hAt(...B0)+.05,w=.5-s,V=(P,k,y)=>[P[0]+r*k,y,P[1]-p*k];g.quad(V(B0,w,y0),V(B0,-w,y0),V(A,-w,y1),V(A,w,y1),pv?'#b8ab92':'#9a7448',pv?12:3);g.quad(V(B0,-w,y0),V(B0,w,y0),V(A,w,y1),V(A,-w,y1),pv?'#b8ab92':'#9a7448',pv?12:3)}q(x+a,z+a,x+b,z+.5);q(x+a,z+.5,x+b,z+b);if(on(x+1,z))q(x+b,z+a,x+1,z+b);if(on(x-1,z))q(x,z+a,x+a,z+b);if(on(x,z+1))q(x+a,z+b,x+b,z+1);if(on(x,z-1))q(x+a,z,x+b,z+a);
     const R=(i,j)=>inb(x+i,z+j)&&W.road[ix(x+i,z+j)];if(R(1,0)&&R(0,1)&&R(1,1))q(x+b,z+b,x+1,z+1);if(R(-1,0)&&R(0,1)&&R(-1,1))q(x,z+b,x+a,z+1);if(R(1,0)&&R(0,-1)&&R(1,-1))q(x+b,z,x+1,z+a);if(R(-1,0)&&R(0,-1)&&R(-1,-1))q(x,z,x+a,z+a)}
   if(!C.road){C.road=new THREE.Mesh(new THREE.BufferGeometry(),mat3);C.road.receiveShadow=true;G3.sc.add(C.road)}C.road.geometry.dispose();C.road.geometry=g.build();C.road.visible=g.p.length>0}
+// un tratto di ponte: impalcato, pali e parapetti dove non prosegue la strada
+function bridgeG(g,x,z,on,st){const X=x+.5,Z=z+.5,h=BRH,wx=on(x+1,z)||on(x-1,z),wz=on(x,z+1)||on(x,z-1),c=st?'#c3b79d':'#9a7448',c2=st?'#a2967f':'#6d4c2c',m=st?1:3,sx=wz&&!wx?.72:1,sz=wx&&!wz?.72:1;
+  g.box(X,h-.13,Z,sx,.14,sz,c,st?12:13);if(!st)for(let i=0;i<4;i++)g.box(X+(sz<1||wx?-.375+i*.25:0),h+.008,Z+(sz<1||wx?0:-.375+i*.25),sz<1||wx?.2:sx*.96,.014,sz<1||wx?sz*.96:.2,i%2?'#a98352':'#8c683f',13);else g.box(X,h+.008,Z,sx*.8,.014,sz*.8,'#b8ab92',12);
+  for(const[a,b]of dirV){if(on(x+a,z+b))continue;const ex=X+a*(sx/2-.04),ez=Z+b*(sz/2-.04);if(st)g.box(ex,h,ez,a?.09:sx,.2,a?sz:.09,c,1);else{g.box(ex,h+.17,ez,a?.05:sx,.045,a?sz:.05,c2,3);for(const s of[-.42,0,.42])g.box(ex+(a?0:s*sx),h-.02,ez+(a?s*sz:0),.05,.22,.05,c2,3)}}
+  if(st){g.box(X,-1,Z,sx*(sx<1?1:.46),h+.9,sz*(sz<1?1:.46),c2,1)}else for(const p of[-1,1])for(const q of[-1,1])g.cyl(X+p*(sx/2-.1),-1.1,Z+q*(sz/2-.1),.055,.05,h+1,6,c2,3,0)}
 function rebuildWalls(){const g=new Geo(),is=(x,z)=>{if(!inb(x,z))return 0;const b=S.by[W.occ[ix(x,z)]];return b&&(b.t==='wall'||b.t==='gate'||b.t==='tower')?1:0};
   for(const b of S.b)if(b.t==='wall'||b.t==='gate'){const m=is(b.x+1,b.z)|is(b.x,b.z+1)<<1|is(b.x-1,b.z)<<2|is(b.x,b.z-1)<<3;g.push(b.x+.5,hAt(b.x+.5,b.z+.5),b.z+.5);wallPiece(g,b.l,m,b.t==='gate');g.pop()}
   G3.walls.geometry.dispose();G3.walls.geometry=g.build();G3.walls.visible=g.p.length>0}

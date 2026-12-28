@@ -1,6 +1,6 @@
 // genera js-en/ da js/: sostituisce solo letterali interi o segmenti delimitati da tag, virgolette o bordi
 const a=require('acorn'),w=require('acorn-walk'),fs=require('fs'),path=require('path');process.chdir(path.join(__dirname,'..'));
-const D=new Map();for(const f of ['en1','en2','en3','en4'])for(const l of fs.readFileSync('i18n/'+f+'.txt','utf8').split('\n')){const i=l.indexOf(' => ');if(i>0)D.set(l.slice(0,i).trim(),l.slice(i+4).trim())}
+const D=new Map();for(const f of ['en1','en2','en3','en4','en5'])for(const l of fs.readFileSync('i18n/'+f+'.txt','utf8').split('\n')){const i=l.indexOf(' => ');if(i>0)D.set(l.slice(0,i).trim(),l.slice(i+4).trim())}
 const used=new Set(),left=new Map(),amb=new Map();
 const LOW=new Set((process.env.X||'').split(','));
 // chiavi di logica: parole che nel codice sono identificatori

@@ -51,11 +51,13 @@ function makeMat(o={}){
         else if(M==7.){ c*=uCrop*(1.6+.7*vnz(vW*9.)); }
         else if(M==8.){ float r=h21(floor(vW*1.7)); vec3 au=mix(vec3(.55,.2,.03),vec3(.62,.36,.05),r); c=mix(c,au*(.6+c.g*2.),uAut*step(.25,r)); c*=.85+.3*vnz(vP.xz*8.+vP.y*9.); }
         else if(M==10.){ c*=1.2+.5*vnz(vW*3.+uT*4.); }
-        else if(M==11.){ float a=vnz(vW*.9),b=vnz(vW*5.),d=vnz(vW*17.); c*=.8+.2*a+.14*b+.16*d; }
+        else if(M==11.||M==13.){ float a=vnz(vW*.9),b=vnz(vW*5.),d=vnz(vW*17.); c*=.8+.2*a+.14*b+.16*d; }
         else if(M==12.){ vec2 q=vW*7.; vec2 id=floor(q); vec2 f=fract(q)-.5-(vec2(h21(id),h21(id+9.))-.5)*.3; float k=1.-smoothstep(.05,.14,fw);
           c*=mix(.95,(.7+.38*(1.-smoothstep(.3,.52,length(f))))*(.82+.34*h21(id+4.)),k); }
         float sn=uSnow*smoothstep(.35,.7,vUp)*(M==9.||M==10.||M==6.?0.:1.);
         if(M==11.||M==12.) sn*=smoothstep(1.02-uSnow*.95,1.2-uSnow*.6,.35+vnz(vW*1.3)*.5+vnz(vW*6.)*.3)*(M==12.?.45:1.);
+        // le strade restano leggibili sotto la neve: fango scuro e solchi sgombri
+        if(M==12.||M==13.){ sn*=M==12.?.16:.15; c*=mix(vec3(1.),M==13.?vec3(.5,.44,.42):vec3(.62,.6,.62),uSnow*.85); }
         c=mix(c,(M==11.||M==12.?vec3(.5,.57,.69)*(.86+.22*vnz(vW*2.3)):vec3(.6,.67,.78)),clamp(sn,0.,1.)*.93);
         ${o.tint?'c=mix(c,uTint,.34+.1*sin(uT*4.));':''}
         diffuseColor.rgb=c; }`)
