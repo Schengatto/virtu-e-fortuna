@@ -32,3 +32,7 @@ Il codice si modifica in `js/`. La cartella `js-en/` è generata a partire da `j
 ## Librerie
 
 [three.js](https://threejs.org) r147, licenza MIT (vedi `lib/three-LICENSE.txt`).
+
+## Autore
+
+Creato da [Enrico Schintu](https://enricoschintu.com).
