@@ -272,7 +272,7 @@ const wallPiece=(g,l,mask,gate)=>{ // mask bit: 1 +x, 2 +z, 4 -x, 8 -z
   if(l===0){g.cyl(0,-.3,0,.09,.085,H+.42,6,P.wd2,3,0);g.cyl(0,H+.12,0,.085,0,.15,6,P.wd,3,0)}else{g.box(0,-.3,0,.36,H+.3,.36,c,1);if(mask!==5&&mask!==10){g.box(0,-.3,0,.46,H+.48,.46,c,1);g.push(0,H+.18,0);merlons(g,.46,.46,0,c,.1);g.pop()}else{g.box(0,H,-.12,.12,.17,.09,c,1)}}
   for(let i=0;i<4;i++)if(mask>>i&1)arm(i)};
 const geoCache={};
-function bgeo(t,l,v=0,o=0){if(o&&!['castle','hall','barracks','tower','port','outpost','market','archery','arena'].includes(t))o=0;const k=t+l+'_'+(t==='house'||t==='farm'?v||0:0)+'_'+o;return geoCache[k]||(geoCache[k]=(()=>{const g=new Geo(),pl=P.lap;g.rec=[];if(o>1)P.lap=REALMS[o-2].c;if(t==='wall'||t==='gate')wallPiece(g,l,5,t==='gate');else MODEL[t](g,l,v);P.lap=pl;const q=g.build();q.flags=g.rec;return q})())}
+function bgeo(t,l,v=0,o=0){if(o&&!['castle','hall','barracks','tower','port','outpost','market','archery','arena','bastion','ballista','battery','beacon'].includes(t))o=0;const k=t+l+'_'+(t==='house'||t==='farm'?v||0:0)+'_'+o;return geoCache[k]||(geoCache[k]=(()=>{const g=new Geo(),pl=P.lap;g.rec=[];if(o>1)P.lap=REALMS[o-2].c;if(t==='wall'||t==='gate')wallPiece(g,l,5,t==='gate');else MODEL[t](g,l,v);P.lap=pl;const q=g.build();q.flags=g.rec;return q})())}
 const bico=(t,l=0)=>Thumb('b'+t+l,()=>{const g=new Geo();if(t==='road'||t==='paved'||t==='bridge')RM[t](g);else if(t==='wall'){for(const x of[-1,0,1]){g.push(x,0,0);wallPiece(g,l,5);g.pop()}}else if(t==='gate')wallPiece(g,l,5,1);else MODEL[t](g,l,t==='farm'?0:1);return g},t==='castle'?1.15:1.05,208).u;
 const rico=r=>Thumb('r'+r,()=>{const g=new Geo();g.ao=0;RM[r](g);return g},1.08);
 const UMI={}; // figure senza asta lunga per le icone

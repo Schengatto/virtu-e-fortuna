@@ -40,9 +40,9 @@ const TECH={
  disc:{r:4,l:3,x:-1,n:'Milizia addestrata',i:'b:barracks:1',k:9,q:['archib'],d:'Danno di tutte le truppe +12%.',h:'Machiavelli organizza la milizia fiorentina nel 1506.'},
  bast:{r:4,l:3,x:1,n:'Fortezze a bastioni',i:'b:tower:2',k:10,q:['bomb'],d:'Mura e torri +40% di vita, torri +30% di danno. Sblocca il loro terzo livello.',h:'Sangallo e Sanmicheli disegnano le nuove fortezze.'},
  artig:{r:4,l:4,x:0,n:'Artiglieria da campagna',i:'b:siege:1',k:14,q:['disc','bast'],d:'Danno di cannoni e bombarde +40%.',h:'A Ravenna, nel 1512, apre le file nemiche.'}};
-const BT={scriptorium:'stampa',artshop:'prosp',academy:'accad',bank:'lettera',powdermill:'polv',siege:'bomb'}; // edifici che richiedono una tecnologia
+const BT={scriptorium:'stampa',artshop:'prosp',academy:'accad',bank:'lettera',powdermill:'polv',siege:'bomb',battery:'bomb'}; // edifici che richiedono una tecnologia
 const LT={chapel:[,'cupola'],wall:[,'bast'],gate:[,'bast'],tower:[,'bast']}; // livelli che la richiedono
-const UT={xbow:'archib',cata:'bomb'};
+const UT={xbow:'archib',cata:'bomb',organ:'bomb'};
 const COURT={
  alberti:{n:'Leon Battista Alberti',y:'1404-1472',o:'Architetto e umanista',g:500,u:10,h:2,d:'Cantieri più veloci del 30%.',p:{h:'beret',c:'#7a2333',k:'#3a2a20',b:0}},
  colleoni:{n:'Bartolomeo Colleoni',y:'1395-1475',o:'Condottiero',g:600,u:14,h:2,d:'Danno delle truppe +15%.',p:{h:'elmo',c:'#8c98a3',k:'#6b5a4a',b:1}},
@@ -59,7 +59,7 @@ const courtMax=()=>Math.max(0,HL()-1)+(HL()>1?TK('mecen'):0);
 // ---- effetti
 const G_AGR=['farm','vineyard','hopfarm','sheep','dairy'],G_MEC=['mill','sawmill','bakery','weaver'],G_FUO=['smelter','toolmaker','kiln','glassworks','weaponsmith','armorer'];
 const prodMul=t=>(TK('rotaz')&&G_AGR.includes(t)?1.25:1)*(TK('ingr')&&G_MEC.includes(t)?1.25:1)*(TK('forni')&&G_FUO.includes(t)?1.3:1)*(TK('orol')?1.1:1)*(TK('macchine')?1.1:1)*(t==='artshop'&&TK('olio')?1.3:1)*(t==='scriptorium'&&PG('manuzio')?1.6:1)*(t==='artshop'?(1+PG('michelangelo'))*(1+.25*PG('leonardo')):1);
-const hpMul=t=>TK('bast')&&['wall','gate','tower'].includes(t)?1.4:1, dmgMul=t=>(TK('bast')&&t==='tower'?1.3:1)*(PG('caterina')?1.4:1), uHp=k=>(TK('picche')&&(k==='spear'||k==='militia')?1.25:1)*(1+.1*TK('anat'));
+const hpMul=t=>TK('bast')&&['wall','gate','tower','bastion','battery','ballista'].includes(t)?1.4:1, dmgMul=t=>(TK('bast')&&['tower','bastion','ballista','battery'].includes(t)?1.3:1)*(PG('caterina')?1.4:1), uHp=k=>(TK('picche')&&(k==='spear'||k==='militia')?1.25:1)*(1+.1*TK('anat'));
 const hapAdd=()=>4*TK('uman')+2*TK('olio')+3*PG('lorenzo')+6*PG('isabella')+4*PG('michelangelo'), taxMul=()=>(1+.1*TK('partita'))*(1+.12*TK('zecca'))*(1+.1*PG('lorenzo')), upMul=()=>1-.12*PG('pacioli'), courtUp=()=>(S.court||[]).reduce((a,c)=>a+COURT[c].u,0)*(1-.3*TK('mecen'));
 const buildMul=()=>(1+.35*TK('catena'))*(1+.15*TK('macchine'))*(1+.3*PG('alberti')), cartMul=()=>1+.25*TK('chiuse'), shV=()=>4.6*SPK()*(1+.35*TK('bussola'))*(1+.25*PG('colombo')), shCap=()=>60+40*TK('caracca')+20*PG('colombo');
 const bankInc=()=>S.b.reduce((a,b)=>b.t==='bank'&&b.w>0&&b.grow>=1?a+(9+POP()*.07)*LVMUL[b.l]:a,0);
@@ -69,9 +69,9 @@ function sciSrc(){const o={school:0,scriptorium:0,academy:0},n={school:0,scripto
 const sciRate=()=>{const o=sciSrc();return SCHOOL()?(o.school+o.scriptorium+o.academy)*(1+.4*PG('leonardo')+.15*PG('manuzio')):0};
 const techOk=k=>!TK(k)&&TECH[k].q.every(TK), canTech=k=>techOk(k)&&SCHOOL()&&Math.floor(S.sci+1e-6)>=TECH[k].k;
 function sciSec(){S.sciR=sciRate();const a=Math.floor(S.sci||0);S.sci=Math.min(99,(S.sci||0)+S.sciR/60);if(Math.floor(S.sci)>a&&!S.tnag&&Object.keys(TECH).some(canTech)){S.tnag=1;emit('Hai abbastanza punti sapere per un nuovo sapere: apri l’albero dalla scheda Saperi.','up')}}
-function gainTech(k){const u0=S.u.map(u=>uHp(u.k)),w0=hpMul('wall');S.tech[k]=1;S.tnag=0;const w=hpMul('wall')/w0;if(w!==1)for(const b of S.b)if(['wall','gate','tower'].includes(b.t))b.hp*=w;S.u.forEach((u,i)=>{const q=uHp(u.k)/u0[i];if(q!==1){u.hp*=q;u.max*=q}});if(k==='orat')for(const i of alive())rel(i,10);emit('Nuovo sapere: '+TECH[k].n+'!','goal');sfx('goal')}
+function gainTech(k){const u0=S.u.map(u=>uHp(u.k)),w0=hpMul('wall');S.tech[k]=1;S.tnag=0;const w=hpMul('wall')/w0;if(w!==1)for(const b of S.b)if(['wall','gate','tower','bastion','battery','ballista'].includes(b.t))b.hp*=w;S.u.forEach((u,i)=>{const q=uHp(u.k)/u0[i];if(q!==1){u.hp*=q;u.max*=q}});if(k==='orat')for(const i of alive())rel(i,10);emit('Nuovo sapere: '+TECH[k].n+'!','goal');sfx('goal')}
 function buyTech(k){if(TK(k))return'';if(!SCHOOL())return'serve una scuola';if(!techOk(k))return'prima serve: '+TECH[k].q.filter(q=>!TK(q)).map(q=>TECH[q].n).join(', ');if(Math.floor(S.sci+1e-6)<TECH[k].k)return'servono '+TECH[k].k+' punti sapere';S.sci-=TECH[k].k;gainTech(k);return''}
-const pactMin=v=>v===1?(TK('matrim')?8:20):(TK('matrim')?40:55), pactCost=v=>Math.round((v===1?400:1500)*(1-.4*TK('ragion'))), WARN=()=>TK('cifr')?120:75, fleetMax=l=>l+2+2*TK('compag');
+const pactMin=v=>v===1?(TK('matrim')?8:20):(TK('matrim')?40:55), pactCost=v=>Math.round((v===1?400:1500)*(1-.4*TK('ragion'))), WARN=()=>(TK('cifr')?120:75)+(S.b||[]).reduce((m,b)=>b.t==='beacon'&&b.w>0&&b.grow>=1?Math.max(m,60+b.l*20):m,0), fleetMax=l=>l+2+2*TK('compag');
 function grantTech(k){if(!k||S.tech[k])return;TECH[k].q.forEach(grantTech);S.tech[k]=1}
 // i salvataggi di prima dell'albero conoscono già ciò che hanno costruito
 function legacyTech(){for(const b of S.b){grantTech(BT[b.t]);for(let l=0;l<b.l;l++)grantTech(LT[b.t]?.[l]);if(b.t==='archery'&&b.l>0)grantTech('archib')}for(const u of S.u)grantTech(UT[u.k])}
@@ -122,4 +122,4 @@ Object.assign(UI.acts,{tec(d){sfx('click');UI.tech(d.v)},tcl(){UI.treeClose();sf
  tsc(){UI.treeClose();UI.tab='sap';UI.tabs();UI.cards();UI.setMode('school')},
  tbuy(d){const w=buyTech(d.k);if(w)return say(w);TV.sel=d.k;UI.treeDraw();const n=$('sap').querySelector(`[data-k="${d.k}"].nd`);n?.classList.add('new')},
  crt(d){const c=COURT[d.k];if(PG(d.k)){if(UI.crq!==d.k){UI.crq=d.k;UI.court();setTimeout(()=>{UI.crq=0;if(UI.techOpen)UI.court()},3000);return}UI.crq=0;S.court=S.court.filter(x=>x!==d.k);emit(c.n+' lascia la tua corte.','')}else{if(S.court.length>=courtMax())return say('la corte è al completo');if(S.gold<c.g)return say('monete insufficienti');S.gold-=c.g;S.court.push(d.k);emit(c.n+' entra a corte!','goal');sfx('goal')}UI.court()}});
-function techTick(){const b=$('rail')?.querySelector('[data-p=sap]');if(b){const n=SCHOOL()&&Object.keys(TECH).some(canTech)?Math.floor(S.sci):0;b.classList.toggle('bdg',n>0);if(n)b.dataset.n=n}if(!UI.treeOpen)return;if(TV.key!==treeKey())UI.treeDraw();$('tnum').textContent=Math.floor(S.sci);$('tpr').style.width=(S.sci%1*100).toFixed(0)+'%';$('tsr').textContent=SCHOOL()?(S.sciR||0).toFixed(1).replace('.',',')+' al minuto':'nessuna scuola attiva'}
+function techTick(){for(const b of document.querySelectorAll('#rail [data-p=sap],#quick [data-p=sap]')){const n=SCHOOL()&&Object.keys(TECH).some(canTech)?Math.floor(S.sci):0;b.classList.toggle('bdg',n>0);if(n)b.dataset.n=n}if(!UI.treeOpen)return;if(TV.key!==treeKey())UI.treeDraw();$('tnum').textContent=Math.floor(S.sci);$('tpr').style.width=(S.sci%1*100).toFixed(0)+'%';$('tsr').textContent=SCHOOL()?(S.sciR||0).toFixed(1).replace('.',',')+' al minuto':'nessuna scuola attiva'}
