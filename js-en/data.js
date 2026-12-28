@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.9.0';
+const VER = '0.9.1';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -46,7 +46,7 @@ const CATS = [
   ['mil',"Walls and castle",'tower',['castle','wall','gate','tower']],
   ['arm',"Army",'barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
-  castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Stone fortress","Ducal castle"],d:"The heart of the town. It stores goods, shoots arrows at attackers and trains the militia. If it falls, the game is lost.",s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
+  castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Stone fortress","Ducal castle"],d:"The heart of the town. It gathers goods, shoots arrows at attackers and trains the militia. It holds the treasure: every enemy heads here. If it falls, the game is lost.",s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
     ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20}]},
   hall:{n:"Town hall",c:'casa',uniq:1,lv:["Common house","Podestà’s palace","People’s palace","Palace of the Signoria","Ducal palace"],d:"The keystone of the town: its level decides which buildings you can build and how far you can upgrade them.",s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
@@ -203,7 +203,7 @@ const GOALS = [
   {n:"From forest to planks",d:"Build 2 woodcutters: they unlock the sawmill. Then build that too.",f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
   {n:"The abacus school",d:"Build a school: it produces knowledge points. Then open the Science tab and unlock the first node of the tree.",f:()=>[Math.min(1,cnt('school'))+Math.min(1,Object.keys(S.tech).length),2],k:{g:200,tools:4}},
   {n:"Stone and bricks",d:"Open a stone quarry, a clay pit and a kiln. Deposits show up when you pick the building.",f:()=>[has('quarry','claypit','kiln'),3],k:{g:150,tools:5}},
-  {n:"The keep",d:"Build the castle: it defends the town and opens the way to arms. From then on, if it falls, the game is lost.",f:()=>[has('castle'),1],k:{g:250,stone:15}},
+  {n:"The keep",d:"Build the castle: it holds the treasure and opens the way to arms. From then on enemies head there: if it falls, the game is lost.",f:()=>[has('castle'),1],k:{g:250,stone:15}},
   {n:"Fifty souls",d:"Bring the population to 50.",f:()=>[POP(),50],k:{g:200}},
   {n:"Ready to defend",d:"Build a barracks and train 6 soldiers.",f:()=>[S.u.filter(u=>!U[u.k].e).length,6],k:{g:200,wood:20}},
   {n:"The Podestà",d:"Select the town hall and upgrade it to level 2: it opens new trades.",f:()=>[HL(),2],k:{g:300,bricks:15}},

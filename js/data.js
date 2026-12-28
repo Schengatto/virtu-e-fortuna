@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.9.0';
+const VER = '0.9.1';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -46,7 +46,7 @@ const CATS = [
   ['mil','Mura e castello','tower',['castle','wall','gate','tower']],
   ['arm','Esercito','barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
-  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca di pietra','Castello ducale'],d:'Il cuore del borgo. Raccoglie le merci, tira frecce sugli assalitori e addestra la milizia. Se cade, la partita è persa.',s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
+  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca di pietra','Castello ducale'],d:'Il cuore del borgo. Raccoglie le merci, tira frecce sugli assalitori e addestra la milizia. Custodisce il tesoro: tutti i nemici puntano qui. Se cade, la partita è persa.',s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
     ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20}]},
   hall:{n:'Municipio',c:'casa',uniq:1,lv:['Casa comune','Palazzo del Podestà','Palazzo del Popolo','Palazzo della Signoria','Palazzo Ducale'],d:'L’edificio cardine del borgo: il suo livello decide quali edifici puoi costruire e fino a che livello puoi farli evolvere.',s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
@@ -203,7 +203,7 @@ const GOALS = [
   {n:'Dal bosco alle assi',d:'Costruisci 2 boscaioli: sbloccano la segheria. Poi costruisci anche quella.',f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
   {n:'La scuola d’abaco',d:'Costruisci una scuola: produce punti sapere. Poi apri la scheda Saperi e sblocca il primo nodo dell’albero.',f:()=>[Math.min(1,cnt('school'))+Math.min(1,Object.keys(S.tech).length),2],k:{g:200,tools:4}},
   {n:'Pietra e mattoni',d:'Apri una cava di pietra, una cava d’argilla e una fornace. I giacimenti appaiono quando scegli l’edificio.',f:()=>[has('quarry','claypit','kiln'),3],k:{g:150,tools:5}},
-  {n:'Il mastio',d:'Costruisci il castello: difende il borgo e apre la via alle armi. Da quel momento, se cade, la partita è persa.',f:()=>[has('castle'),1],k:{g:250,stone:15}},
+  {n:'Il mastio',d:'Costruisci il castello: custodisce il tesoro e apre la via alle armi. Da quel momento i nemici puntano lì: se cade, la partita è persa.',f:()=>[has('castle'),1],k:{g:250,stone:15}},
   {n:'Cinquanta anime',d:'Porta la popolazione a 50 abitanti.',f:()=>[POP(),50],k:{g:200}},
   {n:'Pronti a difendersi',d:'Costruisci una caserma e addestra 6 soldati.',f:()=>[S.u.filter(u=>!U[u.k].e).length,6],k:{g:200,wood:20}},
   {n:'Il Podestà',d:'Seleziona il municipio e fallo evolvere al livello 2: apre nuovi mestieri.',f:()=>[HL(),2],k:{g:300,bricks:15}},
