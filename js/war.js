@@ -1,7 +1,7 @@
 // Truppe, ondate nemiche, percorsi, proiettili ed effetti
 const NB=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
 const fighting=()=>!!S.wv&&S.foe.some(u=>!u.dead&&u.g===S.wv);
-function initWar(){S.foe=[];S.wv=null;S.mk={};S.pj=[];S.dead=[];S.sel=[];S.ships=[];S.fell=[];S.gs=[];S.rvB=null}
+function initWar(){S.trv=[];S.foe=[];S.wv=null;S.mk={};S.pj=[];S.dead=[];S.sel=[];S.ships=[];S.fell=[];S.gs=[];S.rvB=null}
 const walk=(x,z)=>{if(!inb(x,z))return false;const k=ix(x,z),t=W.T[k];return t===1||t===3||(t===0&&W.riv[k]===1&&W.road[k]>0)}; // sui ponti si passa
 // terre raggiungibili a piedi: etichette ricalcolate quando nasce o cade un ponte
 function comp(x,z){x=Math.floor(x);z=Math.floor(z);if(!inb(x,z))return 0;const k=W.bv+'_'+W.seed+W.map;if(comp.k!==k){comp.k=k;const C=comp.a=comp.a?.length===N*N?comp.a.fill(0):new Uint16Array(N*N);comp.u=[0];let id=0;const qq=comp.q?.length===N*N?comp.q:comp.q=new Int32Array(N*N);for(let t=0;t<N*N;t++)if(!C[t]&&walk(t%N,Math.floor(t/N))){id++;comp.u[id]=id;let n=1;qq[0]=t;C[t]=id;for(let h=0;h<n;h++){const u=qq[h],X=u%N,Z=(u-X)/N;for(let e=0;e<4;e++){const a=dirV[e][0],b=dirV[e][1],v=u+b*N+a;if(!C[v]&&walk(X+a,Z+b)){C[v]=id;qq[n++]=v}}}}}return compF(comp.a[ix(x,z)])}
@@ -31,10 +31,10 @@ function step(u,tx,tz,dt,sl=1){const d=Math.hypot(tx-u.x,tz-u.z);if(d<.02)return
 function follow(u,D,dt){const x=Math.floor(u.x),z=Math.floor(u.z);let b=D.g(x,z),bi=-1;for(let i=0;i<8;i++){const X=x+NB[i][0],Z=z+NB[i][1];if(!walk(X,Z))continue;if(i>3&&(!walk(X,z)||!walk(x,Z)||W.occ[ix(X,z)]||W.occ[ix(x,Z)]))continue;const e=D.g(X,Z);if(e<b){b=e;bi=i}}if(bi<0)return null;return[x+NB[bi][0],z+NB[bi][1]]}
 const distB=(u,b)=>{const dx=Math.max(b.x-u.x,0,u.x-b.x-bw(b)),dz=Math.max(b.z-u.z,0,u.z-b.z-bd(b));return Math.hypot(dx,dz)};
 function hurtB(b,n,u){if(b.dead)return;b.hp-=n;if(b.o){if(b.hp<=0){const g=Math.round(40+Math.random()*60+(b.t==='castle'?1500:0));S.gold+=g;emit(B[b.t].n+' di '+REALMS[b.o-2].n+' distrutto, bottino di '+g+' monete','good',bcx(b),bcz(b));removeB(b,1)}else b.hit=1;if(Math.random()<.3)puff(bcx(b),b.y+.6,bcz(b),2,.6);return}
-  if(b.t==='hall'&&b.hp<=0){sackHall(b);return}b.hit=1;if(Math.random()<.3)puff(u?lerp(u.x,bcx(b),.4):bcx(b),b.y+.5,u?lerp(u.z,bcz(b),.4):bcz(b),2,.6);
+  if(u?.foe)raidKill(b,n);if(b.t==='hall'&&b.hp<=0){sackHall(b);return}b.hit=1;if(Math.random()<.3)puff(u?lerp(u.x,bcx(b),.4):bcx(b),b.y+.5,u?lerp(u.z,bcz(b),.4):bcz(b),2,.6);
   if(u&&U[u.k].loot&&S.wv&&['store','market','castle','house','port'].includes(b.t)&&Math.random()<.35){const g=Math.min(S.gold,U[u.k].loot+Math.random()*4);S.gold-=g;S.loot+=g;S.wv.loot+=g}
-  if(b.hp<=0){emit(B[b.t].n+' distrutto dai nemici','bad',bcx(b),bcz(b));removeB(b,1);if(S.wv)S.wv.razed++}}
-function sackHall(b){b.hp=maxHp(b)*.5;if(b.l>0){b.l--;b.hp=maxHp(b)*.5;meshOf(b)}for(let i=0;i<20;i++)puff(bcx(b)+Math.random()*2-1,b.y+Math.random(),bcz(b)+Math.random()*2-1,i%2,1.4);if(S.wv)S.wv.tgt=null;emit('Il municipio è stato saccheggiato e perde un livello!','bad',bcx(b),bcz(b))}
+  if(b.hp<=0){emit(B[b.t].n+' distrutto dai nemici','bad',bcx(b),bcz(b));razedHouse(b);removeB(b,1);if(S.wv)S.wv.razed++}}
+function sackHall(b){b.hp=maxHp(b)*.5;if(b.l>0){b.l--;b.hp=maxHp(b)*.5;meshOf(b)}for(let i=0;i<20;i++)puff(bcx(b)+Math.random()*2-1,b.y+Math.random(),bcz(b)+Math.random()*2-1,i%2,1.4);if(S.wv)S.wv.tgt=null;if(!(S.time-S.skM<30))S.skM=S.time,emit('Il municipio è stato saccheggiato e perde un livello!','bad',bcx(b),bcz(b))}
 function hurtU(t,n,by){if(t.dead)return;if(by&&U[by.k]?.vs==='cav'&&U[t.k].cav)n*=2;t.hp-=n;if(!t.t&&by&&!by.dead&&!t.flee)t.t=by;if(t.hp<=0)killU(t)}
 function killU(t){if(t.dead)return;t.dead=1;S.dead.push({k:t.rk||t.k,x:t.x,z:t.z,ry:t.ry,t:0});if(!t.foe){const i=S.sel.indexOf(t);if(i>=0)S.sel.splice(i,1)}else if(t.g){t.g.killed++}}
 function shoot(x,y,z,t,dmg,o={}){S.pj.push({x,y,z,sx:x,sy:y,sz:z,t:0,tg:t,b:!!o.b,tx:o.b?bcx(t):t.x,tz:o.b?bcz(t):t.z,d:Math.max(.25,Math.hypot((o.b?bcx(t):t.x)-x,(o.b?bcz(t):t.z)-z)/(o.big?5:11)),dmg,big:o.big,by:o.by,foe:o.foe})}
@@ -78,7 +78,7 @@ function combat(dt){
   for(let i=S.pj.length;i--;){const p=S.pj[i];p.t+=dt/p.d;if(!p.b&&!p.tg.dead){p.tx=p.tg.x;p.tz=p.tg.z}const t=Math.min(1,p.t),ty=hAt(p.tx,p.tz)+(p.b?.5:.28);p.px=p.x;p.py=p.y;p.pz=p.z;p.x=lerp(p.sx,p.tx,t);p.z=lerp(p.sz,p.tz,t);p.y=lerp(p.sy,ty,t)+Math.sin(t*Math.PI)*(p.big?2.6:.12+p.d*.7);
     if(p.t>=1){S.pj.splice(i,1);if(p.big){for(let q=0;q<9;q++)puff(p.tx+(Math.random()-.5),ty,p.tz+(Math.random()-.5),2,.9);sfx('boom');if(p.b)hurtB(p.tg,p.dmg);for(const u of(p.foe?o:f))if(!u.dead&&!(u.ship>0)&&Math.hypot(u.x-p.tx,u.z-p.tz)<1.15)hurtU(u,p.b?p.dmg*.35:p.dmg,p.by)}else if(p.b)hurtB(p.tg,p.dmg);else hurtU(p.tg,p.dmg,p.by)}}
 }
-function pickTarget(w){const L=FOES[w.kind].aim,c=S.b.filter(b=>L.includes(b.t)&&b.grow>=1);const P=c.length?c:S.b.filter(b=>b.t==='castle'||b.t==='hall'||b.t==='port');let m=1e9;w.tgt=null;const cx=S.foe[0]?.x??w.sx,cz=S.foe[0]?.z??w.sz;for(const b of P){const d=Math.hypot(bcx(b)-cx,bcz(b)-cz)*(.7+Math.random()*.6);if(d<m){m=d;w.tgt=b}}w.ff=null;w.rf=0}
+function pickTarget(w){const L=FOES[w.kind].aim,c=S.b.filter(b=>L.includes(b.t)&&b.grow>=1);const P=c.length?c:S.b.filter(b=>['castle','hall','port','house'].includes(b.t));let m=1e9;w.tgt=null;const cx=S.foe[0]?.x??w.sx,cz=S.foe[0]?.z??w.sz;for(const b of P){const d=Math.hypot(bcx(b)-cx,bcz(b)-cz)*(.7+Math.random()*.6);if(d<m){m=d;w.tgt=b}}w.ff=null;w.rf=0}
 function planWave(){const w=S.wave,p=POP(),n=w.n;let k='bandit';if(n>=1){const o=['bandit','barb'];if(n>=2)o.push('viking','barb');if(warRealm()>=0)o.push('realm','realm','realm');if(n>=6)o.splice(0,1);k=o[Math.floor(Math.random()*o.length)];if(k===w.last&&k!=='realm'&&o.length>1)k=o[(o.indexOf(k)+1)%o.length]}
   w.kind=k;w.last=k;w.realm=k==='realm'?warRealm():-1;w.pow=(4+n*3.6+p/36)*DIFF[S.diff].k;if(n===0)w.pow=5*Math.max(.7,DIFF[S.diff].k);if(w.realm>=0)w.pow=w.pow*.6+Math.min(S.rv[w.realm].mil,10+S.army*1.3+n*2)*.9;
   const sp=spawnPt(k);w.sx=sp[0];w.sz=sp[1];w.sea=sp[2];w.trib=n>0&&(k==='realm'||k==='viking')?Math.round((150+w.pow*32)/10)*10:0}
