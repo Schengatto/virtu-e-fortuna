@@ -44,7 +44,7 @@ const B = {
   house:{n:'Casa',c:'casa',lv:['Casa di contadini','Casa di artigiani','Casa di mercanti','Palazzo patrizio'],d:'Dà un tetto agli abitanti. Quando i bisogni sono soddisfatti puoi farla evolvere fino a palazzo.',s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:'Magazzino',c:'casa',lv:['Magazzino','Granaio fortificato','Fondaco'],d:'Punto di raccolta: aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a miniere e campi lontani.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900]},
-  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva.',s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000]},
+  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno.',s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000]},
 
   outpost:{n:'Avamposto',c:'casa',lv:['Avamposto','Scalo','Colonia'],d:'Fonda una colonia su un’altra terra. La nave parte dal tuo porto con uomini e materiali; poi un cargo riporta a casa le merci raccolte.',s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
 
@@ -84,7 +84,7 @@ const B = {
   artshop:{n:'Bottega d’arte',c:'art',lv:['Bottega d’arte','Bottega del maestro','Scuola d’arte'],d:'Marmo, tela e pigmenti diventano statue e dipinti per i nobili.',s:[2,2],k:{g:450,bricks:14,stone:10,glass:4},w:3,u:11,i:{stone:.6,cloth:.4},o:{art:.8},t:18},
   bank:{n:'Banco',c:'serv',uniq:1,lv:['Banco dei cambi','Banco di famiglia','Gran banco'],d:'Presta e cambia monete: rende ogni minuto in base agli abitanti. Se ne può avere uno solo.',s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900]},
   academy:{n:'Accademia',c:'serv',uniq:1,lv:['Accademia','Accademia platonica','Accademia dei Lincei'],d:'Filosofi, medici e ingegneri a confronto: molti punti sapere. Se ne può avere una sola.',s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200]},
-  market:{n:'Mercato',c:'serv',lv:['Piazza del mercato','Mercato coperto','Loggia dei mercanti'],d:'Ogni casa deve avere un mercato nei dintorni.',s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
+  market:{n:'Mercato',c:'serv',lv:['Piazza del mercato','Mercato coperto','Loggia dei mercanti'],d:'Ogni casa deve avere un mercato nei dintorni. Allarga anche il territorio su cui puoi costruire: mettilo vicino al confine per espanderti.',s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
   well:{n:'Pozzo',c:'serv',lv:['Pozzo','Fontana','Fontana monumentale'],d:'Acqua pulita: spegne gli incendi nei dintorni e rende più felici le case vicine.',s:[1,1],k:{g:40,stone:4},u:1,sv:'well',r:6},
   chapel:{n:'Cappella',c:'serv',lv:['Cappella','Basilica','Cattedrale con cupola'],d:'La fede del borgo. Gli artigiani vogliono una cappella, i mercanti una basilica, i nobili una cattedrale.',s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
     ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
@@ -198,7 +198,7 @@ const GOALS = [
   {n:'Il municipio',d:'Porta il municipio al livello 3 per accogliere i mercanti.',f:()=>[HL(),3],k:{g:600,tools:10}},
   {n:'Fuoco e ferro',d:'Produci 20 attrezzi nelle tue fucine.',f:()=>[Math.floor(S.got.tools||0),20],k:{g:400,iron:10}},
   {n:'Una mano tesa',d:'Firma un trattato commerciale con una delle potenze rivali.',f:()=>[S.rv.some(r=>r.alive)?S.pact.filter(p=>p>0).length:1,1],k:{g:500}},
-  {n:'Vie lastricate',d:'Lastrica 30 caselle di strada: i carri voleranno.',f:()=>{let n=0;for(let i=0;i<N*N;i++)if(W.road[i]===2&&S.own[W.isl[i]]===1)n++;return[n,30]},k:{g:300,stone:20}},
+  {n:'Vie lastricate',d:'Lastrica 30 caselle di strada: i carri voleranno.',f:()=>{let n=0;for(let i=0;i<N*N;i++)if(W.road[i]===2&&own1(i))n++;return[n,30]},k:{g:300,stone:20}},
   {n:'Mura di pietra',d:'Erigi 20 tratti di mura di pietra e 3 torri.',f:()=>[Math.min(20,cnt('wall',1))+Math.min(3,cnt('tower')),23],k:{g:500,stone:30}},
   {n:'L’età dei mercanti',d:'Ospita 100 mercanti.',f:()=>[S.pop[2]+S.pop[3],100],k:{g:1000,glass:15}},
   {n:'Un genio a corte',d:'Dalla scheda Saperi, chiama a corte 2 personaggi illustri.',f:()=>[S.court.length,2],k:{g:900,books:4}},

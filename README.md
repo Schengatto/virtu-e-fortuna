@@ -9,7 +9,8 @@ Si parte nel 1450 con una nave e pochi coloni. Si fonda un porto, si costruisce 
 - Catene produttive con cantieri, carri e lavoratori visibili sulla mappa
 - Albero dei saperi con cinque rami: economia, arti, commercio, diplomazia, guerra
 - Corte con personaggi storici, da Leonardo a Machiavelli
-- Due mappe: un arcipelago generato e un'Italia continua, con fiumi e ponti
+- Due mappe: un arcipelago generato e una grande Italia in ventuno regioni, con fiumi e ponti
+- Si costruisce solo nel proprio territorio, che si allarga con mercati e porti
 - Sei colture per le fattorie, con rese diverse da terra a terra
 - Salvataggi nel browser, con esportazione e importazione su file
 - Installabile da Chrome e giocabile senza rete dopo la prima apertura

@@ -61,7 +61,7 @@ const G_AGR=['farm','vineyard','hopfarm','sheep','dairy'],G_MEC=['mill','sawmill
 const prodMul=t=>(TK('rotaz')&&G_AGR.includes(t)?1.25:1)*(TK('ingr')&&G_MEC.includes(t)?1.25:1)*(TK('forni')&&G_FUO.includes(t)?1.3:1)*(TK('orol')?1.1:1)*(TK('macchine')?1.1:1)*(t==='artshop'&&TK('olio')?1.3:1)*(t==='scriptorium'&&PG('manuzio')?1.6:1)*(t==='artshop'?(1+PG('michelangelo'))*(1+.25*PG('leonardo')):1);
 const hpMul=t=>TK('bast')&&['wall','gate','tower'].includes(t)?1.4:1, dmgMul=t=>(TK('bast')&&t==='tower'?1.3:1)*(PG('caterina')?1.4:1), uHp=k=>(TK('picche')&&(k==='spear'||k==='militia')?1.25:1)*(1+.1*TK('anat'));
 const hapAdd=()=>4*TK('uman')+2*TK('olio')+3*PG('lorenzo')+6*PG('isabella')+4*PG('michelangelo'), taxMul=()=>(1+.1*TK('partita'))*(1+.12*TK('zecca'))*(1+.1*PG('lorenzo')), upMul=()=>1-.12*PG('pacioli'), courtUp=()=>(S.court||[]).reduce((a,c)=>a+COURT[c].u,0)*(1-.3*TK('mecen'));
-const buildMul=()=>(1+.35*TK('catena'))*(1+.15*TK('macchine'))*(1+.3*PG('alberti')), cartMul=()=>1+.25*TK('chiuse'), shV=()=>4.6*(1+.35*TK('bussola'))*(1+.25*PG('colombo')), shCap=()=>60+40*TK('caracca')+20*PG('colombo');
+const buildMul=()=>(1+.35*TK('catena'))*(1+.15*TK('macchine'))*(1+.3*PG('alberti')), cartMul=()=>1+.25*TK('chiuse'), shV=()=>4.6*SPK()*(1+.35*TK('bussola'))*(1+.25*PG('colombo')), shCap=()=>60+40*TK('caracca')+20*PG('colombo');
 const bankInc=()=>S.b.reduce((a,b)=>b.t==='bank'&&b.w>0&&b.grow>=1?a+(9+POP()*.07)*LVMUL[b.l]:a,0);
 const SCHOOL=()=>S.b.some(b=>b.t==='school'&&b.grow>=1);
 // punti sapere al minuto: la scuola è la fonte, scriptorium e accademia aggiungono; le scuole oltre la prima rendono meno

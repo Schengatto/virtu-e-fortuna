@@ -44,7 +44,7 @@ const B = {
   house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"A roof for your people. Once their needs are met you can upgrade it, all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified granary","Trading house"],d:"Collection point: adds storage and shortens cart trips. Place it near distant mines and fields.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900]},
-  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port"],d:"Where your fief begins: it stores goods, welcomes ships and improves prices. Must be built on the shore.",s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000]},
+  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port"],d:"Where your fief begins: it collects goods, welcomes ships and improves prices. Built on the shore, it opens the land around it for building.",s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000]},
 
   outpost:{n:"Outpost",c:'casa',lv:["Outpost","Landing","Colony"],d:"Founds a colony on another land. A ship leaves your port with people and materials; a cargo ship then brings the goods home.",s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
 
@@ -84,7 +84,7 @@ const B = {
   artshop:{n:"Artist’s workshop",c:'art',lv:["Artist’s workshop","Master’s workshop","School of art"],d:"Marble, canvas and pigments become statues and paintings for the nobles.",s:[2,2],k:{g:450,bricks:14,stone:10,glass:4},w:3,u:11,i:{stone:.6,cloth:.4},o:{art:.8},t:18},
   bank:{n:"Bank",c:'serv',uniq:1,lv:["Money changer","Family bank","Great bank"],d:"Lends and changes money: earns every minute according to your population. Only one allowed.",s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900]},
   academy:{n:"Academy",c:'serv',uniq:1,lv:["Academy","Platonic Academy","Academy of the Lynxes"],d:"Philosophers, physicians and engineers in debate: many knowledge points. Only one allowed.",s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200]},
-  market:{n:"Market",c:'serv',lv:["Market square","Covered market","Merchants’ loggia"],d:"Every house needs a market nearby.",s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
+  market:{n:"Market",c:'serv',lv:["Market square","Covered market","Merchants’ loggia"],d:"Every house needs a market nearby. It also extends the land you can build on: place it near your border to expand.",s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
   well:{n:"Well",c:'serv',lv:["Well","Fountain","Monumental fountain"],d:"Clean water: puts out nearby fires and makes neighbouring houses happier.",s:[1,1],k:{g:40,stone:4},u:1,sv:'well',r:6},
   chapel:{n:"Chapel",c:'serv',lv:["Chapel",'Basilica',"Domed cathedral"],d:"The faith of the town. Artisans want a chapel, merchants a basilica, nobles a cathedral.",s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
     ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
@@ -198,7 +198,7 @@ const GOALS = [
   {n:"The town hall",d:"Bring the town hall to level 3 to welcome the merchants.",f:()=>[HL(),3],k:{g:600,tools:10}},
   {n:"Fire and iron",d:"Make 20 tools in your forges.",f:()=>[Math.floor(S.got.tools||0),20],k:{g:400,iron:10}},
   {n:"An outstretched hand",d:"Sign a trade treaty with one of the rival powers.",f:()=>[S.rv.some(r=>r.alive)?S.pact.filter(p=>p>0).length:1,1],k:{g:500}},
-  {n:"Paved streets",d:"Pave 30 road tiles: the carts will fly.",f:()=>{let n=0;for(let i=0;i<N*N;i++)if(W.road[i]===2&&S.own[W.isl[i]]===1)n++;return[n,30]},k:{g:300,stone:20}},
+  {n:"Paved streets",d:"Pave 30 road tiles: the carts will fly.",f:()=>{let n=0;for(let i=0;i<N*N;i++)if(W.road[i]===2&&own1(i))n++;return[n,30]},k:{g:300,stone:20}},
   {n:"Stone walls",d:"Raise 20 stretches of stone wall and 3 towers.",f:()=>[Math.min(20,cnt('wall',1))+Math.min(3,cnt('tower')),23],k:{g:500,stone:30}},
   {n:"The age of merchants",d:"House 100 merchants.",f:()=>[S.pop[2]+S.pop[3],100],k:{g:1000,glass:15}},
   {n:"A genius at court",d:"From the Science tab, call 2 illustrious figures to your court.",f:()=>[S.court.length,2],k:{g:900,books:4}},
