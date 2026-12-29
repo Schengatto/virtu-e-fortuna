@@ -20,7 +20,7 @@ const CITD=[
  {k:'milano',isl:'Milano',n:'Ducato di Milano',r:'il duca Francesco Sforza',at:[9.19,45.46],c:'#3f7a3a',t:3,ag:.55,base:5,w:1,sell:['iron','weapons','armor','tools'],buy:['bread','beer','wine','cloth','oil'],d:'La città più popolosa della pianura. I suoi armaioli riforniscono mezza Europa e il castello sforzesco domina le mura.'}];
 const CITT=[,[9.5,15000,40],[11.5,27000,72],[14.5,40000,110]],citR=q=>CITT[CITD[q.i].t][0],citHp=q=>CITT[CITD[q.i].t][1],citMil=q=>CITT[CITD[q.i].t][2],citQ=d=>(S.cit||[]).find(q=>q.i===d-100);
 // i codici da 100 in su indicano una città, gli altri un regno
-const rotI=d=>d>=100?CITD[d-100]:REALMS[d],warD=d=>d>=100?(citQ(d)?.war||0):S.war[d],pactD=d=>d>=100?(citQ(d)?.p||0):S.pact[d],stoD=d=>d>=100?citQ(d).sto:S.sto[d],relD=(d,n)=>{if(d>=100)citRel(citQ(d),n);else rel(d,n)};
+const rotI=d=>d>=1000?{isl:feuN(dockPort(d)),n:'',sell:[],buy:[]}:d>=100?CITD[d-100]:REALMS[d],warD=d=>d>=100?(citQ(d)?.war||0):S.war[d],pactD=d=>d>=100?(citQ(d)?.p||0):S.pact[d],stoD=d=>d>=100?citQ(d).sto:S.sto[d],relD=(d,n)=>{if(d>=100)citRel(citQ(d),n);else rel(d,n)};
 const citRel=(q,n)=>{q.r=clamp(q.r+(n>0&&PG('machiavelli')?n*1.4:n),-100,100)},citRN=q=>q.war?'In guerra':q.vas?'Vassalla':q.p===2?'Alleata':q.r<-20?'Ostile':q.r<20?'Fredda':q.r<55?'Cordiale':'Amica';
 const citPorta=q=>[q.x+.5,q.z+citR(q)+1.6];
 // ---- posa sulla mappa: terreno largo e piano vicino al luogo vero, lontano dalle capitali

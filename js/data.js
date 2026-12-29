@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.31.0';
+const VER = '0.32.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -38,7 +38,7 @@ const HARVEST = [1,1.35,1.2,.35];
 // schede delle costruzioni: id, nome, icona, edifici in ordine di filiera
 const CATS = [
   ['casa','Borgo','castle',['castle','house','market','well','pompieri','cimitero','gabella','bank']],
-  ['via','Strade e scali','port',['road','paved','bridge','store','granaio','port','cantiere','outpost']],
+  ['via','Strade e scali','port',['road','paved','bridge','store','granaio','port','outpost','rocca','cantiere']],
   ['cibo','Cibo e vino','bakery',['fisher','hunter','farm','mill','bakery','dairy','hopfarm','brewery','vineyard','winery']],
   ['mat','Legno e mattoni','sawmill',['lumber','sawmill','quarry','claypit','kiln','glassworks']],
   ['min','Miniere e metalli','smelter',['charcoal','coalmine','ironmine','smelter','toolmaker','saltmine','goldmine']],
@@ -50,7 +50,7 @@ const CATS = [
   ['tra','Trappole','fossa',['stakes','fossa','tagliola','pece','mina','calderone']],
   ['arm','Esercito','barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
-  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca del podestà','Castello signorile','Castello ducale','Fortezza del principe'],d:'Il centro del borgo: il primo edificio da costruire dopo il porto. Il suo livello decide quali edifici puoi costruire e fin dove si evolvono. Custodisce tesoro e merci, addestra la milizia e tira sugli assalitori. Finito il castello hai tre anni di pace; se cade, la partita è persa.',s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:200,planks:24,stone:20},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
+  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca del podestà','Castello signorile','Castello ducale','Fortezza del principe'],d:'Il centro del borgo: il primo edificio da costruire dopo il porto. Il suo livello decide quali edifici puoi costruire e fin dove si evolvono. Custodisce tesoro e merci, addestra la milizia e tira sugli assalitori. Finito il castello hai tre anni di pace; se cade, la partita è persa.',s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:800,planks:70,stone:60,tools:12},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
     ups:[{g:600,planks:40,stone:40},{g:2000,planks:50,stone:90,bricks:60,tools:20},{g:4800,stone:170,bricks:120,tools:40,glass:16,cloth:15},{g:10000,stone:300,bricks:200,tools:80,glass:40,iron:40,books:6,jewels:6}]},
   hall:{n:'Municipio',c:'casa',uniq:1,lv:['Casa comune','Palazzo del Podestà','Palazzo del Popolo','Palazzo della Signoria','Palazzo Ducale'],d:'L’edificio cardine del borgo: il suo livello decide quali edifici puoi costruire e fino a che livello puoi farli evolvere.',s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
@@ -61,9 +61,9 @@ const B = {
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:'Magazzino',c:'casa',lv:['Magazzino','Magazzino fortificato','Fondaco','Gran fondaco'],d:'Conserva materiali, beni, metalli e armi: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a cave, miniere e botteghe. Per il cibo serve il granaio.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:'Granaio',c:'cibo',lv:['Granaio di legno','Granaio comunale','Granaio della signoria','Gran granaio'],d:'Conserva tutto il cibo e la dispensa, dal grano al vino: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a campi, mulini e pescatori.',s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
-  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco','Porto dell’arsenale'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno.',s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
+  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco','Porto dell’arsenale'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno. Ogni feudo ha un solo porto.',s:[3,3],uniq:1,k:{g:600,planks:40,stone:20,tools:10},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
 
-  outpost:{n:'Avamposto',c:'casa',lv:['Avamposto','Scalo','Colonia'],d:'Fonda una colonia su un’altra terra. La nave parte dal tuo porto con uomini e materiali; poi un cargo riporta a casa le merci raccolte.',s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
+  outpost:{n:'Porto di un nuovo feudo',c:'casa',max:1,lv:['Porto del feudo','Porto grande del feudo','Porto franco del feudo'],d:'Fonda un altro feudo su una costa libera. Una tua nave deve avere a bordo i materiali e salpa per costruirlo; poi un cargo riporta a casa le merci raccolte.',s:[3,3],k:{g:1800,planks:45,stone:30,tools:15},u:10,site:'coast',hp:[450,700,1000]},
 
   cantiere:{n:'Cantiere navale',c:'casa',uniq:1,lv:['Squero','Cantiere navale','Arsenale'],d:'Qui nasce la tua flotta: caravelle per il commercio, caracche armate e galeoni da guerra. Va costruito sulla riva, davanti al mare aperto.',s:[3,3],k:{g:280,planks:24,stone:8,tools:4},w:3,u:8,site:'coast',act:'serv',hp:[420,700,1100],ups:[{g:900,planks:40,stone:30,tools:12},{g:2600,planks:60,stone:60,bricks:30,iron:20}]},
   fisher:{n:'Pescatore',c:'cibo',lv:['Capanno del pescatore','Casa dei pescatori','Pescheria','Tonnara'],d:'Le barche raggiungono la riserva di pesca più vicina e tornano con il pesce. Ogni riserva regge 4 pescatori. Va posato a cavallo della riva, metà a terra e metà in acqua.',s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
@@ -113,17 +113,17 @@ const B = {
   bath:{n:'Bagno pubblico',c:'serv',lv:['Bagno pubblico','Terme','Terme ducali'],d:'Acqua calda e buona compagnia per i mercanti.',s:[2,2],k:{g:300,bricks:14,stone:10,tools:4},w:2,u:9,sv:'bath',r:9,},
   garden:{n:'Giardino',c:'serv',lv:['Giardino','Giardino all’italiana','Giardino delle fontane'],d:'Verde, siepi e statue: rende più gradita la zona, così le case possono evolvere anche vicino alle botteghe.',s:[2,2],k:{g:60,planks:2,stone:2},u:2,r:8},
   aiuola:{n:'Aiuola',c:'dec',dec:1,d:'Fiori di stagione in un cordolo di pietra. Piccola ed economica, sta bene lungo le strade.',s:[1,1],k:{g:20,stone:1},u:.4,r:5},
-  statua:{n:'Statua',c:'dec',dec:1,d:'Una figura di marmo su un piedistallo, per dare un volto a un angolo di strada.',s:[1,1],k:{g:90,stone:6},u:.8,r:6},
-  fontana:{n:'Fontana monumentale',c:'dec',dec:1,d:'Acqua che scende di vasca in vasca. Rinfresca la zona e attira chi passeggia.',s:[2,2],k:{g:220,stone:14,tools:1},u:2,r:8},
-  monumento:{n:'Monumento equestre',c:'dec',dec:1,d:'Un condottiero di bronzo a cavallo, alto sul suo basamento.',s:[2,2],k:{g:480,stone:18,iron:6,tools:2},u:3,r:9},
-  colosso:{n:'Colosso di marmo',c:'dec',dec:1,d:'Una statua gigantesca, più alta delle case, che si vede da tutto il borgo.',s:[3,3],k:{g:1600,stone:80,tools:8,art:3},u:7,r:14},
-  piazza:{n:'Piazza',c:'dec',dec:1,d:'Lastricato, panchine, alberi e un obelisco al centro. Il posto giusto per incontrarsi.',s:[3,3],k:{g:260,stone:20,bricks:6},u:2,r:8},
-  piazzona:{n:'Piazza grande',c:'dec',dec:1,d:'Il salotto della città: un ventaglio di mattoni, una fontana a tre vasche, un portico e le statue agli angoli.',s:[5,5],k:{g:1300,stone:70,bricks:50,tools:4},u:7,r:13},
-  parco:{n:'Parco signorile',c:'dec',dec:1,d:'Viali, labirinto di siepi, laghetto e frutteto. Aria buona per tutto il quartiere.',s:[4,4],k:{g:700,planks:12,stone:24,tools:3},u:5,r:12},
-  arco:{n:'Arco trionfale',c:'dec',dec:1,uniq:1,d:'Un arco dell’antica Roma liberato dalla terra e restaurato. Ce n’è uno solo.',s:[3,2],k:{g:1200,stone:70,tools:6},u:4,r:12},
-  battistero:{n:'Battistero',c:'dec',dec:1,uniq:1,d:'Otto lati di marmo bianco e verde con le porte dorate. Ce n’è uno solo.',s:[3,3],k:{g:1900,stone:90,bricks:30,glass:6,tools:8},u:6,r:14},
-  tempio:{n:'Tempio antico',c:'dec',dec:1,uniq:1,d:'Colonne e timpano di un culto dimenticato, che gli umanisti vengono a disegnare. Ce n’è uno solo.',s:[3,4],k:{g:2200,stone:120,bricks:20,tools:10},u:6,r:14},
-  anfiteatro:{n:'Anfiteatro romano',c:'dec',dec:1,uniq:1,d:'Le arcate di un’arena romana, in parte crollate, tornate a essere l’orgoglio della città. Ce n’è uno solo.',s:[5,5],k:{g:3800,stone:220,bricks:60,tools:16},u:10,r:17},
+  statua:{n:'Statua',c:'dec',dec:1,d:'Una figura di marmo su un piedistallo, per dare un volto a un angolo di strada.',s:[1,1],k:{g:220,stone:16,tools:2},u:2,r:6},
+  fontana:{n:'Fontana monumentale',c:'dec',dec:1,d:'Acqua che scende di vasca in vasca. Rinfresca la zona e attira chi passeggia.',s:[2,2],k:{g:700,stone:40,tools:5},u:5,r:8},
+  monumento:{n:'Monumento equestre',c:'dec',dec:1,d:'Un condottiero di bronzo a cavallo, alto sul suo basamento.',s:[2,2],k:{g:7000,stone:140,iron:40,tools:25},u:18,r:9},
+  colosso:{n:'Colosso di marmo',c:'dec',dec:1,d:'Una statua gigantesca, più alta delle case, che si vede da tutto il borgo.',s:[3,3],k:{g:20000,stone:480,tools:60,art:12},u:32,r:14},
+  piazza:{n:'Piazza',c:'dec',dec:1,d:'Lastricato, panchine, alberi e un obelisco al centro. Il posto giusto per incontrarsi.',s:[3,3],k:{g:650,stone:45,bricks:20},u:4,r:8},
+  piazzona:{n:'Piazza grande',c:'dec',dec:1,d:'Il salotto della città: un ventaglio di mattoni, una fontana a tre vasche, un portico e le statue agli angoli.',s:[5,5],k:{g:10000,stone:280,bricks:160,tools:30},u:26,r:13},
+  parco:{n:'Parco signorile',c:'dec',dec:1,d:'Viali, labirinto di siepi, laghetto e frutteto. Aria buona per tutto il quartiere.',s:[4,4],k:{g:1800,planks:30,stone:50,tools:8},u:10,r:12},
+  arco:{n:'Arco trionfale',c:'dec',dec:1,uniq:1,d:'Un arco dell’antica Roma liberato dalla terra e restaurato. Ce n’è uno solo.',s:[3,2],k:{g:13000,stone:400,tools:45},u:24,r:12},
+  battistero:{n:'Battistero',c:'dec',dec:1,uniq:1,d:'Otto lati di marmo bianco e verde con le porte dorate. Ce n’è uno solo.',s:[3,3],k:{g:17000,stone:420,bricks:140,glass:40,tools:50},u:30,r:14},
+  tempio:{n:'Tempio antico',c:'dec',dec:1,uniq:1,d:'Colonne e timpano di un culto dimenticato, che gli umanisti vengono a disegnare. Ce n’è uno solo.',s:[3,4],k:{g:24000,stone:560,bricks:120,tools:70},u:34,r:14},
+  anfiteatro:{n:'Anfiteatro romano',c:'dec',dec:1,uniq:1,d:'Le arcate di un’arena romana, in parte crollate, tornate a essere l’orgoglio della città. Ce n’è uno solo.',s:[5,5],k:{g:38000,stone:700,bricks:300,tools:100},u:50,r:17},
   gabella:{n:'Casa del gabelliere',c:'serv',lv:['Gabella','Esattoria','Camera dei conti'],d:'Gli esattori passano di casa in casa a riscuotere. Senza di loro una parte delle tasse non arriva mai in cassa.',s:[2,2],k:{g:140,planks:8,stone:6},w:1,u:3,r:20,act:'serv'},
   doctor:{n:'Medico',c:'serv',lv:['Medico condotto','Speziale e medico','Collegio dei medici'],d:'Visita le case vicine: rallenta il contagio e accorcia le malattie.',s:[2,2],k:{g:110,planks:8,stone:3},w:1,u:4,sv:'doctor',r:12,act:'serv'},
   dentist:{n:'Cavadenti',c:'serv',lv:['Barbiere cavadenti','Cerusico','Maestro cerusico'],d:'Denti, salassi e piccole ferite: aiuta a guarire e tiene su il morale.',s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
@@ -155,10 +155,13 @@ const B = {
   stable:{n:'Allevamento di cavalli',c:'mil',lv:['Allevamento','Scuderia','Scuderia reale'],d:'Destrieri da guerra nutriti a grano.',s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
 };
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
+// il castello degli altri feudi
+B.rocca={...B.castle,n:'Castello del feudo',uniq:0,max:1,c:'mil',d:'Il castello di un altro feudo, uno solo per ciascun porto. Allarga molto il territorio, difende la zona e conserva merci. Insieme al suo porto raddoppia la stiva e i carichi verso casa, e fa rendere di più le botteghe e le cave del feudo.',lv:['Mastio del feudo','Rocca del feudo','Castello del feudo','Castello marchionale','Fortezza del feudo'],hp:[2200,3600,5600,8200,12000],k:{g:2500,planks:110,stone:140,bricks:60,tools:20},
+  ups:[{g:1800,planks:60,stone:90,bricks:40},{g:4000,planks:80,stone:160,bricks:100,tools:30},{g:7500,stone:240,bricks:160,tools:50,glass:20},{g:13000,stone:380,bricks:240,tools:90,glass:40,iron:40}]};
 for (const [c,,,L] of CATS) for (const t of L) B[t].c = c;
 // edifici con il quarto livello: si apre con il castello al quinto
 const L4 = new Set(['store','granaio','port','market','fisher','farm','mill','bakery','dairy','brewery','winery','lumber','sawmill','quarry','kiln','glassworks','coalmine','ironmine','smelter','toolmaker','weaver','goldsmith','school','academy','infirmary','bank','wall','gate','tower','bastion','barracks','weaponsmith']);
-const MAXLV = t => B[t]?.dec ? 0 : t === 'hall' || t === 'castle' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
+const MAXLV = t => B[t]?.dec ? 0 : t === 'hall' || t === 'castle' || t === 'rocca' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
 function upCost(t, l) { // costo per passare dal livello l a l+1
   const d = B[t]; if (d.ups) return d.ups[l];
   const s = Math.max(1, Math.round(d.s[0] * d.s[1] / 4)), g = d.k.g;
@@ -168,10 +171,10 @@ function upCost(t, l) { // costo per passare dal livello l a l+1
 const REQ = {
   hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],granaio:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],fortezza:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],cimitero:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
-  farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
+  farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[2,['port']],rocca:[2,['outpost']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
-  aiuola:[1,[]],statua:[1,['quarry']],piazza:[1,['market','quarry']],fontana:[2,['well','quarry']],monumento:[2,['statua','smelter']],parco:[2,['garden']],piazzona:[2,['piazza','kiln']],arco:[2,['monumento']],battistero:[3,['chapel','glassworks']],tempio:[3,['arco']],colosso:[3,['monumento','artshop']],anfiteatro:[4,['tempio']],
+  aiuola:[1,[]],statua:[1,['quarry']],piazza:[1,['market','quarry']],fontana:[2,['well','quarry']],monumento:[3,['statua','smelter']],parco:[2,['garden']],piazzona:[3,['piazza','kiln']],arco:[3,['monumento']],battistero:[3,['chapel','glassworks']],tempio:[3,['arco']],colosso:[3,['monumento','artshop']],anfiteatro:[4,['tempio']],
   goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
 // livello di castello richiesto per portare un edificio al livello successivo
@@ -236,7 +239,9 @@ const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, 
   hard:{n:'Difficile',d:'Nemici più forti, meno scorte, costi più alti e rivali intraprendenti.',first:1140,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
   epic:{n:'Leggendaria',d:'Finiti i tre anni di pace gli assalti sono durissimi e i rivali corrono. Ogni moneta conta.',first:1105,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
 };
-const START = {wood:40,planks:80,stone:45,bricks:10,tools:24,fish:60,meat:15,bread:35}; // la stiva della nave
+const PRIMI = {port:1,castle:1,house:6,lumber:2,sawmill:1,quarry:1,claypit:1,kiln:1,barracks:1}; // ciò che la stiva deve permettere di costruire
+const START = {wood:30,planks:35,stone:20,bricks:10,tools:10,fish:60,meat:15,bread:35};
+const primiK = () => {const o={};for(const t in PRIMI)for(const r in B[t].k)o[r]=(o[r]||0)+B[t].k[r]*PRIMI[t];return o}; // la stiva della nave
 
 const cnt = (t,l=0) => S.b.filter(b => b.t === t && b.l >= l && !b.dead && b.grow >= 1).length;
 const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => S.b.reduce((a,b) => (b.t === 'castle' || b.t === 'hall') && b.grow >= 1 ? Math.max(a, b.l + 1) : a, 0);
@@ -258,8 +263,8 @@ const GOALS = [
   {n:'Lume dell’ingegno',d:'Sblocca 5 saperi nell’albero, su almeno 2 rami diversi.',f:()=>{const L=Object.keys(S.tech);return[Math.min(L.length,new Set(L.map(k=>TECH[k].r)).size>1?5:4),5]},k:{g:350,glass:6}},
   {n:'Respingi gli assalitori',d:'Sconfiggi la prima incursione nemica.',f:()=>[S.won,1],k:{g:300,weapons:4}},
   {n:'Oltre il mare',d:'Esplora un’altra terra: passaci vicino con la nave, o usa la scheda Terre.',f:()=>[S.seen.reduce((a,b)=>a+(b?1:0),0)-1,1],k:{g:300,planks:20}},
-  {n:'La prima colonia',d:'Fonda un avamposto su una terra libera: lì trovi ciò che manca alla tua.',f:()=>[cnt('outpost'),1],k:{g:500,tools:10}},
-  {n:'Bisogni degli artigiani',d:'Rifornisci il borgo di tessuti, birra e sale, e costruisci cappella e taverna. Il sale si estrae in colonia o si compra.',f:()=>[(S.got.cloth>0)+(S.got.beer>0)+(S.got.salt>0)+has('chapel','tavern'),5],k:{g:500}},
+  {n:'Un secondo feudo',d:'Carica una nave con i materiali per un porto e fonda un altro feudo su una costa libera. Lì trovi ciò che manca alla tua terra.',f:()=>[cnt('outpost'),1],k:{g:500,tools:10}},
+  {n:'Bisogni degli artigiani',d:'Rifornisci il borgo di tessuti, birra e sale, e costruisci cappella e taverna. Il sale si estrae in un altro feudo o si compra.',f:()=>[(S.got.cloth>0)+(S.got.beer>0)+(S.got.salt>0)+has('chapel','tavern'),5],k:{g:500}},
   {n:'Il castello signorile',d:'Porta il castello al livello 3 per accogliere i mercanti.',f:()=>[HL(),3],k:{g:600,tools:10}},
   {n:'Fuoco e ferro',d:'Produci 20 attrezzi nelle tue fucine.',f:()=>[Math.floor(S.got.tools||0),20],k:{g:400,iron:10}},
   {n:'Una mano tesa',d:'Firma un trattato commerciale con una delle potenze rivali.',f:()=>[S.rv.some(r=>r.alive)?S.pact.filter(p=>p>0).length:1,1],k:{g:500}},

@@ -1,0 +1,42 @@
+'use strict';
+// FEUDI: ogni feudo ha un porto e un castello. Il primo è quello del borgo; gli altri si fondano con una nave che porta i materiali
+MODEL.rocca=(g,l,v)=>MODEL.castle(g,l,v);NOFUOCO.rocca=1;if(INFL.castle)INFL.rocca=INFL.castle;
+const casaD=k=>k==='own'||k>=1000, feuP=()=>S.b.filter(b=>b.t==='outpost');
+const feuD=()=>feuP().filter(b=>b.grow>=1).map(b=>1000+b.id);
+// a quale porto fa capo un punto: il più vicino
+const feuDi=(x,z)=>{let o=null,m=1e9;for(const b of S.b)if(b.t==='port'||b.t==='outpost'){const d=Math.hypot(bcx(b)-x,bcz(b)-z);if(d<m){m=d;o=b}}return o};
+// il castello di un feudo, se è finito
+const feuK=(p,tutti)=>S.b.find(b=>b.t==='rocca'&&!b.dead&&(tutti||b.grow>=1&&!(b.site&&!b.site.up))&&feuDi(bcx(b),bcz(b))===p)||null;
+const feuN=b=>{if(!b)return'feudo';const i=W.isl[ix(b.x+1,b.z+1)],L=feuP().filter(q=>W.isl[ix(q.x+1,q.z+1)]===i),k=L.indexOf(b);return"fief of "+iname(i)+(L.length>1?' '+['I','II','III','IV','V'][k]:'')};
+const merciP=()=>Object.keys(B.outpost.k).filter(r=>r!=='g'), haPorto=s=>merciP().every(r=>(s.c[r]||0)>=B.outpost.k[r]);
+const feuNave=()=>{const L=S.fl.filter(s=>!s.fnd&&haPorto(s));return L.includes(UI.ship)?UI.ship:L[0]};
+const feuTot=()=>1+feuP().length+S.fl.filter(s=>s.fnd).length;
+{const C0=canPlace;canPlace=function(t,x,z,r,own=1){if(own===1&&!S.demo&&S.founded){
+    if(t==='rocca'){const p=feuDi(x+2.5,z+2.5);if(!p||p.t!=='outpost')return feuP().length?"it must be built near the port of another fief":"you need the port of another fief";if(feuK(p,1))return"this fief already has its castle"}
+    if(t==='outpost'){if(feuTot()>=Math.max(1,HL()))return"you can have "+Math.max(1,HL())+" fiefs with a castle of level "+Math.max(1,HL());if(!feuNave())return"you need a ship carrying "+merciP().map(r=>B.outpost.k[r]+' '+RES[r].n.toLowerCase()).join(', ')}}
+  return C0(t,x,z,r,own)}}
+// la nave salpa verso la costa scelta; all'arrivo scarica i materiali e nasce il porto
+function feuFonda(x,z,r){const s=feuNave();if(!s)return"you need a ship with the materials on board";if(S.gold<B.outpost.k.g)return"not enough coins";if(s.rot)rotSgancia(s);s.caccia=0;const[a,c]=dirV[r];sailTo(s,x+1.5+a*6,z+1.5+c*6);s.fnd=[x,z,r];emit("The ship sets sail to found a new fief.",'good');sfx('horn');return''}
+{const T0=sailTo;sailTo=function(s,...a){if(s.fnd){s.fnd=null;emit("The ship changes course: the new fief will not be founded.",'')}if(s.imb)s.imb=null;return T0(s,...a)}}
+function feuNasce(s){const[x,z,r]=s.fnd,k=B.outpost.k;s.fnd=null;const w=S.gold<k.g?"not enough coins":haPorto(s)?canPlace('outpost',x,z,r):"the materials are not on board";if(w){emit("The fief was not founded: "+w+'.','bad',x,z);return}
+  S.gold-=outG('costr',k.g);for(const q of merciP()){s.c[q]-=k[q];if(s.c[q]<.05)delete s.c[q]}const i=W.isl[ix(x+1,z+1)];if(!(S.own[i]>1))S.own[i]=1;S.seen[i]=1;const b=place('outpost',x,z,r);terDirty();depVis();S.net=1;const m=mooring(b,0);s.p=[[s.x,s.z],[m[0],m[1]]];s.i=0;s.mr=m[2];s.go=1000+b.id;emit("Founded: a new "+feuN(b)+". Connect quarries and mines to the port with roads, then build its castle.",'goal',x,z);sfx('goal')}
+{const D0=dockPort;dockPort=function(k){if(k>=1000){const b=S.by[k-1000];return b&&!b.dead?b:null}return D0(k)}}
+{const T0=shipTick;shipTick=function(dt){for(const s of S.fl)if(s.dock>=1000&&!dockPort(s.dock))s.dock=null;T0(dt);for(const s of S.fl){if(s.fnd&&!s.p)feuNasce(s);if(s.imb)imbTick(s,dt)}}}
+{const N0=network;network=function(){N0();if(S.demo)return;const L=feuP().filter(p=>feuK(p));for(const b of S.b)b.fb=L.length&&L.includes(feuDi(bcx(b),bcz(b)))?1.15:1}}
+// ---- truppe a bordo
+const truCap=s=>NAVI[s.t]?.tr||12, truN=s=>(s.tr||(s.tr=[])).length;
+const truIdx=s=>{const L=S.u.filter(u=>!u.dead&&!u.ally);return(s.tr||[]).map(u=>L.indexOf(u)).filter(i=>i>=0)};
+const truQui=s=>{const p=dockPort(s.dock);if(!p)return[];const i=isle(...doorOf(p).map(Math.floor));const L=S.u.filter(u=>!u.dead&&!u.brd&&!u.nv&&!u.ally&&!(u.ship>0)&&isle(u.x,u.z)===i),sel=L.filter(u=>UI.trS?.includes(u));return(sel.length?sel:L).sort((a,b)=>Math.hypot(a.x-bcx(p),a.z-bcz(p))-Math.hypot(b.x-bcx(p),b.z-bcz(p)))};
+function imbarca(s){const p=dockPort(s.dock);if(!p||!casaD(s.dock))return"the ship is not in one of your ports";const n=truCap(s)-truN(s);if(n<1)return"there is no more room for soldiers";const us=truQui(s).slice(0,n);if(!us.length)return"no soldiers near the port";const d=doorOf(p),[a,c]=dirV[p.r],f=freeNear(Math.floor(bcx(p)-a*2.3),Math.floor(bcz(p)-c*2.3),1)[0]||d;order(us,f[0],f[1]);s.imb={us,x:f[0],z:f[1],t:0};return''}
+function imbTick(s,dt){const m=s.imb;m.t+=dt;m.us=m.us.filter(u=>!u.dead&&!u.brd);for(const u of m.us)if(Math.hypot(u.x-m.x,u.z-m.z)<4.5&&truN(s)<truCap(s)){u.brd=1;u.nv=u.ff=u.t=null;s.tr.push(u);S.sel=S.sel.filter(q=>q!==u)}m.us=m.us.filter(u=>!u.brd);if(!m.us.length||m.t>90){s.imb=null;emit("Troops on board: "+truN(s)+'.','good',s.x,s.z);if(UI.ship===s&&UI.panel==='ship')UI.side(1)}}
+function rivaQui(s){let b=null,m=81;const X=Math.floor(s.x),Z=Math.floor(s.z);for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const d=i*i+j*j;if(d<m&&inb(X+i,Z+j)&&walk(X+i,Z+j)&&!occM(ix(X+i,Z+j))){m=d;b=[X+i,Z+j]}}return b}
+function sbarca(s){const b=rivaQui(s);if(!b)return"get closer to the coast";const L=s.tr.filter(u=>!u.dead),sl=freeNear(b[0],b[1],Math.ceil(L.length/2)+1);L.forEach((u,j)=>{const q=sl[j>>1]||[b[0]+.5,b[1]+.5];u.x=q[0]+(j%2?.2:-.2);u.z=q[1];u.gx=u.x;u.gz=u.z;u.brd=0;u.nv=u.ff=u.t=null});s.tr=[];emit("The troops have landed.",'good',b[0],b[1]);return''}
+{const A0=affonda;affonda=function(s){for(const u of s.tr||[]){u.brd=0;u.x=s.x;u.z=s.z;if(typeof killU==='function')killU(u);else u.dead=1}s.tr=[];A0(s)}}
+{const S0=UI.selShip;UI.selShip=function(s){this.trS=S.sel.length?S.sel.slice():null;return S0.call(this,s)}}
+// ---- pannello della nave
+const caricaP=s=>{const k=B.outpost.k,ok=haPorto(s);return`<div class="box"><b>Founding a new fief</b><div class="row" style="flex-wrap:wrap">${merciP().map(r=>`<span class="${(s.c[r]||0)>=k[r]?'':'neg'}">${ic(r)} ${fm(s.c[r]||0)} of ${k[r]}</span>`).join('')}</div><small>Fiefs: ${feuTot()} of ${Math.max(1,HL())}. Each level of the main castle grants one more.</small><div class="act">${ok?`<button class="pri" data-a="shp" data-v="fonda">Choose the coast</button>`:`<button data-a="shp" data-v="kit">Load the materials for a port</button>`}</div></div>`};
+const truppeP=s=>{if(!S.founded)return'';const n=truN(s),c=truCap(s),q=casaD(s.dock)?truQui(s).length:0;return`<h3>Troops on board</h3><div class="row"><span class="f">${pc(n/c)}</span><b>${n} of ${c}</b></div>${s.imb?"<p>The soldiers are heading for the pier.</p>":''}<div class="act">${casaD(s.dock)&&!s.p?`<button data-a="shp" data-v="imb" ${q&&n<c&&!s.imb?'':'disabled'}>Embark ${q?Math.min(q,c-n):''} soldiers</button>`:''}${n?`<button class="pri" data-a="shp" data-v="sba">Land the troops</button>`:''}</div>${n?'':"<p><small>Troops board when the ship is in one of your ports and land near any coast.</small></p>"}`+(!casaD(s.dock)&&haPorto(s)?`<div class="act"><button class="pri" data-a="shp" data-v="fonda">Found a fief nearby</button></div>`:'')};
+{const A0=UI.acts.shp;UI.acts.shp=function(d){const s=UI.ship;if(s&&d.v==='kit'){for(const r of merciP()){const n=B.outpost.k[r]-(s.c[r]||0);if(n<=0)continue;const q=Math.min(n,Math.floor(S.st[r]||0),shCap(s)-shLoad(s));if(q>0){S.st[r]-=q;s.c[r]=(s.c[r]||0)+q}}say(haPorto(s)?'':"materials or hold space are missing",'coin');UI.side(1);return}
+  if(s&&d.v==='fonda'){if(!unlocked('outpost'))return say("you need a level 2 castle");UI.panel=null;UI.side(1);UI.setMode('outpost');return}
+  if(s&&(d.v==='imb'||d.v==='sba')){if(s.rot)rotSgancia(s);say(d.v==='imb'?imbarca(s):sbarca(s),'place');UI.side(1);return}return A0.call(this,d)}}
+{const P0=UI.p_b;UI.p_b=function(){const h=P0.call(this),b=this.sel;if(!b||b.o||!['port','outpost','castle','rocca'].includes(b.t)||!S.founded||S.demo)return h;const p=b.t==='port'||b.t==='outpost'?b:b.t==='castle'?S.b.find(q=>q.t==='port'):feuDi(bcx(b),bcz(b)),c=p&&(p.t==='port'?keep():feuK(p));return h+`<h3>Fief</h3><p>${p?.t==='outpost'?feuN(p)[0].toUpperCase()+feuN(p).slice(1)+'.':"The main fief."} ${c?"Port and castle work together"+(p.t==='outpost'?": the hold is doubled and activities yield 15% more.":'.'):"The castle is still missing."}</p><p>Fiefs: ${feuTot()} of ${Math.max(1,HL())}.</p>`}}

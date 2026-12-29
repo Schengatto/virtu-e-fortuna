@@ -20,7 +20,7 @@ function demoSec(){const e=DEM(),y=year();if(e[6]!==y){S.dmg=[0,0,0,...e.slice(0
   // sopra il 50% la gente arriva comunque, anche se il lavoro scarseggia; sotto conta quanto lavoro c'è
   const f=ondaF(),ri=f>0?Math.max(.5,richiamo()):richiamo();if(f<=0&&(ri<=0||Math.random()>ri))return;arrive(H,Math.min(v,clamp(Math.ceil(v*(f>0?.3+f*.5:.25)*ri),1,ondaN())))}
 // ondate di immigrati: sopra il 50% di felicità sono più fitte e più numerose, fino a una ogni 3 secondi con 20 persone
-const ondaF=()=>clamp(((S.hap||0)-50)/50,0,1),ondaT=()=>ondaF()>0?10-7*ondaF():15,ondaN=()=>ondaF()>0?Math.round(8+12*ondaF()):6;
+const ondaF=()=>clamp(((S.hap||0)-50)/50,0,1),ondaT=()=>(ondaF()>0?10-7*ondaF():15)/(1+.7*presK()),ondaN=()=>ondaF()>0?Math.round(8+12*ondaF()):6;
 // riga nella scheda Popolo: ritmo degli arrivi, o che cosa li ferma
 function ondaTxt(){const v=S.b.some(b=>b.t==='house'&&b.grow>=1&&b.con>=0&&b.n<TIERS[b.l].cap-.9);if(!S.founded||S.demo)return'';
   if((S.sat.food??1)<=.5)return"Food is short and nobody wants to move here.";if(S.plague>0)return"The plague keeps newcomers away.";if(fighting())return"While there is fighting nobody sets out.";if(!v)return"The homes are full: build more to take in new people.";if(S.camp>.5)return"The settlers sleeping in tents get homes first.";

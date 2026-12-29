@@ -46,9 +46,9 @@ function rise3(seed){const I=W.I,ox=I[0].ox,oz=I[0].oz,PL=IR3.map(r=>r.p.map(itP
 function bridges3(){const F0=RI3.map(r=>({n:r.n,p:r.p}));layBridges(F0,PT3,itP3)}
 function prev3(c,s,col){const P=(L)=>{c.beginPath();L.map(itP3).forEach((p,k)=>c[k?'lineTo':'moveTo'](p[0]*s,p[1]*s))};P(AL3);c.fillStyle='#b9b4aa';c.fill();IR3.forEach((r,i)=>{P(r.p);c.closePath();c.fillStyle=i===0?col:i===4?REALMS[0].c:i<4?REALMS[i-1].c:'#9fb878';c.strokeStyle='#f1e3b8';c.lineWidth=1.2;c.fill();c.stroke()});c.strokeStyle='#2c6a8c';c.lineCap='round';c.lineWidth=1.6;for(const r of RI3){P(r.p);c.stroke()}}
 
-// ---- territorio: si costruisce solo dove arriva l'influenza di un porto, di un mercato, di una fortezza o di un avamposto
-const CLR={castle:[22,26,30,34,38],port:[24,28,32,36],market:[20,23,26,29],outpost:[20,24,28],fortezza:[24,29,34]};
-const maxDi=t=>B[t].max?B[t].max*Math.max(1,HL())+(t==='fortezza'?EF('fort'):0):0,quanti=t=>S.b.filter(b=>b.t===t&&!b.dead).length;
+// ---- territorio: si costruisce solo dove arriva l'influenza di un porto, di un mercato, di una fortezza o di un altro feudo
+const CLR={castle:[22,26,30,34,38],port:[24,28,32,36],market:[20,23,26,29],outpost:[22,26,30],rocca:[20,24,28,32,36],fortezza:[24,29,34]};
+const maxDi=t=>t==='outpost'?Math.max(0,HL()-1):t==='rocca'?quanti('outpost'):B[t].max?B[t].max*Math.max(1,HL())+(t==='fortezza'?EF('fort'):0):0,quanti=t=>S.b.filter(b=>b.t===t&&!b.dead).length;
 const terDirty=()=>{S.td=1};
 function terCalc(){S.td=0;W.tv=(W.tv||0)+1;const T=W.ter&&W.ter.length===N*N?W.ter.fill(0):W.ter=new Uint8Array(N*N);if(!S.ter)return T;const C=[];
   const disc=(x,z,r,o)=>{const x0=Math.max(0,Math.floor(x-r)),x1=Math.min(N-1,Math.ceil(x+r)),z0=Math.max(0,Math.floor(z-r)),z1=Math.min(N-1,Math.ceil(z+r));for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++)if((i+.5-x)**2+(j+.5-z)**2<=r*r){const k=j*N+i;if(!T[k])T[k]=o}};

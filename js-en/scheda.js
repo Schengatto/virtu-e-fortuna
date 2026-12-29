@@ -13,7 +13,7 @@ UI.compatta=function(b){const d=B[b.t],mx=MAXLV(b.t),n=d.lv?d.lv[b.l]:d.n,nuovo=
   else if(q)av=`<div class="pkb"><img src="${q[3]?naveT(q[2]):uico(q[2])}" alt=""><span>${q[3]?NAVI[q[2]].n:U[q[2]].n}${q[1]>1?', '+q[1]+" queued":''}</span>${pc(q[0],'g')}<b>${Math.floor(q[0]*100)}%</b></div>`;
   if(!nuovo){
     if(b.t==='house'){const T=TIERS[b.l];dato(T.n,Math.floor(b.n)+" of "+T.cap);dato("Happiness",Math.round(b.hap)+'%',b.hap<40?'neg':'');dato("Needs",Math.round(b.sat*100)+'%',b.sat<.5?'neg':'')}
-    if(b.t==='fisher'&&b.pe>=0)dato("Ground",pesN(b.pe)+" of "+PES_MAX);if(b.t==='castle')dato("Treasure",fm(S.gold));if(d.dec||b.t==='garden')dato("Area appeal",'+'+Math.round(INFL[b.t][0]*(1+b.l*.3)));if(b.t==='port')dato("Ships",S.fl.length+" of "+fleetMax(b.l));
+    if(b.t==='fisher'&&b.pe>=0)dato("Ground",pesN(b.pe)+" of "+PES_MAX);if(b.t==='castle')dato("Treasure",fm(S.gold));if(d.dec||b.t==='garden')dato("Area appeal",'+'+Math.round(INFL[b.t][0]*(1+b.l*.3)));if(PREG[b.t]&&!b.o)dato("Prestige",'+'+PREG[b.t]);if(b.t==='port')dato("Ships",S.fl.length+" of "+fleetMax(b.l));
     if(d.o)dato("Output per minute",cm(perMin(b)));if(d.rng){dato("Damage",d.dmg[b.l]);if(!d.w)dato("Range",(''+d.rng[b.l]))}
     if(TRAIN(b).length&&!d.rng)dato("Free to enlist",S.free);
     if(d.w)D.push(`<div class="pkw"><button class="q" data-a="want" data-v="-1" aria-label="Fewer workers">−</button><span><small>${nomeL(b)}</small><b>${b.w} of ${b.want}</b></span><button class="q" data-a="want" data-v="1" aria-label="More workers">+</button></div>`);
@@ -28,7 +28,7 @@ UI.compatta=function(b){const d=B[b.t],mx=MAXLV(b.t),n=d.lv?d.lv[b.l]:d.n,nuovo=
 // anello attorno al ritratto del soldato (o della nave) che si sta preparando
 const uCan=k=>{uico(k);return Thumb('u'+k).c},naveCan=t=>{const c=naveCan.c||(naveCan.c={});if(!c[t]){c[t]=new Image();c[t].src=naveT(t)}return c[t]};
 {const D0=drawTags;drawTags=function(c){D0(c);if(!S.founded||CAM.sd>75)return;const r=clamp(560/CAM.sd,13,21);
-  for(const b of S.b){const q=codaDi(b);if(!q)continue;const s=scr(bcx(b),b.y+(b.t==='castle'?KAST_H[b.l]-.4:1.9+b.l*.3),bcz(b));if(!s||s[0]<-30||s[0]>VW+30||s[1]<-20||s[1]>VH+60)continue;
+  for(const b of S.b){const q=codaDi(b);if(!q)continue;const s=scr(bcx(b),b.y+(b.t==='castle'||b.t==='rocca'?KAST_H[b.l]-.4:1.9+b.l*.3),bcz(b));if(!s||s[0]<-30||s[0]>VW+30||s[1]<-20||s[1]>VH+60)continue;
     const w=b.why||(b.con<0?'road':''),x=s[0],y=s[1]-r-10-(w&&w!=='off'&&w!=='full'?34:0),im=q[3]?naveCan(q[2]):uCan(q[2]),R=r+3;
     c.save();c.fillStyle='#2b1c10';c.beginPath();c.arc(x,y,r+6.5,0,7);c.fill();c.beginPath();c.moveTo(x-6,y+r+4);c.lineTo(x+6,y+r+4);c.lineTo(x,y+r+13);c.fill();
     c.fillStyle='#fff6df';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.lineWidth=4.5;c.strokeStyle='#6d563a';c.beginPath();c.arc(x,y,R,0,7);c.stroke();

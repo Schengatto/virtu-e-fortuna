@@ -22,11 +22,11 @@ function queueHold(b){const L=queueL().find(g=>g.includes(b))||[b],h=b.site.hold
 function closeSite(b){const s=b.site;b.site=null;if(b.t==='hall'||b.t==='castle')terDirty();if(CLR[b.t]){terDirty();if(!s.up&&S.ter)emit("Your territory grows: you can now build around the "+B[b.t].n.toLowerCase()+'.','good',bcx(b),bcz(b))}if(s.up)levelUp(b);else{b.grow=1;b.ric=0;if(b.t==='castle')mastioFatto(b);if(!B[b.t].line&&b.t!=='gate')emit(B[b.t].n+": construction finished",'unit',bcx(b),bcz(b))}S.net=1;W.dirty=1;for(let i=0;i<10;i++)puff(bcx(b)+(Math.random()-.5)*bw(b),b.y+.1,bcz(b)+(Math.random()-.5)*bd(b),2,.9);sfx('place')}
 function cancelSite(b){const k=siteCost(b);for(const r in k)if(r==='g')S.gold+=inG('rimb',k.g);else addRes(r,k[r]);b.site=null;if(b.grow<1){const m=b.ric?macDi(b):null;removeB(b);if(m)macPiu(m)}}
 // deposito più vicino sulla stessa isola
-const depotsOn=i=>S.b.filter(b=>((b.t==='castle'||b.t==='store'||b.t==='outpost'||b.t==='port')&&b.grow>=1)&&zoneB(b)===i);
+const depotsOn=i=>S.b.filter(b=>((b.t==='castle'||b.t==='store'||b.t==='outpost'||b.t==='rocca'||b.t==='port')&&b.grow>=1)&&zoneB(b)===i);
 const depotFor=(i,x,z)=>{let m=1e9,o=null;for(const b of depotsOn(i)){const d=Math.hypot(bcx(b)-x,bcz(b)-z);if(d<m){m=d;o=b}}return o};
 const verW=()=>(S.rc||0)+S.b.length*1000;
 function fieldTo(b){if(!b.df||b.dfv!==verW()&&S.time-b.dft>6){b.df=flow(cellsOf(b),0,1e9,null,70);b.dfv=verW();b.dft=S.time}return b.df}
-function crewSync(){const cr=S.crew||(S.crew=[]),want={};want['b'+W.home]=S.jw?.b??0;want['p'+W.home]=S.jw?.p??0;for(const o of S.b)if(o.t==='outpost'&&o.grow>=1){const k='b'+zoneB(o);want[k]=(want[k]||0)+2+o.l}
+function crewSync(){const cr=S.crew||(S.crew=[]),want={};want['b'+W.home]=S.jw?.b??0;want['p'+W.home]=S.jw?.p??0;for(const o of S.b)if(o.t==='outpost'&&o.grow>=1){const k='b'+zoneB(o);want[k]=(want[k]||0)+2+o.l+(feuK(o)?2:0)}
   for(const k in want){const role=k[0],i=+k.slice(1),L=cr.filter(c=>c.role===role&&c.i===i);for(let n=L.length;n<want[k];n++)cr.push({role,i,st:0,t:.3+n*.5,x:0,z:0,ry:0,ph:Math.random()*6,ld:null,mv:0});for(let n=L.length;n-->want[k];){const c=L.find(c=>!c.st)||L[n];c.gone=1;L.splice(L.indexOf(c),1)}}
   S.crew=cr.filter(c=>!c.gone&&want[c.role+c.i]!==undefined)}
 const comingTo=(b,r)=>{let n=0;for(const c of S.crew)if(c.b===b&&c.ld)n+=c.ld[r]||0;return n};
@@ -53,7 +53,7 @@ function out(c,d){if(!d)return;const h=doorOf(d);c.x=h[0]+(Math.random()-.5)*.3;
 function drawCrew(T){const run=SPD?1:0;for(const c of S.crew||[]){if(!c.st)continue;const n=c.ld?sumO(c.ld):0,k=c.ld?(n>6?'hcart':'h_'+Object.keys(c.ld).sort((a,b)=>c.ld[b]-c.ld[a])[0]):c.role==='b'?'w_ham':'w_por';putU(k,c.x,hAt(c.x,c.z)+.03,c.z,c.ry,c.ph,c.mv?.75*run:0,c.hit?-Math.abs(Math.sin(T*5+c.x*4))*1.5*run:0,1)}
   for(const b of S.b){const s=b.site;if(!s||Math.abs(b.x-CAM.sx)>60)continue;let i=0;for(const r in s.need){const f=(s.got[r]||0)/s.need[r]*(1-s.work/s.tot*.8);if(f>.02&&MATC[r]){const w=bw(b),x=b.x+w*(.15+i*.3),z=b.z+bd(b)+.32;putU('m_'+r,x,hAt(x,z)+.02,z,i*1.3,0,0,0,.5+.6*f)}i++}}}
 // stato di un cantiere, in parole
-function siteWhy(b){const s=b.site;if(s.hold)return"Site on hold: resume it from the queue.";const home=zoneB(b)===W.home;if(home){const B0=S.jw?.b||0,P0=S.jw?.p||0;if(!siteReady(s)){if(!B0&&!P0)return"Nobody is bringing materials: assign labourers or builders."}else if(!B0)return"Materials are ready, but no builders are assigned."}else if(!depotsOn(zoneB(b)).length)return"An active outpost is needed on this land.";return''}
+function siteWhy(b){const s=b.site;if(s.hold)return"Site on hold: resume it from the queue.";const home=zoneB(b)===W.home;if(home){const B0=S.jw?.b||0,P0=S.jw?.p||0;if(!siteReady(s)){if(!B0&&!P0)return"Nobody is bringing materials: assign labourers or builders."}else if(!B0)return"Materials are ready, but no builders are assigned."}else if(!depotsOn(zoneB(b)).length)return"You need the fief’s port on this land.";return''}
 const siteStage=b=>siteReady(b.site)?"Under construction, "+Math.round(b.site.work/b.site.tot*100)+'%':"Materials "+Math.floor(sumO(b.site.got))+" of "+b.site.m;
 
 // ---- assegnazione dei mestieri per tipo di edificio
