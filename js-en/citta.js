@@ -25,14 +25,16 @@ const citPorta=q=>[q.x+.5,q.z+citR(q)+1.6];
 // ---- posa sulla mappa: terreno largo e piano vicino al luogo vero, lontano dalle capitali
 function citCasa(q,nuovo){const R=Math.ceil(citR(q))+1;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){if(Math.hypot(i,j)>R||!inb(q.x+i,q.z+j))continue;const t=ix(q.x+i,q.z+j);if(W.T[t]===0)continue;clearTile(t);if(!W.occ[t])W.occ[t]=2e9+2}
   if(nuovo)citMolo(q);if(q.pt){const p=q.pt,[x,z,r]=[p.x,p.z,p.r];for(let j=0;j<3;j++)for(let i=0;i<3;i++){const k=ix(x+i,z+j);clearTile(k);if(!W.occ[k])W.occ[k]=2e9+2}p.y=Math.max(.34,flatten(x,z,3,3));dredge(x,z,3,r,8.5,2.6)}}
-function citMolo(q){const R=citR(q);let b=null,m=1e9;for(let j=-34;j<=34;j++)for(let i=-34;i<=34;i++){const d=Math.hypot(i,j);if(d<R+4||d>34||d>=m)continue;const x=q.x+i,z=q.z+j;if(x<3||z<3||x>N-6||z>N-6||W.T[ix(x+1,z+1)]!==3&&W.T[ix(x+1,z+1)]!==1)continue;let ok=1;for(let v=0;v<3&&ok;v++)for(let u=0;u<3;u++){const k=ix(x+u,z+v);if(W.occ[k]||W.road[k]||W.riv[k]||W.T[k]===2||W.T[k]===0||W.dep[k]){ok=0;break}}if(!ok)continue;const r=coastRot(x,z,3,'port');if(r<0||!openSea(x,z,3,r))continue;m=d;b=[x,z,r]}
-  if(b)q.pt={t:'port',x:b[0],z:b[1],r:b[2],l:1,id:-900-q.i,y:.4}}
+// le città di mare (indici in CITM) cercano lo scalo anche più lontano, altrimenti resterebbero senza commercio
+const CITM=new Set([3,6,7,9,11,12,13,15]);
+function citMolo(q,L=34){const R=citR(q);let b=null,m=1e9;for(let j=-L;j<=L;j++)for(let i=-L;i<=L;i++){const d=Math.hypot(i,j);if(d<R+4||d>L||d>=m)continue;const x=q.x+i,z=q.z+j;if(x<3||z<3||x>N-6||z>N-6||W.T[ix(x+1,z+1)]!==3&&W.T[ix(x+1,z+1)]!==1)continue;let ok=1;for(let v=0;v<3&&ok;v++)for(let u=0;u<3;u++){const k=ix(x+u,z+v);if(W.occ[k]||W.road[k]||W.riv[k]||W.T[k]===2||W.T[k]===0||W.dep[k]){ok=0;break}}if(!ok)continue;const r=coastRot(x,z,3,'port');if(r<0||!openSea(x,z,3,r))continue;m=d;b=[x,z,r]}
+  if(!b&&L<100&&CITM.has(q.i))return citMolo(q,100);if(b)q.pt={t:'port',x:b[0],z:b[1],r:b[2],l:1,id:-900-q.i,y:.4}}
 const citNew=(i,x,z)=>({i,x,z,r:CITD[i].base+Math.random()*8-4,war:0,p:0,vas:0,tr:0,atk:0,beat:0,mil:CITD[i].t>1?72:40,hp:CITD[i].t>1?27000:15000,sto:{},ty:year(),dm:0,pt:null,gar:null,cd:0});
 function citMark(){S.cit=[];if(!BIG())return;const no=[];for(let i=0;i<4;i++){const e=W.I[i];no.push([e.wx,e.wz]);const y=i?bayOf(portReg(i-1)):bayOf(0);if(y)no.push([y[0],y[1]])}for(const b of S.b)if(['port','castle','market','outpost','fortezza'].includes(b.t))no.push([bcx(b),bcz(b)]);for(const q of S.pot||[])no.push([q.x,q.z]);
   CITD.forEach((D,i)=>{if(D.fz&&D.fz===fzOk(S.fz))return;const p=itP4(D.at).map(Math.round),R=(D.t>1?11.5:9.5)+1;let b=null;
     for(let r=0;r<76&&!b;r+=3)for(let a=0;a<(r?20:1);a++){const x=Math.round(p[0]+Math.cos(a*.314)*r),z=Math.round(p[1]+Math.sin(a*.314)*r);if(no.some(n=>Math.hypot(n[0]-x,n[1]-z)<50)||S.cit.some(c=>Math.hypot(c.x-x,c.z-z)<40))continue;let lo=9,hi=-9,ko=0,n=0;
       for(let j=-R;j<=R&&ko<1e3;j+=1.5)for(let u=-R;u<=R;u+=1.5){if(Math.hypot(u,j)>R)continue;const X=Math.round(x+u),Z=Math.round(z+j);n++;if(!inb(X,Z)){ko=1e4;break}const k=ix(X,Z);if(W.occ[k]||W.riv[k]||W.road[k]){ko=1e4;break}if(W.T[k]!==1)ko++;if(W.dep[k])ko+=3;const h=hAt(X,Z);lo=Math.min(lo,h);hi=Math.max(hi,h)}
-      if(ko>n*.06+r*.12||hi-lo>1.7+r*.02)continue;b=[x,z];break}
+      if(ko>n*.06+r*.12||hi-lo>1.7+r*.02)continue;if(S.cit[0]&&i!==12&&i!==13&&comp(...citPorta({i,x,z}))!==comp(...citPorta(S.cit[0])))continue;b=[x,z];break}
     if(!b)return;const q=citNew(i,...b);S.cit.push(q);citCasa(q,1)})}
 // ---- aspetto: cinta di mura con torri e porta, castello, duomo, palazzo, mercato e case fitte
 function citGeo(q){const D=CITD[q.i],g=new Geo(),l0=P.lap,big=D.t>1,R=citR(q),y=(x,z)=>Math.max(.05,hAt(q.x+.5+x,q.z+.5+z)),put=(t,l,x,z,r=0,v=0)=>{g.push(x,y(x,z),z,r*Math.PI/2);MODEL[t](g,l,v);g.pop()},H=(a,b)=>hsh(a+q.i*7.3,b);P.lap=D.c;g.lo=1;try{
