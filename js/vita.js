@@ -12,7 +12,7 @@ const lifeHap=b=>clamp((apOf(b)-AP0)*.16,-7,7)-(b.ill||0)*26+((b.cov?.dentist||b
 const VIA0=15,VIA1=38,propens=d=>d<=VIA0?1:d>=VIA1?.25:lerp(1,.25,(d-VIA0)/(VIA1-VIA0));
 const homes=()=>{const L=[];for(const b of S.b)if((b.t==='house'&&b.n>=1&&b.grow>=1)||b.t==='outpost'||(b.t==='port'&&S.camp>.5))L.push([bcx(b),bcz(b)]);return L};
 const nearHome=(x,z,H=homes())=>{let m=1e9;for(const h of H){const d=Math.hypot(h[0]-x,h[1]-z);if(d<m)m=d}return m};
-const NOFAR={tower:1,bastion:1,battery:1,ballista:1,beacon:1,stakes:1,wall:1,gate:1,port:1,castle:1,outpost:1};
+const NOFAR={tower:1,bastion:1,battery:1,ballista:1,beacon:1,stakes:1,fossa:1,tagliola:1,pece:1,mina:1,wall:1,gate:1,port:1,castle:1,outpost:1};
 const wantOf=b=>S.demo||b.lim===undefined?b.want:Math.min(b.want,b.lim);
 function commute(){const H=homes();for(const b of S.b){if(!B[b.t].w||NOFAR[b.t]){b.lim=undefined;continue}if(!H.length){b.far=0;b.lim=undefined;continue}b.far=nearHome(bcx(b),bcz(b),H);b.lim=Math.max(1,Math.round(lvW(b)*propens(b.far)))}}
 // ---- stato, salvataggio
@@ -23,7 +23,7 @@ function vtLoad(v){if(!v||typeof v!=='object')return;for(const k of['mer','vis',
 const FUOCO={house:1,bakery:2,kiln:2.6,charcoal:3,smelter:3,glassworks:2.6,toolmaker:2.2,weaponsmith:2.4,armorer:2.4,siege:2.6,powdermill:4,tavern:1.6,chandler:2.4,sawmill:1.7,weaver:1.3,store:1.2,mill:1.2,lumber:1.2,farm:1.1,scriptorium:1.5,brewery:1.3,stable:1.3,tailor:1.2,bowyer:1.4};
 const fireRisk=b=>(FUOCO[b.t]||.5)*(b.t==='house'?[1.6,1,.7,.6][b.l]:1)*(hasWell(b)?.22:acquaV(b)?.4:1);
 const burning=b=>b.fire>0;
-const NOFUOCO={castle:1,hall:1,wall:1,gate:1,tower:1,bastion:1,battery:1,well:1,stakes:1,road:1,bridge:1,garden:1};
+const NOFUOCO={castle:1,hall:1,wall:1,gate:1,tower:1,bastion:1,battery:1,well:1,stakes:1,fossa:1,tagliola:1,pece:1,mina:1,road:1,bridge:1,garden:1};
 function ignite(b,msg){if(b.dead||b.o||b.grow<1||burning(b)||NOFUOCO[b.t])return 0;b.fire=.22;for(let i=0;i<10;i++)puff(bcx(b)+Math.random()-.5,b.y+.5+Math.random(),bcz(b)+Math.random()-.5,1,1.6);if(msg)emit(msg+(hasWell(b)?' Il pozzo vicino aiuta a spegnerlo.':acquaV(b)?' L’acqua vicina aiuta a spegnerlo.':S.b.some(q=>q.t==='pompieri'&&q.w>0)?' I pompieri sono avvisati.':' Senza un pozzo, un fiume o i pompieri brucerà fino in fondo!'),'bad',bcx(b),bcz(b));return 1}
 // fiume, lago o mare a portata di secchio
 const acquaV=b=>{if(b.wa===undefined){b.wa=0;for(let j=-5;j<bd(b)+5&&!b.wa;j++)for(let i=-5;i<bw(b)+5;i++)if(inb(b.x+i,b.z+j)&&W.T[ix(b.x+i,b.z+j)]===0){b.wa=1;break}}return b.wa};

@@ -105,5 +105,5 @@ let lgM=null,lgK='';
 function lineGhost(t,pts){const k=pts?t+pts.join('|'):'';if(k===lgK)return;lgK=k;if(!lgM){lgM=new THREE.Mesh(new THREE.BufferGeometry(),matGhost);lgM.frustumCulled=false;lgM.renderOrder=2;G3.sc.add(lgM)}lgM.visible=!!pts;if(!pts)return;
   const g=new Geo();g.ao=0;const set=new Set(pts.map(p=>ix(p[0],p[1]))),has=(x,z)=>inb(x,z)&&(set.has(ix(x,z))||(t==='road'||t==='paved'||t==='bridge'?W.road[ix(x,z)]:['wall','gate','tower'].includes(S.by[W.occ[ix(x,z)]]?.t)));
   for(const[x,z]of pts){if(t==='road'||t==='paved'||t==='bridge'){const rv=isRiv(x,z),Y=(a,b)=>rv?BRH+.1:Math.max(.05,hAt(a,b))+.09,q=(a,b,c,d)=>g.quad([x+a,Y(x+a,z+d),z+d],[x+c,Y(x+c,z+d),z+d],[x+c,Y(x+c,z+b),z+b],[x+a,Y(x+a,z+b),z+b],'#c4f59a',12);q(.2,.2,.8,.8);if(has(x+1,z))q(.8,.2,1,.8);if(has(x-1,z))q(0,.2,.2,.8);if(has(x,z+1))q(.2,.8,.8,1);if(has(x,z-1))q(.2,0,.8,.2)}
-    else{const m=(has(x+1,z)?1:0)|(has(x,z+1)?2:0)|(has(x-1,z)?4:0)|(has(x,z-1)?8:0);g.push(x+.5,hAt(x+.5,z+.5)+.02,z+.5);wallPiece(g,0,m,W.road[ix(x,z)]);g.pop()}}
+    else{const m=(has(x+1,z)?1:0)|(has(x,z+1)?2:0)|(has(x-1,z)?4:0)|(has(x,z-1)?8:0);g.push(x+.5,hAt(x+.5,z+.5)+.02,z+.5);if(MODEL[t])MODEL[t](g,0);else wallPiece(g,0,m,W.road[ix(x,z)]);g.pop()}}
   lgM.geometry.dispose();lgM.geometry=g.build()}

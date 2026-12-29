@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.13.0';
+const VER = '0.14.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -43,7 +43,8 @@ const CATS = [
   ['art',"Workshops",'weaver',['sheep','weaver','tailor','apiary','chandler','scriptorium','goldsmith','artshop']],
   ['sal',"Health and leisure",'infirmary',['doctor','dentist','infirmary','bath','tavern','arena']],
   ['sap',"Faith and learning",'chapel',['chapel','school','academy']],
-  ['mil',"Walls and castle",'tower',['castle','wall','gate','stakes','tower','beacon','ballista','bastion','battery','pompieri']],
+  ['mil',"Walls and castle",'tower',['castle','wall','gate','tower','beacon','ballista','bastion','battery','pompieri']],
+  ["in","Traps",'fossa',['stakes','fossa','tagliola','pece','mina','calderone']],
   ['arm',"Army",'barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
   castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Stone fortress","Ducal castle","Prince’s fortress"],d:"The heart of the town. It gathers goods, shoots arrows at attackers and trains the militia. It holds the treasure: every enemy heads here. If it falls, the game is lost.",s:[5,5],hp:[3600,7000,12000,18000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5,10.5],dmg:[9,14,20,28],rate:1.1,
@@ -111,10 +112,15 @@ const B = {
   dentist:{n:"Tooth-puller",c:'serv',lv:["Barber and tooth-puller","Surgeon","Master surgeon"],d:"Teeth, bloodletting and small wounds: helps healing and keeps spirits up.",s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
   arena:{n:"Palio field",c:'serv',lv:["Palio field","Lists","Classical theatre"],d:"Horse races, jousts and comedies for the nobles.",s:[4,4],k:{g:900,planks:40,stone:24,cloth:12,tools:12},w:4,u:20,sv:'arena',r:13,},
 
-  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls","Star-shaped walls"],d:"Drag to lay the walls. A gate appears wherever they cross a road.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
+  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls","Star-shaped walls"],d:"Drag to trace the wall: a gate appears where it crosses a road. It starts as a palisade and, with a level 2 town hall, upgrades to stone walls, one section at a time or all at once.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
   gate:{n:"Gate",c:'mil',lv:["Wooden gate","Iron-bound gate","Barbican","Monumental gate"],d:"Lets your people through and stops enemies. Placed on a road.",s:[1,1],k:{g:30,wood:6,planks:4},hp:[320,900,1700,2550],ups:[{g:60,stone:10,tools:2},{g:120,stone:14,iron:4},{g:300,stone:24,bricks:14,iron:6}]},
   tower:{n:"Tower",c:'mil',lv:["Wooden turret","Stone tower","Culverin tower","Artillery tower"],d:"Shoots at approaching enemies on its own.",s:[1,1],k:{g:80,planks:10,stone:4},w:1,u:4,hp:[380,900,1500,2250],rng:[6.5,7.5,9,10],dmg:[9,15,28,39],rate:1.3,ups:[{g:180,stone:16,tools:3},{g:450,stone:20,iron:8,planks:12},{g:1100,stone:34,bricks:24,iron:12,powder:4}]},
   stakes:{n:"Cheval de frise",c:'mil',lv:["Cheval de frise","Spiked palisade","Iron-clad barrier"],d:"Sharpened stakes, dragged out in a line: they slow attackers and wound whoever tries to break them. Roads stay clear.",s:[1,1],k:{g:4,wood:2},hp:[170,380,700],line:1,ups:[{g:8,wood:3,tools:1},{g:18,iron:2}]},
+  fossa:{n:"Spiked pit",c:'mil',trap:1,lv:["Spiked pit","Deep pit","Iron-spiked pit"],d:"Covered with branches, so enemies cannot see it: whoever falls in is badly hurt. It resets by itself once the field is clear. Your own people cross it safely.",s:[1,1],k:{g:10,wood:4},hp:[120,180,260],line:1,ups:[{g:18,wood:4,tools:1},{g:35,iron:2}],tr:[45,75,115]},
+  tagliola:{n:"Leg-hold trap",c:'mil',trap:1,lv:["Leg-hold trap","Toothed trap","Double trap"],d:"Iron jaws hidden in the grass: they pin whoever steps on them, while towers and archers do the rest.",s:[1,1],k:{g:22,wood:2,tools:1},hp:[120,180,260],line:1,ups:[{g:25,tools:1},{g:45,iron:2}],tr:[15,25,40],fermo:[4,6,8]},
+  pece:{n:"Pitch pool",c:'mil',trap:1,lv:["Pitch pool","Pitch and sulphur","Greek fire"],d:"It catches fire at the first step and burns anyone crossing it for a few seconds. Best where enemies pass in groups.",s:[1,1],k:{g:30,wood:6,coal:2},hp:[120,180,260],line:1,ups:[{g:40,coal:3},{g:80,coal:4,powder:1}],tr:[10,15,22]},
+  mina:{n:"Powder mine",c:'mil',trap:1,lv:["Powder mine","Heavy mine","Mine chamber"],d:"A buried powder keg: it explodes under the first enemy and catches those nearby. It works only once.",s:[1,1],k:{g:60,planks:2,powder:2},hp:[100,140,180],line:1,ups:[{g:60,powder:1},{g:110,powder:2}],tr:[95,145,215]},
+  calderone:{n:"Oil cauldron",c:'mil',d:"Mounted on a stone wall section or a gate: it pours boiling oil on attackers. Tap the wall where you want it.",s:[1,1],k:{g:70,stone:4,iron:2},hp:[100],line:1},
   beacon:{n:"Lookout tower",c:'mil',lv:["Lookout tower","Signal tower","Watch beacon"],d:"Spots the enemy much sooner: 60 seconds of extra warning, plus 20 per level.",s:[1,1],k:{g:90,planks:12,stone:2},w:1,u:3,hp:[300,600,1000],act:'mil'},
   ballista:{n:"Ballista",c:'mil',lv:["Ballista","Heavy ballista","Twin scorpion"],d:"One great bolt every few seconds: slow, but it skewers the biggest enemies from afar.",s:[2,2],k:{g:220,planks:16,wood:10,iron:2},w:2,u:6,hp:[420,800,1300],rng:[9,10,11],dmg:[38,58,84],rate:2.8,act:'mil'},
   bastion:{n:"Bastion",c:'mil',lv:["Bastion","Angled bastion","Star fort","Citadel"],d:"Squat, broad and packed with arquebusiers: it fires constantly and holds for a long time.",s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600,8400],rng:[6.5,7.5,8.5,9.5],dmg:[11,16,23,32],rate:.5,act:'mil'},
@@ -142,14 +148,14 @@ function upCost(t, l) { // costo per passare dal livello l a l+1
 // sblocchi: [livello del municipio, edifici che devono già esistere]
 const REQ = {
   hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[1,['quarry']],paved:[2,['quarry']],
-  sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],stakes:[1,['castle']],beacon:[1,['castle']],pompieri:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
+  sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
   goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
 // livello di municipio richiesto per portare un edificio al livello successivo
-const HREQ = {house:[2,3,4],castle:[3,5,5],chapel:[3,4],wall:[3,4,5],gate:[3,4,5],tower:[3,4,5]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4,5])[l];
+const HREQ = {house:[2,3,4],castle:[3,5,5],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4,5])[l];
 // requisiti per far crescere il municipio: abitanti ed edifici
 const HALL_UP = [{p:45,b:['market','sawmill','quarry','castle']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
 const RESERVE = {stone:1100,clay:1100,ore:800,coal:900,salt:700,gold:350}; // quantità estraibile prima che la vena si esaurisca
@@ -167,27 +173,27 @@ const USE = {food:12, salt:3, cloth:3, beer:5, clothes:3, wine:4, candles:3, spi
 // paga al minuto di ogni soldato
 const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:5,guard:5,sword:5,strad:7,knight:9,organ:8,cata:8};
 const U = { // truppe: a=sprite, rng=gittata in caselle
-  militia:{n:"Militiaman",hp:45,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:"Townsfolk with billhooks. Ready at once, but weak."},
-  spear:{n:"Pikeman",hp:75,dmg:8,rng:1.2,sp:1.6,cd:1.1,k:{g:25,wood:3},from:['barracks',0],t:7,vs:'cav',d:"Stops cavalry: double damage to knights."},
-  sword:{n:"Mercenary swordsman",hp:130,dmg:14,rng:.9,sp:1.55,cd:1,k:{g:50,weapons:1,armor:1},from:['barracks',1],t:10,d:"Sword and Milanese armour: the backbone of the army."},
-  knight:{n:"Man-at-arms",hp:210,dmg:24,rng:1.1,sp:2.9,cd:1.1,cav:1,k:{g:120,weapons:1,armor:1,horses:1},from:['barracks',2],t:14,d:"Heavy cavalry, fast and devastating. Fears pikes."},
-  archer:{n:"Crossbowman",hp:50,dmg:8,rng:5.5,sp:1.7,cd:1.5,k:{g:30,bows:1},from:['archery',0],t:8,d:"Shoots from afar, even from behind walls."},
-  xbow:{n:"Arquebusier",hp:75,dmg:21,rng:6,sp:1.45,cd:2.6,k:{g:60,wood:2,iron:1,powder:1},from:['archery',1],t:11,d:"A lead shot now and then, but it pierces armour."},
-  cata:{n:"Bombard",hp:160,dmg:38,rng:8.5,sp:.85,cd:4.2,siege:1,k:{g:250,planks:6,iron:9,powder:3},from:['siege',0],t:20,d:"Iron balls that crush whole groups."},
-  guard:{n:"Castle guard",hp:120,dmg:11,rng:1.1,sp:1.5,cd:1,def:1,k:{g:45,weapons:1},from:['castle',1],t:9,d:"Garrison veterans: near the castle and towers they take a third less damage."},
-  halb:{n:"Halberdier",hp:115,dmg:13,rng:1.3,sp:1.45,cd:1.25,def:1,vs:'cav',k:{g:40,wood:3,iron:1},from:['barracks',0],t:9,d:"Heavy defender: double damage to cavalry, steadier beside fortifications."},
-  pavis:{n:"Pavisier",hp:105,dmg:9,rng:5,sp:1.35,cd:1.6,def:1,k:{g:45,bows:1,planks:2},from:['archery',0],t:10,d:"Crossbowman behind a great shield: withstands enemy marksmen."},
-  strad:{n:"Stradiot",hp:110,dmg:15,rng:1.1,sp:3.5,cd:1,cav:1,k:{g:80,horses:1},from:['stable',0],t:10,d:"Venetian light cavalry: first to arrive, and it runs down those who flee."},
-  organ:{n:"Organ gun",hp:150,dmg:30,rng:5.5,sp:.95,cd:2.4,def:1,k:{g:180,planks:6,iron:6,powder:2},from:['siege',0],t:16,d:"Twelve barrels firing at once: it can stop a charge alone."},
+  militia:{n:"Militiaman",hp:45,ar:0,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:"Townsfolk with billhooks. Ready at once, but weak."},
+  spear:{n:"Pikeman",hp:70,ar:2,dmg:8,rng:1.2,sp:1.6,cd:1.1,k:{g:25,wood:3},from:['barracks',0],t:7,vs:'cav',d:"Stops cavalry: double damage to knights."},
+  sword:{n:"Mercenary swordsman",hp:105,ar:7,dmg:14,rng:.9,sp:1.55,cd:1,k:{g:50,weapons:1,armor:1},from:['barracks',1],t:10,d:"Sword and Milanese armour: the backbone of the army."},
+  knight:{n:"Man-at-arms",hp:155,ar:9,dmg:24,rng:1.1,sp:2.9,cd:1.1,cav:1,k:{g:120,weapons:1,armor:1,horses:1},from:['barracks',2],t:14,d:"Heavy cavalry, fast and devastating. Fears pikes."},
+  archer:{n:"Crossbowman",hp:50,ar:1,dmg:8,rng:5.5,sp:1.7,cd:1.5,k:{g:30,bows:1},from:['archery',0],t:8,d:"Shoots from afar, even from behind walls."},
+  xbow:{n:"Arquebusier",hp:70,ar:2,dmg:21,rng:6,sp:1.45,cd:2.6,k:{g:60,wood:2,iron:1,powder:1},from:['archery',1],t:11,d:"A lead shot now and then, but it pierces armour."},
+  cata:{n:"Bombard",hp:155,ar:1,dmg:38,rng:8.5,sp:.85,cd:4.2,siege:1,k:{g:250,planks:6,iron:9,powder:3},from:['siege',0],t:20,d:"Iron balls that crush whole groups."},
+  guard:{n:"Castle guard",hp:95,ar:7,dmg:11,rng:1.1,sp:1.5,cd:1,def:1,k:{g:45,weapons:1},from:['castle',1],t:9,d:"Garrison veterans: near the castle and towers they take a third less damage."},
+  halb:{n:"Halberdier",hp:98,ar:5,dmg:13,rng:1.3,sp:1.45,cd:1.25,def:1,vs:'cav',k:{g:40,wood:3,iron:1},from:['barracks',0],t:9,d:"Heavy defender: double damage to cavalry, steadier beside fortifications."},
+  pavis:{n:"Pavisier",hp:90,ar:5,dmg:9,rng:5,sp:1.35,cd:1.6,def:1,k:{g:45,bows:1,planks:2},from:['archery',0],t:10,d:"Crossbowman behind a great shield: withstands enemy marksmen."},
+  strad:{n:"Stradiot",hp:100,ar:3,dmg:15,rng:1.1,sp:3.5,cd:1,cav:1,k:{g:80,horses:1},from:['stable',0],t:10,d:"Venetian light cavalry: first to arrive, and it runs down those who flee."},
+  organ:{n:"Organ gun",hp:145,ar:1,dmg:30,rng:5.5,sp:.95,cd:2.4,def:1,k:{g:180,planks:6,iron:6,powder:2},from:['siege',0],t:16,d:"Twelve barrels firing at once: it can stop a charge alone."},
   // nemici
-  capo:{n:"Raider chief",hp:260,dmg:20,rng:1.05,sp:1.45,cd:1.2,e:1,loot:4,big:1.25},
+  capo:{n:"Raider chief",hp:230,ar:4,dmg:20,rng:1.05,sp:1.45,cd:1.2,e:1,loot:4,big:1.25},
   bandit:{n:"Marauder",hp:48,dmg:6,rng:.9,sp:1.6,cd:1.1,e:1,loot:3}, bandarch:{n:"Poacher",hp:36,dmg:6,rng:4.6,sp:1.6,cd:1.7,e:1},
-  barb:{n:"Landsknecht",hp:88,dmg:11,rng:.95,sp:1.65,cd:1.1,e:1,loot:1}, brute:{n:"Doppelsöldner",hp:230,dmg:26,rng:1.1,sp:1.2,cd:1.7,e:1,big:1.35},
-  viking:{n:"Corsair",hp:105,dmg:13,rng:.95,sp:1.6,cd:1,e:1,loot:4}, berserk:{n:"Janissary",hp:125,dmg:22,rng:.95,sp:2.1,cd:.85,e:1,loot:4},
-  pirate:{n:"Pirate",hp:82,dmg:11,rng:.95,sp:1.7,cd:1,e:1,loot:4}, pirgun:{n:"Pirate with arquebus",hp:58,dmg:13,rng:5,sp:1.55,cd:2.4,e:1,loot:2},
+  barb:{n:"Landsknecht",hp:82,ar:2,dmg:11,rng:.95,sp:1.65,cd:1.1,e:1,loot:1}, brute:{n:"Doppelsöldner",hp:200,ar:4,dmg:26,rng:1.1,sp:1.2,cd:1.7,e:1,big:1.35},
+  viking:{n:"Corsair",hp:100,ar:2,dmg:13,rng:.95,sp:1.6,cd:1,e:1,loot:4}, berserk:{n:"Janissary",hp:120,ar:1,dmg:22,rng:.95,sp:2.1,cd:.85,e:1,loot:4},
+  pirate:{n:"Pirate",hp:80,ar:1,dmg:11,rng:.95,sp:1.7,cd:1,e:1,loot:4}, pirgun:{n:"Pirate with arquebus",hp:58,dmg:13,rng:5,sp:1.55,cd:2.4,e:1,loot:2},
   rebel:{n:"Rebel",hp:46,dmg:6,rng:.95,sp:1.6,cd:1.1,e:1}, rebela:{n:"Rebel townswoman",hp:38,dmg:5,rng:3.6,sp:1.6,cd:1.8,e:1},
-  kspear:{n:"Enemy pikeman",hp:85,dmg:9,rng:1.2,sp:1.5,cd:1.1,e:1,vs:'cav'}, ksword:{n:"Enemy swordsman",hp:145,dmg:15,rng:.9,sp:1.45,cd:1,e:1},
-  karch:{n:"Enemy arquebusier",hp:55,dmg:10,rng:5.5,sp:1.5,cd:1.6,e:1}, kknight:{n:"Enemy knight",hp:220,dmg:25,rng:1.1,sp:2.6,cd:1.1,e:1,cav:1}, kcata:{n:"Culverin",hp:180,dmg:60,rng:8,sp:.75,cd:5,e:1,siege:1}
+  kspear:{n:"Enemy pikeman",hp:80,ar:2,dmg:9,rng:1.2,sp:1.5,cd:1.1,e:1,vs:'cav'}, ksword:{n:"Enemy swordsman",hp:124,ar:5,dmg:15,rng:.9,sp:1.45,cd:1,e:1},
+  karch:{n:"Enemy arquebusier",hp:55,dmg:10,rng:5.5,sp:1.5,cd:1.6,e:1}, kknight:{n:"Enemy knight",hp:180,ar:6,dmg:25,rng:1.1,sp:2.6,cd:1.1,e:1,cav:1}, kcata:{n:"Culverin",hp:180,dmg:60,rng:8,sp:.75,cd:5,e:1,siege:1}
 };
 const REALMS = [
   {n:"Duchy of Milan",r:"Duke Francesco Sforza",c:'#3f7a3a',ag:.55,base:5,isl:"Milan",sell:['iron','weapons','armor','tools'],buy:['bread','beer','wine','cloth','oil'],d:"Armourers and condottieri. Respects strength, loathes those who arm his neighbours."},

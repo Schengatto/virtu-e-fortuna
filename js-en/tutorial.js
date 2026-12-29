@@ -23,7 +23,7 @@ const Tut={i:-1,m:0,passi:[
  {n:"Food and market",d:atte('market',"A fisherman’s hut on the shore feeds everyone, and houses need a market to grow. Build both."),q:()=>haB('fisher')?perB('market')():perB('fisher')(),f:()=>haB('fisher')&&haB('market')},
  {n:"Timber and planks",d:atte('lumber',"The woodcutter goes near a forest: timber unlocks the sawmill, and planks build almost everything."),q:perB('lumber'),f:()=>haB('lumber')},
  {n:"Watch your budget",d:"Income is green, expenses are red. Tap the coins to open the budget.",q:'.bilb',f:()=>UI.panel==='bil'},
- {n:"A school to grow",d:"A school makes knowledge points, which unlock 80 discoveries in the Science tab. A red dot tells you when you can spend them.",q:()=>vedi($('rail').querySelector('[data-p=sap]'))?'#rail [data-p=sap]':'#quick [data-p=sap]',b:"Next"},
+ {n:"A school to grow",d:"The school produces knowledge points: with them you unlock 80 kinds of knowledge from the Knowledge tab. A red dot tells you when you can spend them and how many you have.",q:()=>vedi($('rail').querySelector('[data-p=sap]'))?'#rail [data-p=sap]':'#quick [data-p=sap]',b:"Next"},
  {n:"Prepare your defences",d:"You have three years of peace. Build a castle, towers and soldiers: every enemy heads for the castle, and if it falls the game is lost.",b:"Next"},
  {n:"Good luck",d:"From here the missions at the top left guide you. If the building bar feels crowded, turn on “Available only”.",q:'#tabs .dsp',b:"Done"}],
  st(v){try{if(v===undefined)return localStorage.getItem('bc_tut');localStorage.setItem('bc_tut',v)}catch(e){return null}},

@@ -7,8 +7,8 @@ for(const r in MATC){
 UM.w_por=g=>man(g,{c:'#9a6b3f',arm:'#eadfc6',h:'cap',hc:'#7d4a2a',hair:'#5a3a24'});
 UM.hcart=g=>{man(g,{c:'#9a6b3f',arm:'#eadfc6',h:'cap',hc:'#7d4a2a',hair:'#5a3a24'});for(const s of[-1,1]){g.seg([s*.15,.2,.02],[s*.14,.17,-.3],.011,.011,P.wd2,9,4);g.push(s*.18,.12,-.42,0,1,0,Math.PI/2);g.cyl(0,-.015,0,.115,.115,.03,10,P.wd2,3);g.pop();g.box(s*.14,.17,-.42,.02,.09,.38,P.wd,3)}g.box(0,.15,-.42,.28,.03,.38,P.wd,3);for(let i=0;i<4;i++)g.box((i%2-.5)*.12,.18+(i>>1)*.07,-.42,.11,.065,.32,i%3?'#d0a468':'#b8b4a8',3)};
 const CREW={b:'Costruttori',p:'Manovali'};
-const siteCost=b=>b.site.up?upCost(b.t,b.l):B[b.t].k;
-function openSite(b,up,o={}){const k=up?upCost(b.t,b.l):B[b.t].k,need={};let m=0;for(const r in k)if(r!=='g'){need[r]=k[r];m+=k[r]}const li=B[b.t].line||b.t==='gate',a=bw(b)*bd(b);
+const siteCost=b=>b.site.up?upCost(b.t,b.l):b.ric?ricK(b):B[b.t].k;
+function openSite(b,up,o={}){const k=up?upCost(b.t,b.l):b.ric?ricK(b):B[b.t].k,need={};let m=0;for(const r in k)if(r!=='g'){need[r]=k[r];m+=k[r]}const li=B[b.t].line||b.t==='gate',a=bw(b)*bd(b);
   b.site={up:up?1:0,need,got:o.got||{},work:o.work||0,tot:li?3+m*.3:Math.min(110,8+a*2.6+m*.32),pr:0,q:o.q??(S.sq=(S.sq||0)+1),hold:o.hold||0,m};if(o.q)S.sq=Math.max(S.sq||0,o.q);if(!up)b.grow=Math.min(.99,b.site.work/b.site.tot);return b.site}
 const sumO=o=>{let n=0;for(const r in o)n+=o[r];return n};
 const siteReady=s=>sumO(s.got)>=s.m-.01;
@@ -19,8 +19,8 @@ function queueL(){const o=[];for(const b of sites().sort(byPr)){const g=o[o.leng
 const queuePos=b=>queueL().findIndex(g=>g.includes(b))+1;
 function queueMove(b,v){const L=queueL(),i=L.findIndex(g=>g.includes(b));if(i<0)return;const g=L.splice(i,1)[0];L.splice(v==='top'?0:v==='end'?L.length:clamp(i+v,0,L.length),0,g);let q=0;for(const x of L)for(const s of x)s.site.q=++q;S.sq=q;S.crT=0;for(const c of S.crew||[])if(c.role==='b'&&c.st===3&&c.b)c.b=null,c.st=5}
 function queueHold(b){const L=queueL().find(g=>g.includes(b))||[b],h=b.site.hold?0:1;for(const s of L){s.site.hold=h;if(!h)s.site.q=(S.sq=(S.sq||0)+1)}S.crT=0;if(h)for(const c of S.crew||[])if(c.b&&L.includes(c.b)&&!c.ld){c.b=null;c.st=5}}
-function closeSite(b){const s=b.site;b.site=null;if(b.t==='hall'||b.t==='castle')terDirty();if(CLR[b.t]){terDirty();if(!s.up&&S.ter)emit('Il territorio si allarga: ora puoi costruire intorno a '+B[b.t].n.toLowerCase()+'.','good',bcx(b),bcz(b))}if(s.up)levelUp(b);else{b.grow=1;if(!B[b.t].line&&b.t!=='gate')emit(B[b.t].n+': costruzione finita','unit',bcx(b),bcz(b))}S.net=1;W.dirty=1;for(let i=0;i<10;i++)puff(bcx(b)+(Math.random()-.5)*bw(b),b.y+.1,bcz(b)+(Math.random()-.5)*bd(b),2,.9);sfx('place')}
-function cancelSite(b){const k=siteCost(b);for(const r in k)if(r==='g')S.gold+=inG('rimb',k.g);else addRes(r,k[r]);b.site=null;if(b.grow<1)removeB(b)}
+function closeSite(b){const s=b.site;b.site=null;if(b.t==='hall'||b.t==='castle')terDirty();if(CLR[b.t]){terDirty();if(!s.up&&S.ter)emit('Il territorio si allarga: ora puoi costruire intorno a '+B[b.t].n.toLowerCase()+'.','good',bcx(b),bcz(b))}if(s.up)levelUp(b);else{b.grow=1;b.ric=0;if(!B[b.t].line&&b.t!=='gate')emit(B[b.t].n+': costruzione finita','unit',bcx(b),bcz(b))}S.net=1;W.dirty=1;for(let i=0;i<10;i++)puff(bcx(b)+(Math.random()-.5)*bw(b),b.y+.1,bcz(b)+(Math.random()-.5)*bd(b),2,.9);sfx('place')}
+function cancelSite(b){const k=siteCost(b);for(const r in k)if(r==='g')S.gold+=inG('rimb',k.g);else addRes(r,k[r]);b.site=null;if(b.grow<1){const m=b.ric?macDi(b):null;removeB(b);if(m)macPiu(m)}}
 // deposito più vicino sulla stessa isola
 const depotsOn=i=>S.b.filter(b=>((b.t==='castle'||b.t==='store'||b.t==='outpost'||b.t==='port')&&b.grow>=1)&&zoneB(b)===i);
 const depotFor=(i,x,z)=>{let m=1e9,o=null;for(const b of depotsOn(i)){const d=Math.hypot(bcx(b)-x,bcz(b)-z);if(d<m){m=d;o=b}}return o};
