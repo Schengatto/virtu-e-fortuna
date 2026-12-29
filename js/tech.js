@@ -84,7 +84,7 @@ const TECH={
  stella:{r:4,l:7,x:1,n:'Fortezza a stella',i:'b:bastion:2',k:58,q:['armerie'],d:'Sblocca il quarto livello di mura, torri, bastioni e caserma.',h:'Palmanova nasce nel 1593 con nove punte.'},
  artig:{r:4,l:8,x:0,n:'Artiglieria da campagna',i:'b:siege:1',k:75,q:['tattica','colub'],d:'Danno di cannoni e bombarde +40%.',h:'A Ravenna, nel 1512, apre le file nemiche.'}};
 // somma degli effetti numerici (campo e) dei saperi sbloccati
-let efK='',efV={};const EF=k=>{if(!S?.tech)return 0;const n=S.gid+S.seed+Object.keys(S.tech).length;if(n!==efK||efV._s!==S.tech){efK=n;efV={_s:S.tech};for(const t in S.tech)for(const e in TECH[t]?.e||{})efV[e]=(efV[e]||0)+TECH[t].e[e]}return efV[k]||0};
+let efK='',efV={};const EF=k=>{if(!S?.tech)return 0;const n=S.gid+S.seed+Object.keys(S.tech).length;if(n!==efK||efV._s!==S.tech){efK=n;efV={_s:S.tech,...(FAZ[S.fz]?.e||{})};for(const t in S.tech)for(const e in TECH[t]?.e||{})efV[e]=(efV[e]||0)+TECH[t].e[e]}return efV[k]||0};
 const BT={charcoal:'carbon',scriptorium:'stampa',artshop:'prosp',academy:'accad',bank:'lettera',powdermill:'polv',siege:'bomb',battery:'bomb'}; // edifici che richiedono una tecnologia
 const LT={chapel:[,'cupola'],wall:[,'bast','stella'],gate:[,'bast','stella'],tower:[,'bast','stella']}; // livelli che la richiedono
 const UT={xbow:'archib',cata:'bomb',organ:'bomb'};

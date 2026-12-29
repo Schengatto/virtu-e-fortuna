@@ -20,7 +20,7 @@ const Tut={i:-1,m:0,passi:[
  {n:"Lay a road",d:atte('road',"Every building must be connected. Open “Roads and ports”, pick the dirt road and drag it inland from the port: at least 6 tiles."),q:perB('road'),in(){this.c=strade()},f(){return strade()>=this.c+6}},
  {n:"The castle",d:atte('castle',"It is the centre of the town and the first building after the port: nothing else can be built without it. Place it next to the road."),q:perB('castle'),f:()=>haB('castle')},
  {n:"A roof for the settlers",d:atte('house',"Place 3 houses along the road. Builders and labourers do the rest: to go faster, raise the speed at the top."),q:perB('house'),f:()=>haB('house')>=3},
- {n:"Food and market",d:atte('market',"A fisherman’s hut, straddling the shore, feeds everyone, and houses need a market to grow. Build both."),q:()=>haB('fisher')?perB('market')():perB('fisher')(),f:()=>haB('fisher')&&haB('market')},
+ {n:"Food and market",d:atte('market',"A fisher’s hut on the shore near a fishing ground feeds everyone, and houses need the market to grow. Build both."),q:()=>haB('fisher')?perB('market')():perB('fisher')(),f:()=>haB('fisher')&&haB('market')},
  {n:"Timber and planks",d:atte('lumber',"The woodcutter goes near a forest: timber unlocks the sawmill, and planks build almost everything."),q:perB('lumber'),f:()=>haB('lumber')},
  {n:"Watch your budget",d:"Income is green, expenses are red. Tap the coins to open the budget.",q:'.bilb',f:()=>UI.panel==='bil'},
  {n:"A school to grow",d:"The school produces knowledge points: with them you unlock 80 kinds of knowledge from the Knowledge tab. A red dot tells you when you can spend them and how many you have.",q:()=>vedi($('rail').querySelector('[data-p=sap]'))?'#rail [data-p=sap]':'#quick [data-p=sap]',b:"Next"},

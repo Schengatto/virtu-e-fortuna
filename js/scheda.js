@@ -11,7 +11,7 @@ UI.compatta=function(b){const d=B[b.t],mx=MAXLV(b.t),n=d.lv?d.lv[b.l]:d.n,nuovo=
   else if(q)av=`<div class="pkb"><img src="${q[3]?naveT(q[2]):uico(q[2])}" alt=""><span>${q[3]?NAVI[q[2]].n:U[q[2]].n}${q[1]>1?', '+q[1]+' in coda':''}</span>${pc(q[0],'g')}<b>${Math.floor(q[0]*100)}%</b></div>`;
   if(!nuovo){
     if(b.t==='house'){const T=TIERS[b.l];dato(T.n,Math.floor(b.n)+' su '+T.cap);dato('Felicità',Math.round(b.hap)+'%',b.hap<40?'neg':'');dato('Bisogni',Math.round(b.sat*100)+'%',b.sat<.5?'neg':'')}
-    if(b.t==='castle')dato('Tesoro',fm(S.gold));if(b.t==='port')dato('Navi',S.fl.length+' su '+fleetMax(b.l));
+    if(b.t==='fisher'&&b.pe>=0)dato('Riserva',pesN(b.pe)+' su '+PES_MAX);if(b.t==='castle')dato('Tesoro',fm(S.gold));if(b.t==='port')dato('Navi',S.fl.length+' su '+fleetMax(b.l));
     if(d.o)dato('Resa al minuto',cm(perMin(b)));if(d.rng){dato('Danno',d.dmg[b.l]);if(!d.w)dato('Gittata',(''+d.rng[b.l]).replace('.',','))}
     if(TRAIN(b).length&&!d.rng)dato('Liberi da arruolare',S.free);
     if(d.w)D.push(`<div class="pkw"><button class="q" data-a="want" data-v="-1" aria-label="Meno lavoratori">−</button><span><small>Lavoratori</small><b>${b.w} su ${b.want}</b></span><button class="q" data-a="want" data-v="1" aria-label="Più lavoratori">+</button></div>`);

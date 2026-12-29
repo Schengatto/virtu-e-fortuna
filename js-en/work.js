@@ -49,16 +49,16 @@ function workers(b,dt){const d=B[b.t],c=WS[b.t],n=b.w,L=b.ws||(b.ws=[]);while(L.
     if(w.st===0){w.t-=dt;if(w.t>0)continue;if(obSum(b)>=obMax(b)){w.t=.8;continue}w.x=h[0];w.z=h[1];w.ld='';
       if(c.far==='tree'){const T=treesNear(b);if(!T.length){b.no='trees';b.nt=S.time+4;w.t=2;continue}T.sort((p,q)=>p[2]-q[2]);const p=T[Math.floor(Math.random()*Math.min(T.length,7))];w.e=p[1];w.tl=p[0];w.e[2]=1;const q=tp(w.e),a=Math.atan2(h[0]-q[0],h[1]-q[2]);w.gx=q[0]+Math.sin(a)*.3;w.gz=q[2]+Math.cos(a)*.3;w.fx=q[0];w.fz=q[2];w.D=cellF(w.gx,w.gz,26)}
       else if(c.far==='deer'){let m=(d.r+4)**2,g=null;for(const e of FX.deer){const q=(e.x-h[0])**2+(e.z-h[1])**2;if(!e.dead&&!e.by&&q<m){m=q;g=e}}if(!g){b.no='deer';b.nt=S.time+4;w.t=2;continue}g.by=1;w.dr=g;w.rt=0}
-      else if(c.far==='sea'){const q=seaSpot(b);if(!q){w.t=2;continue}const[a,e]=dirV[b.r];w.x=h[0]+a*.6;w.z=h[1]+e*.6;w.gx=q[0];w.gz=q[1]}
+      else if(c.far==='sea'){if(b.pe===-1&&!(S.time<(b.pt||0))){pesAssegna(b);b.pt=S.time+5}if(b.pe===-1){b.no='fish';w.t=2;continue}b.no='';const q=b.pe>=0?pesPunto(b):seaSpot(b);if(!q){w.t=2;continue}const[a,e]=dirV[b.r];w.x=h[0]+a*.6;w.z=h[1]+e*.6;w.gx=q[0];w.gz=q[1]}
       else{const T=(d.w*d.t*1.15)/sp;w.n=Math.max(1,Math.ceil(T/7));w.sg=T/w.n;spot(b,c,w)}
       w.st=1}
-    else if(w.st===1){let ok;if(c.far==='deer'){const g=w.dr;if(!g||(g.dead&&!w.sh)){w.st=3;w.D=cellF(h[0],h[1],40);continue}w.rt-=dt;if(w.rt<=0){w.rt=1.2;w.D=cellF(g.x,g.z,40)}ok=Math.hypot(g.x-w.x,g.z-w.z)<2.8;if(!ok)trek(w,g.x,g.z,w.D,dt,v)}else if(c.far==='sea')ok=goTo(w,w.gx,w.gz,dt,.8*(1+b.l*.12));else if(c.far)ok=trek(w,w.gx,w.gz,w.D,dt,v);else ok=goTo(w,w.gx,w.gz,dt,.75);
-      if(ok){w.st=2;w.t=c.far?c.wt/sp:w.sg;w.t0=w.t}}
+    else if(w.st===1){let ok;if(c.far==='deer'){const g=w.dr;if(!g||(g.dead&&!w.sh)){w.st=3;w.D=cellF(h[0],h[1],40);continue}w.rt-=dt;if(w.rt<=0){w.rt=1.2;w.D=cellF(g.x,g.z,40)}ok=Math.hypot(g.x-w.x,g.z-w.z)<2.8;if(!ok)trek(w,g.x,g.z,w.D,dt,v)}else if(c.far==='sea')ok=goTo(w,w.gx,w.gz,dt,b.pe>=0?PES_V:.8*(1+b.l*.12));else if(c.far)ok=trek(w,w.gx,w.gz,w.D,dt,v);else ok=goTo(w,w.gx,w.gz,dt,.75);
+      if(ok){w.st=2;w.t=c.far==='sea'?pesAttesa(b)/sp:c.far?c.wt/sp:w.sg;w.t0=w.t}}
     else if(w.st===2){w.t-=dt;w.hit=1;if(c.far==='tree'){w.ry=Math.atan2(w.fx-w.x,w.fz-w.z);if(Math.random()<dt*1.6)puff(w.fx,hAt(w.fx,w.fz)+.2,w.fz,2,.28)}
       if(c.far==='deer'&&w.dr){const g=w.dr;w.ry=Math.atan2(g.x-w.x,g.z-w.z);w.hit=0;if(!w.sh&&w.t<w.t0*.5){w.sh=1;w.at=1;shoot(w.x,hAt(w.x,w.z)+.35,w.z,g,9)}if(w.sh&&g.dead&&goTo(w,g.x,g.z,dt,v)){w.t=0}else w.t=Math.max(w.t,.01)}
       if(w.t<=0){if(c.far==='tree'){fell(w.tl,w.e,Math.atan2(w.fx-w.x,w.fz-w.z));w.e=null}if(c.far==='deer'){w.dr=null;w.sh=0}
         if(!c.far&&--w.n>0){spot(b,c,w);w.st=1;continue}w.st=3;w.ld=Object.keys(outOf(b))[0];if(c.far==='tree'||c.far==='deer')w.D=cellF(h[0],h[1],40)}}
-    else{const[a,e]=dirV[b.r];const ok=c.far==='sea'?goTo(w,h[0]+a*.6,h[1]+e*.6,dt,.75):c.far?trek(w,h[0],h[1],w.D,dt,v*.8):goTo(w,h[0],h[1],dt,.65);
+    else{const[a,e]=dirV[b.r];const ok=c.far==='sea'?goTo(w,h[0]+a*.6,h[1]+e*.6,dt,b.pe>=0?PES_V:.75):c.far?trek(w,h[0],h[1],w.D,dt,v*.8):goTo(w,h[0],h[1],dt,.65);
       if(ok){if(w.ld)finish(b);w.st=0;w.ld='';w.t=.7+Math.random()*1.2;w.D=null}}}}
 function spot(b,c,w){const s=c.s[Math.floor(Math.random()*c.s.length)];[w.gx,w.gz]=loc(b,s[0]+(Math.random()-.5)*s[2],s[1]+(Math.random()-.5)*s[3])}
 function finish(b){const o=outOf(b);if(b.dp){b.dp.q=Math.max(0,b.dp.q-Object.values(o)[0]);if(!b.dp.q&&!b.dp.told){b.dp.told=1;emit("Vein exhausted: "+RES[b.dp.k].n.toLowerCase()+". The mine now yields a fifth: look for another deposit.",'bad',bcx(b),bcz(b))}}for(const r in o)b.ob[r]=(b.ob[r]||0)+o[r];const L=b.lg||(b.lg=[]);L.push(S.time);while(L.length&&L[0]<S.time-90)L.shift()}

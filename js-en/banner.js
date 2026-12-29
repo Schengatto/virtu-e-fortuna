@@ -14,7 +14,7 @@ const EMB=[
  ["Eagle",[[[0,-.62],[.15,-.4],[.2,.2],[.1,.55],[-.1,.55],[-.2,.2],[-.15,-.4]],[[-.13,.72],[-.08,.56],[.1,.56],[.14,.74],[.02,.9]],[[.12,.8],[.13,.66],[.34,.66]],[[-.1,-.5],[-.36,-1],[.36,-1],[.1,-.5]],...mir([[[.17,.42],[.5,.36],[.98,.86],[.44,.76]],[[.19,.2],[.54,.02],[.98,.44],[.5,.4]],[[.17,0],[.38,-.32],[.84,-.06],[.52,.08]]])]]
 ];
 for(const e of EMB)for(const L of e.slice(1))for(const p of L){let a=0;p.forEach(([x,y],i)=>{const q=p[(i+1)%p.length];a+=x*q[1]-q[0]*y});if(a<0)p.reverse()}
-const RBAN=[{c:'#3f7a3a',m:0,p:0,e:7},{c:'#9b1c31',m:1,p:0,e:6},{c:'#d08a1b',m:0,p:3,e:4}];
+const RBAN=[{c:'#3f7a3a',m:0,p:0,e:7},{c:'#86215c',m:1,p:0,e:6},{c:'#d08a1b',m:0,p:3,e:4}];
 let BAN={c:0,m:0,p:0,e:0};
 const banCol=b=>typeof b.c==='string'?b.c:FCOL[b.c][1];
 const cleanBan=b=>{const f=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;b=b||{};return{c:f(b.c,FCOL.length),m:f(b.m,2),p:f(b.p,FCAMPO.length),e:f(b.e,EMB.length)}};

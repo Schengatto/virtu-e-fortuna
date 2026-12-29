@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.17.2';
+const VER = '0.18.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -65,7 +65,7 @@ const B = {
   outpost:{n:'Avamposto',c:'casa',lv:['Avamposto','Scalo','Colonia'],d:'Fonda una colonia su un’altra terra. La nave parte dal tuo porto con uomini e materiali; poi un cargo riporta a casa le merci raccolte.',s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
 
   cantiere:{n:'Cantiere navale',c:'casa',uniq:1,lv:['Squero','Cantiere navale','Arsenale'],d:'Qui nasce la tua flotta: caravelle per il commercio, caracche armate e galeoni da guerra. Va costruito sulla riva, davanti al mare aperto.',s:[3,3],k:{g:280,planks:24,stone:8,tools:4},w:3,u:8,site:'coast',act:'serv',hp:[420,700,1100],ups:[{g:900,planks:40,stone:30,tools:12},{g:2600,planks:60,stone:60,bricks:30,iron:20}]},
-  fisher:{n:'Pescatore',c:'cibo',lv:['Capanno del pescatore','Casa dei pescatori','Pescheria','Tonnara'],d:'Le barche escono in mare e tornano con il pescato, in ogni stagione.',s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
+  fisher:{n:'Pescatore',c:'cibo',lv:['Capanno del pescatore','Casa dei pescatori','Pescheria','Tonnara'],d:'Le barche raggiungono la riserva di pesca più vicina e tornano con il pesce. Ogni riserva regge 4 pescatori. Va posato a cavallo della riva, metà a terra e metà in acqua.',s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
   hunter:{n:'Cacciatore',c:'cibo',lv:['Capanno di caccia','Casa di caccia','Riserva di caccia'],d:'Selvaggina e pelli. I cacciatori inseguono i cervi nei boschi vicini.',s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
   farm:{n:'Fattoria',c:'cibo',lv:['Campi','Fattoria','Grande podere','Tenuta modello'],d:'Coltiva la terra: grano, ortaggi, olivi, agrumi, canapa o zafferano. La coltura si sceglie dopo averla costruita.',s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
   mill:{n:'Mulino',c:'cibo',lv:['Mulino a vento','Mulino grande','Mulino dei maestri','Mulini a doppia ruota'],d:'Macina il grano in farina.',s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
@@ -201,7 +201,7 @@ const U = { // truppe: a=sprite, rng=gittata in caselle
 };
 const REALMS = [
   {n:'Ducato di Milano',r:'il duca Francesco Sforza',c:'#3f7a3a',ag:.55,base:5,isl:'Milano',sell:['iron','weapons','armor','tools'],buy:['bread','beer','wine','cloth','oil'],d:'Armaioli e condottieri. Rispetta la forza, detesta chi arma i suoi vicini.'},
-  {n:'Repubblica di Venezia',r:'il doge Francesco Foscari',c:'#9b1c31',ag:.2,base:20,isl:'Venezia',sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels','saffron'],d:'Regina del mare e delle spezie. Preferisce i trattati alle spade.'},
+  {n:'Repubblica di Venezia',r:'il doge Francesco Foscari',c:'#86215c',ag:.2,base:20,isl:'Venezia',sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels','saffron'],d:'Regina del mare e delle spezie. Preferisce i trattati alle spade.'},
   {n:'Regno di Napoli',r:'il re Alfonso d’Aragona',c:'#d08a1b',ag:.9,base:-30,isl:'Napoli',sell:['salt','gold','coal','grain'],buy:['planks','stone','weapons','bread','hemp'],d:'Oro, sale e ambizione. Se ti crede debole, attacca.'}];
 const FOES = {
   rebel:{n:'Ribelli',c:'#a5452a',mix:[['rebel',.7],['rebela',.3]],cost:1,aim:['gabella','bank','store','granaio','castle','market'],txt:'Il popolo infelice prende le armi e assalta i palazzi.'},

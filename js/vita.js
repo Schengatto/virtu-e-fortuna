@@ -113,7 +113,7 @@ const FILT={app:{n:'Zona gradita',i:()=>bico('garden'),a:'Sgradita',b:'Gradita',
  merc:{n:'Mercato',i:()=>bico('market'),a:'Scoperto',b:'Coperto',d:'Le case hanno bisogno di un mercato nei dintorni.'},
  san:{n:'Salute',i:()=>bico('infirmary'),a:'Malati o scoperti',b:'Ben curati',d:'Copertura di medico, cavadenti e infermeria. Le case in rosso vivo hanno malati.'},
  lav:{n:'Casa e lavoro',i:()=>uico('c0'),a:'Troppo lontano',b:'Vicino alle case',d:'Quanta gente accetta di lavorare in quel punto: lontano dalle case i posti restano vuoti.'},
- fel:{n:'Felicità',i:()=>rico('pop').u,a:'Infelici',b:'Felici',d:'L’umore di ogni casa. Sotto il 25% in media il popolo può ribellarsi.'},
+ fel:{n:'Felicità',i:()=>rico('pop').u,a:'Infelici',b:'Felici',d:'L’umore di ogni casa. I disoccupati lo abbassano per tutti. Sotto il 25% in media il popolo può ribellarsi.'},
  tas:{n:'Tasse',i:()=>rico('coin').u,a:'Senza esattore',b:'Riscosse',d:'Le case raggiunte dagli esattori versano le tasse per intero.'},
  cult:{n:'Fede e sapere',i:()=>bico('chapel'),a:'Scoperto',b:'Coperto',d:'Dove arrivano cappella e scuola, che artigiani e mercanti chiedono.'}};
 const RAMP=[[178,34,24],[224,120,32],[240,205,70],[150,190,60],[46,140,52]],ramp=v=>{const t=clamp(v,0,1)*4,i=Math.min(3,Math.floor(t)),f=t-i;return[0,1,2].map(k=>lerp(RAMP[i][k],RAMP[i+1][k],f)/255)};

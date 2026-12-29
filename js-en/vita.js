@@ -113,7 +113,7 @@ const FILT={app:{n:"Area appeal",i:()=>bico('garden'),a:"Unpleasant",b:"Pleasant
  merc:{n:"Market",i:()=>bico('market'),a:"Not covered",b:"Covered",d:"Homes need a market nearby."},
  san:{n:"Health",i:()=>bico('infirmary'),a:"Sick or uncovered",b:"Well cared for",d:"Reach of doctor, tooth-puller and infirmary. Homes in bright red have sick people."},
  lav:{n:"Home and work",i:()=>uico('c0'),a:"Too far",b:"Near homes",d:"How many people will agree to work there: far from homes, jobs stay empty."},
- fel:{n:"Happiness",i:()=>rico('pop').u,a:"Unhappy",b:"Happy",d:"The mood of each home. Below 25% on average the people may rebel."},
+ fel:{n:"Happiness",i:()=>rico('pop').u,a:"Unhappy",b:"Happy",d:"The mood of every house. The jobless lower it for everyone. Below 25% on average the people may revolt."},
  tas:{n:"Taxes",i:()=>rico('coin').u,a:"No collector",b:"Collected",d:"Homes reached by collectors pay their taxes in full."},
  cult:{n:"Faith and learning",i:()=>bico('chapel'),a:"Not covered",b:"Covered",d:"Where the chapel and school reach: artisans and merchants ask for them."}};
 const RAMP=[[178,34,24],[224,120,32],[240,205,70],[150,190,60],[46,140,52]],ramp=v=>{const t=clamp(v,0,1)*4,i=Math.min(3,Math.floor(t)),f=t-i;return[0,1,2].map(k=>lerp(RAMP[i][k],RAMP[i+1][k],f)/255)};

@@ -4,7 +4,8 @@ const hsh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.flo
 function vn(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);
   return lerp(lerp(hsh(i,j),hsh(i+1,j),u),lerp(hsh(i,j+1),hsh(i+1,j+1),u),v)}
 const fbm=(x,y)=>vn(x,y)*.55+vn(x*2.1+7,y*2.1+3)*.28+vn(x*4.3+1,y*4.3+9)*.17;
-function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// lo stato sta in un Int32Array: con una variabile semplice il codice ottimizzato dal browser poteva dare sequenze diverse, e quindi un'altra mappa a parità di seed
+function rng(s0){const st=new Int32Array(1);st[0]=s0;return()=>{const s=st[0]=st[0]+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const colCache={};
 const lin=h=>colCache[h]||(colCache[h]=(()=>{const c=new THREE.Color(h).convertSRGBToLinear();return[c.r,c.g,c.b]})());
 

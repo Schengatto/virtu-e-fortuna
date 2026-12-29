@@ -28,6 +28,9 @@ function bigIsland(seed,rnd){
 function smallIsland(seed,r){const R=rng(seed),ox=R()*500,oz=R()*500,a=R()*6.28,q=[Math.cos(a)*r*.38,Math.sin(a)*r*.38],sx=.8+R()*.4;
   return{ox,oz,cx:0,cz:0,R,H:(x,z)=>{const n=fbm((x+ox)*.11,(z+oz)*.11)-.5,n2=vn((x+ox)*.4,(z+oz)*.4);const d=r-Math.hypot(x*sx,z/sx)+n*15;let h=d<0?Math.max(-2.6,d*.32):Math.min(d*.26,.62)+(n*.9+n2*.14)*sst(1,9,d)*.7;
     const m=sst(r*.48,r*.1,Math.hypot(x-q[0],z-q[1])+n*4)*sst(1,6,d);if(m>0)h+=m*(2.6+3*n2);return h}}}
+// mescolata riproducibile: sort() con un confronto casuale dà risultati diversi secondo il browser, e a parità di seed cambiava la mappa.
+// I passi sono quelli dell'ordinamento di Chrome su liste corte, così le partite già salvate ritrovano le loro isole
+function mescola(a,cmp){const n=a.length;let r=2,o=cmp(a[1],a[0]);const giu=o<0;while(r<n){o=cmp(a[r],a[r-1]);if(giu?o>=0:o<0)break;r++}if(giu)a.splice(0,r,...a.slice(0,r).reverse());for(;r<n;r++){const p=a[r];let l=0,h=r;while(l<h){const m=l+((h-l)>>1);if(cmp(p,a[m])<0)h=m;else l=m+1}a.splice(r,1);a.splice(l,0,p)}return a}
 function genWorld(seed,legacy,map){
   W.seed=seed;W.lg=legacy?1:0;W.map=['ita','it2','it3','it4'].includes(map)?map:'arc';if(W.map==='it4')setN(EUN,1);else setN(W.map==='it3'?960:W.map==='it2'?480:320);W.dv=(W.dv||0)+1;W.bv=(W.bv||0)+1;W.riv=new Uint8Array(N*N);W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint16Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
   const Q=rng(seed^0x5bd1e995),pq=Math.floor(Q()*4),I=W.I=[];
@@ -37,7 +40,7 @@ function genWorld(seed,legacy,map){
   const quad=[pq,(pq+1)%4,(pq+2)%4,(pq+3)%4];
   quad.forEach((k,o)=>{const g=bigIsland(o?Math.floor(Q()*1e9):seed,o||!legacy),ri=k%2,bo=k>1,fx=o?Q()<.5:false,fz=o?Q()<.5:false;const X=ri?(fx?226:208):(fx?28:6),Z=bo?(fz?206:228):(fz?4:24);
     I.push({...g,x:X,z:Z,fx,fz,big:1,rad:46,n:o?'':'Terra madre',own:o?o+1:1,wx:X+(fx?HB-g.cx:g.cx),wz:Z+(fz?HB-g.cz:g.cz)})});
-  const nm=[...INAMES].sort(()=>Q()-.5);
+  const nm=mescola([...INAMES],()=>Q()-.5);
   [[136,136,17],[186,184,17],[160,50,18],[160,272,18],[48,160,17],[272,160,17]].forEach(([x,z,r],i)=>{const g=smallIsland(Math.floor(Q()*1e9),r+Q()*4);I.push({...g,x:Math.round(x+Q()*12-6),z:Math.round(z+Q()*12-6),rad:r+4,n:nm[i],own:0});const e=I[I.length-1];e.wx=e.x;e.wz=e.z})}
   if(W.map==='it3')rise3(seed);else if(W.map==='it2')riseItaly(seed);else I.forEach((e,id)=>{const lo=e.big?-26:-e.rad*1.6-6,up=e.big?HB+26:e.rad*1.6+6;let x0=Math.max(-MG,e.x+lo),x1=Math.min(N+MG,e.x+up),z0=Math.max(-MG,e.z+lo),z1=Math.min(N+MG,e.z+up);if(e.bx){x0=Math.max(-MG,Math.floor(e.bx[0]));z0=Math.max(-MG,Math.floor(e.bx[1]));x1=Math.min(N+MG,Math.ceil(e.bx[2]));z1=Math.min(N+MG,Math.ceil(e.bx[3]))}e.box=[Math.max(0,Math.floor(x0)),Math.max(0,Math.floor(z0)),Math.min(N,Math.ceil(x1)),Math.min(N,Math.ceil(z1))];
     for(let j=Math.floor((z0+MG)*RS);j<=(z1+MG)*RS;j++)for(let i=Math.floor((x0+MG)*RS);i<=(x1+MG)*RS;i++){const x=i/RS-MG-e.x,z=j/RS-MG-e.z,h=e.H(e.fx?HB-x:x,e.fz?HB-z:z),k=j*F+i;if(h>W.h[k]){W.h[k]=h;if(h>-.3&&!(i%RS)&&!(j%RS)){const X=i/RS-MG,Z=j/RS-MG;for(const[a,b]of[[0,0],[-1,0],[0,-1],[-1,-1]])if(inb(X+a,Z+b))W.isl[ix(X+a,Z+b)]=id}}}});

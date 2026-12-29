@@ -11,7 +11,7 @@ UI.compatta=function(b){const d=B[b.t],mx=MAXLV(b.t),n=d.lv?d.lv[b.l]:d.n,nuovo=
   else if(q)av=`<div class="pkb"><img src="${q[3]?naveT(q[2]):uico(q[2])}" alt=""><span>${q[3]?NAVI[q[2]].n:U[q[2]].n}${q[1]>1?', '+q[1]+" queued":''}</span>${pc(q[0],'g')}<b>${Math.floor(q[0]*100)}%</b></div>`;
   if(!nuovo){
     if(b.t==='house'){const T=TIERS[b.l];dato(T.n,Math.floor(b.n)+" of "+T.cap);dato("Happiness",Math.round(b.hap)+'%',b.hap<40?'neg':'');dato("Needs",Math.round(b.sat*100)+'%',b.sat<.5?'neg':'')}
-    if(b.t==='castle')dato("Treasure",fm(S.gold));if(b.t==='port')dato("Ships",S.fl.length+" of "+fleetMax(b.l));
+    if(b.t==='fisher'&&b.pe>=0)dato("Ground",pesN(b.pe)+" of "+PES_MAX);if(b.t==='castle')dato("Treasure",fm(S.gold));if(b.t==='port')dato("Ships",S.fl.length+" of "+fleetMax(b.l));
     if(d.o)dato("Output per minute",cm(perMin(b)));if(d.rng){dato("Damage",d.dmg[b.l]);if(!d.w)dato("Range",(''+d.rng[b.l]))}
     if(TRAIN(b).length&&!d.rng)dato("Free to enlist",S.free);
     if(d.w)D.push(`<div class="pkw"><button class="q" data-a="want" data-v="-1" aria-label="Fewer workers">−</button><span><small>Workers</small><b>${b.w} of ${b.want}</b></span><button class="q" data-a="want" data-v="1" aria-label="More workers">+</button></div>`);
