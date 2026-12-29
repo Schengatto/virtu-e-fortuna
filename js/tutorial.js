@@ -24,7 +24,7 @@ const Tut={i:-1,m:0,passi:[
  {n:'Legno e assi',d:atte('lumber','Il boscaiolo va vicino a un bosco: il legname sblocca la segheria, e con le assi si costruisce quasi tutto.'),q:perB('lumber'),f:()=>haB('lumber')},
  {n:'Tieni d’occhio i conti',d:'In verde le entrate, in rosso le spese. Tocca i denari per aprire il bilancio.',q:'.bilb',f:()=>UI.panel==='bil'},
  {n:'Una scuola per crescere',d:'La scuola produce punti sapere: con quelli sblocchi 80 saperi dalla scheda Saperi. Un pallino rosso ti avvisa quando puoi spenderli e dice quanti ne hai.',q:()=>vedi($('rail').querySelector('[data-p=sap]'))?'#rail [data-p=sap]':'#quick [data-p=sap]',b:'Avanti'},
- {n:'Preparati alla difesa',d:'Dal castello finito hai un anno di pace. Prepara torri e soldati: i nemici cercano i magazzini, per le merci, e il castello, per il tesoro. Se il castello cade, la partita è persa.',b:'Avanti'},
+ {n:'Preparati alla difesa',d:'Dal castello finito hai un anno di pace. Prepara torri e soldati: i nemici cercano magazzini e granai, per le merci, e il castello, per il tesoro. Se il castello cade, la partita è persa.',b:'Avanti'},
  {n:'Buona fortuna',d:'Da qui ti guidano le missioni, in alto a sinistra. Se la barra degli edifici ti sembra affollata, attiva «Solo disponibili».',q:'#tabs .dsp',b:'Fine'}],
  st(v){try{if(v===undefined)return localStorage.getItem('bc_tut');localStorage.setItem('bc_tut',v)}catch(e){return null}},
  el(){let e=$('tut');if(!e){e=document.createElement('div');e.id='tut';e.className='pan hid';e.setAttribute('role','dialog');e.setAttribute('aria-label','Tutorial');document.body.append(e);const r=document.createElement('div');r.id='tutr';r.className='hid';document.body.append(r)}return e},

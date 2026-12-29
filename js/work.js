@@ -63,10 +63,11 @@ function workers(b,dt){const d=B[b.t],c=WS[b.t],n=b.w,L=b.ws||(b.ws=[]);while(L.
 function spot(b,c,w){const s=c.s[Math.floor(Math.random()*c.s.length)];[w.gx,w.gz]=loc(b,s[0]+(Math.random()-.5)*s[2],s[1]+(Math.random()-.5)*s[3])}
 function finish(b){const o=outOf(b);if(b.dp){b.dp.q=Math.max(0,b.dp.q-Object.values(o)[0]);if(!b.dp.q&&!b.dp.told){b.dp.told=1;emit('Vena esaurita: '+RES[b.dp.k].n.toLowerCase()+'. La miniera ora rende un quinto: cerca un altro giacimento.','bad',bcx(b),bcz(b))}}for(const r in o)b.ob[r]=(b.ob[r]||0)+o[r];const L=b.lg||(b.lg=[]);L.push(S.time);while(L.length&&L[0]<S.time-90)L.shift()}
 const perMin=b=>{const L=(b.lg||[]).filter(t=>t>S.time-90);return L.length*Object.values(outOf(b))[0]*60/90};
+const capR=r=>CIBO.has(r)?S.capF??S.cap:S.cap;
 // il carro: porta i prodotti al deposito più vicino e torna con le materie prime
-function pathOf(b){const p=[b.at];let k=b.at,g=0;while(W.rd[k]>0&&g++<200){const x=k%N,z=(k-x)/N;let nk=-1;for(const[a,c]of dirV)if(inb(x+a,z+c)){const q=ix(x+a,z+c);if(W.rd[q]>=0&&W.rd[q]<W.rd[k]){nk=q;break}}if(nk<0)break;k=nk;p.push(k)}return p}
+function pathOf(b){const D=b.rf&&W.rf||W.rd,p=[b.at];let k=b.at,g=0;while(D[k]>0&&g++<200){const x=k%N,z=(k-x)/N;let nk=-1;for(const[a,c]of dirV)if(inb(x+a,z+c)){const q=ix(x+a,z+c);if(D[q]>=0&&D[q]<D[k]){nk=q;break}}if(nk<0)break;k=nk;p.push(k)}return p}
 function cart(b,dt){const d=B[b.t],c=b.ct||(b.ct={st:0,t:0});if(c.st===0){c.t+=dt;const s=obSum(b);let need=0;if(b.t==='weaver'){const q=d.i.wool;b.hm=(S.st.wool||0)<q&&(b.ib.wool||0)<q&&((S.st.hemp||0)>=q||(b.ib.hemp||0)>=q)?1:0}const I0=insOf(b);for(const r in I0)if((b.ib[r]||0)<I0[r]*1.01&&(S.st[r]||0)>=I0[r])need=1;
-    if(!(s>=3||(s>0&&c.t>9)||need)||(!need&&Object.keys(outOf(b)).every(r=>S.st[r]>=S.cap)))return;c.p=pathOf(b);c.i=0;c.st=1;c.ld={};const cap=4+b.l*2;let n=0;for(const r in b.ob){const q=Math.min(b.ob[r],cap-n);if(q>0){c.ld[r]=q;b.ob[r]-=q;n+=q}}c.x=c.p[0]%N+.5;c.z=Math.floor(c.p[0]/N)+.5;c.ry=0;c.ph=0;return}
+    if(!(s>=3||(s>0&&c.t>9)||need)||(!need&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r))))return;c.p=pathOf(b);c.i=0;c.st=1;c.ld={};const cap=4+b.l*2;let n=0;for(const r in b.ob){const q=Math.min(b.ob[r],cap-n);if(q>0){c.ld[r]=q;b.ob[r]-=q;n+=q}}c.x=c.p[0]%N+.5;c.z=Math.floor(c.p[0]/N)+.5;c.ry=0;c.ph=0;return}
   if(c.st===2){c.t-=dt;if(c.t>0)return;const op=S.ter?S.b.find(o=>o.t==='outpost'&&Math.max(Math.abs(bcx(o)-.5-c.p[c.p.length-1]%N),Math.abs(bcz(o)-.5-Math.floor(c.p[c.p.length-1]/N)))<2.6)||null:W.isl[c.p[c.p.length-1]]!==W.home?S.b.find(o=>o.t==='outpost'&&W.isl[ix(o.x+1,o.z+1)]===W.isl[c.p[c.p.length-1]]):null;for(const r in c.ld){const q=op?holdAdd(op,r,c.ld[r]):addRes(r,c.ld[r]);S.got[r]=(S.got[r]||0)+q;S.mk[r]=(S.mk[r]||0)+q;if(q>=.5)FX.pop.push({x:c.x,z:c.z,r,n:q,t:0});if(c.ld[r]-q>.01)b.ob[r]=(b.ob[r]||0)+c.ld[r]-q}c.ld={};
     const I1=insOf(b);for(const r in I1){const q=Math.min(S.st[r]||0,Math.max(0,I1[r]*(4+b.l*2)-(b.ib[r]||0)));if(q>0){S.st[r]-=q;S.mk[r]=(S.mk[r]||0)-q;c.ld[r]=q}}c.st=3;c.p.reverse();c.i=0;return}
   const n=c.p[c.i+1];if(n===undefined){if(c.st===1){c.st=2;c.t=1}else{for(const r in c.ld)b.ib[r]=(b.ib[r]||0)+c.ld[r];c.ld={};c.st=0;c.t=0}return}
@@ -77,16 +78,14 @@ function produce(dt){deerTick(dt);S.rgt=(S.rgt||0)+dt;if(S.rgt>1){S.rgt=0;regrow
   for(const b of S.b){if(b.site&&!b.site.up)continue;if(b.grow<1){b.grow=Math.min(1,b.grow+dt/(b.t==='wall'||b.t==='gate'?2.2:4+bw(b)*bd(b)*.9));continue}const d=B[b.t];if(b.q?.length){b.qt=(b.qt||0)+dt*(b.w||!d.w?1:.3)*(1+b.l*.25)*(1+EF('adde'));if(b.qt>=U[b.q[0]].t){b.qt=0;spawnOwn(b.q.shift(),b)}}
     if(!d.o)continue;b.ob||(b.ob={});b.ib||(b.ib={});b.why='';if(!b.on){b.why='off';if(b.ws)workers(Object.assign(b,{w:0}),dt);if(b.con>=0)cart(b,dt);continue}if(b.con<0){b.why='road';b.ct=null;if(b.ws?.length){b.w=0;workers(b,dt)}continue}
     cart(b,dt);if(!b.w){b.why='work';if(b.ws?.length)workers(b,dt);continue}
-    const full=obSum(b)>=obMax(b)&&Object.keys(outOf(b)).every(r=>S.st[r]>=S.cap-1);if(full)b.why='full';
+    const full=obSum(b)>=obMax(b)&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r)-1);if(full)b.why='full';
     if(GATHER(b.t)){workers(b,dt);if(b.no&&!b.why)b.why=b.no;continue}
     if(!b.run){if(obSum(b)>=obMax(b))continue;let ok=1;const I2=insOf(b);for(const r in I2)if((b.ib[r]||0)<I2[r]-.001){ok=0;if((S.st[r]||0)<I2[r]&&b.ct?.st!==3)b.why='in:'+r}if(!ok)continue;for(const r in I2)b.ib[r]-=I2[r];b.run=1;b.p=0}
     b.p+=dt*(b.w/d.w)*spd(b)/(d.t*1.15);if(b.p>=1){b.p=0;b.run=0;finish(b)}}}
 // disegno
-const scafG={};
 function drawWork(dt,T){drawCrew(T);const amp=SPD?.75:0;
-  for(const b of S.rvB?S.b.concat(S.rvB):S.b){if((b.grow<1||b.site)&&b.m){const w=bw(b),h=bd(b);if(!b.sc){const k=w+'_'+h;b.sc=new THREE.Mesh(scafG[k]||(scafG[k]=(()=>{const g=new Geo(),H=1.5;for(let i=0;i<=w;i++)for(const s of[-1,1])g.box(-w/2+i,-.2,s*h/2,.05,H+.3,.05,P.wd,3);for(let i=1;i<h;i++)for(const s of[-1,1])g.box(s*w/2,-.2,-h/2+i,.05,H+.3,.05,P.wd,3);for(const y of[.55,1.15])for(const s of[-1,1]){g.box(0,y,s*h/2,w+.1,.04,.14,'#c69657',3);g.box(s*w/2,y,0,.14,.04,h+.1,'#c69657',3)}return g.build()})()),mat3);b.sc.position.copy(b.m.position);b.sc.castShadow=true;G3.sc.add(b.sc)}
+  for(const b of S.rvB?S.b.concat(S.rvB):S.b){if(!b.o)cantVista(b);if((b.grow<1||b.site)&&b.m){const w=bw(b),h=bd(b);
       if(!b.site)for(let i=0;i<3;i++){const x=b.x+w*[.2,.8,1.12][i],z=b.z+h*[1.1,1.12,.4][i],q=T*7+i*2;putU('w_ham',x,hAt(x,z)+.02,z,Math.atan2(bcx(b)-x,bcz(b)-z),0,0,-Math.abs(Math.sin(q))*1.5*(SPD?1:0),.95)}if(!b.site&&SPD&&Math.random()<dt*2)puff(b.x+Math.random()*w,b.y+.3,b.z+h,2,.5)}
-    else if(b.sc){G3.sc.remove(b.sc);b.sc=null}
     if(b.ws)for(const w of b.ws){if(!w.st)continue;const c=WS[b.t];if(c.far==='sea'){putU('boat',w.x,.02+Math.sin(T*1.6+w.ph)*.025,w.z,w.ry,0,0,w.hit?-.3+Math.sin(T*1.5+w.ph)*.35:-.9,1.15);continue}
       w.at=Math.max(0,(w.at||0)-dt*3);const k=w.st===3&&w.ld?(w.ld==='wood'?'w_log':'c_'+w.ld):c.u;putU(k,w.x,hAt(w.x,w.z)+.03,w.z,w.ry,w.ph,w.mv?amp:0,w.hit?-Math.abs(Math.sin(T*(c.u==='w_hoe'?3:4.6)+w.gx*5))*1.55*(SPD?1:0):-w.at,1)}
     else if(b.run&&b.w&&!b.why&&B[b.t].i){const n=Math.min(2,b.w),a=doorOf(b);for(let i=0;i<n;i++){const[x,z]=loc(b,(i?.62:-.55)*bw(b)/2/1*.9,bd(b)/2+.02);putU('w_ham',x,hAt(x,z)+.03,z,b.r*Math.PI/2+Math.PI+(i?.5:-.4),0,0,-Math.abs(Math.sin(T*4.2+i*1.7+b.id))*1.4*(SPD?1:0),.98)}}

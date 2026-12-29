@@ -236,6 +236,9 @@ select{font:inherit;font-weight:700;color:#fff1d6;min-height:42px;padding:4px 40
 .mob #side.pk{max-height:none;padding:14px 12px 10px;overflow:visible}.mob #side.pk #grab{margin:-14px -12px 0;top:-14px}.pkh{display:flex;align-items:center;gap:10px;padding-right:50px}.pkh img{width:58px;height:58px;object-fit:contain;flex:none;background:#fff6dd;border-radius:6px;box-shadow:inset 0 0 0 1px #7a5a2a66}#side .pkh h2{font-size:22px;line-height:1.05;padding:0;margin:0}#side .pkh .lvl{text-align:left;margin:4px 0 0;font-size:14px}#side.pk .warn{margin:7px 0 0;padding:4px 9px;font-size:14.5px}
 .pkd{display:flex;gap:6px;margin-top:8px}.pkd>div{flex:1 1 0;min-width:0;background:var(--box);border-radius:4px;box-shadow:inset 0 0 0 1px #7a5a2a4d;padding:4px 6px;text-align:center}.pkd small,.pkw small{display:block;font-size:13px;line-height:1.15;color:var(--sub)}.pkd b{font-size:17px;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.pkd .neg b{color:var(--bad)}.pkd>.pkw{flex:1.9 1 0;display:flex;align-items:center;justify-content:space-between;padding:0}.pkw .q{width:44px;min-height:44px;padding:0;font-size:20px;flex:none}
 .pkb{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14.5px;font-weight:700}.pkb img{width:32px;height:32px;object-fit:contain}.pkb>span{flex:0 1 auto}.pkb>:nth-last-child(2){flex:1;min-width:50px}.pkb b{min-width:38px;text-align:right}.pkc{display:flex;align-items:center;gap:8px;margin-top:7px}.pkc small,.pkn{color:var(--sub);font-size:14px;flex:none}.pkn{display:block;margin-top:7px}.mob #side.pk .act{margin-top:7px;flex-wrap:nowrap}.mob #side.pk .act button{min-width:0;padding:4px 6px;font-size:15.5px}
+/* la striscia che copre le righe sotto l'intestazione fissa non deve coprire il testo che la precede */
+#side .tdh{margin-top:20px}
+#modal .row>.por{width:112px;height:112px;flex:none}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
@@ -253,6 +256,6 @@ if(LANG==='en')document.getElementById('tname').value='Florence';
 for(const b of document.querySelectorAll('[data-lsel]'))b.value=LANG;
 function setLang(l){if(l===LANG)return;try{window.saveGame&&saveGame()}catch(e){}try{localStorage.setItem('bc_lang',l)}catch(e){}window.name='bc_'+l;location.reload()}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-lsel]'))setLang(e.target.value)});
-for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "world", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "scheda", "aiuto", "music", "main", "saves"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
+for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "world", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "scheda", "aiuto", "music", "main", "saves"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
 </script>
 </body></html>

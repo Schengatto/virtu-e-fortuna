@@ -13,7 +13,7 @@ const upOf=b=>B[b.t].u*.75*DIFF[S.diff].up*(1+b.l*.5)*(b.on||B[b.t].sv?1:.4), pa
 const maxHp=b=>B[b.t].hp[Math.min(b.l,B[b.t].hp.length-1)]*(b.o&&b.t==='castle'?1.8:1)*(b.o?1:hpMul(b.t));
 const srad=b=>B[b.t].r?B[b.t].r+(B[b.t].sv?b.l*1.5:0):0;
 const CASC=[40,80,150,240,340]; // capienza data dal castello
-const capOf=()=>{let c=60;for(const b of S.b)if(!b.dead&&b.grow>=1){if(b.t==='castle')c+=CASC[b.l];if(b.t==='store')c+=[40,90,160,260][b.l];if(b.t==='port')c+=[50,80,120,180][b.l]}return c+EF('cap')};
+const CAPM=[40,90,160,260], capOf=r=>{const cb=CIBO.has(r)?'granaio':'store';let c=60;for(const b of S.b)if(!b.dead&&b.grow>=1){if(b.t==='castle')c+=CASC[b.l];if(b.t===cb)c+=CAPM[b.l];if(b.t==='port')c+=[50,80,120,180][b.l]}return c+EF('cap')};
 const reqs=t=>{if(!S.founded)return t==='port'?[]:['il porto commerciale'];if(t==='port'&&!HL()&&!S.unl?.house)return['il castello'];const r=REQ[t];if(!r||S.unl?.[t])return[];const o=[];if(HL()<r[0])o.push(r[0]===1?'il castello':'castello di livello '+r[0]);for(const b of r[1])if(!cnt(b)&&!(b==='coalmine'&&cnt('charcoal')))o.push(B[b].n.toLowerCase());if(BT[t]&&!TK(BT[t]))o.push('il sapere '+TECH[BT[t]].n);return o};
 const unlocked=t=>{if(!S.founded&&!S.demo)return t==='port';if(t==='port'&&!S.demo&&!HL()&&!S.unl?.house)return false;if(!REQ[t]||S.unl?.[t])return true;if(reqs(t).length)return false;(S.unl||(S.unl={}))[t]=1;return true};
 const canPay=k=>{for(const r in k)if((r==='g'?S.gold:S.st[r]||0)<k[r])return false;return true};
@@ -63,7 +63,7 @@ function removeB(b,burn){if(burn&&!b.o&&!S.demo&&S.founded&&b.grow>=1&&b.t!=='ca
   {const L=b.o?S.rv[b.o-2].b:S.b,q=L.indexOf(b);if(q>=0)L.splice(q,1);S.rvB=null}delete S.by[b.id];if(!b.o)S.net=1;W.dirty=1;if(['wall','gate','tower'].includes(b.t))G3.wd=1;if(burn){for(let i=0;i<26;i++)puff(bcx(b)+(Math.random()-.5)*w,b.y+Math.random(),bcz(b)+(Math.random()-.5)*h,i%3?1:0,1.6);if(!b.o&&!S.demo&&S.founded&&((b.t==='castle'&&b.grow>=1)||(burn&&!S.b.some(q=>['port','hall','house','castle'].includes(q.t))))){if(b.t==='castle'){S.kpL=1;S.gold=0}lose()}}if(b.o&&b.t==='castle')realmFalls(b.o-2);if(b.t==='outpost'&&!b.o){const i=W.isl[ix(b.x+1,b.z+1)];if(S.own[i]===1)S.own[i]=0}
   if(window.UI&&UI.sel===b)UI.select(null)}
 function demolish(b){if(b.t==='castle'&&!(b.site&&!b.site.up)){window.say&&say('il castello custodisce il tesoro del borgo: non si può demolire');return}if(b.site){const up=b.site.up;cancelSite(b);if(!up)return}const k=B[b.t].k;S.gold+=inG('rimb',Math.round((k.g||0)*.5));for(const r in k)if(r!=='g')addRes(r,Math.floor(k[r]*.5));removeB(b)}
-function addRes(r,n){const c=capOf();const a=Math.min(n,Math.max(0,c-(S.st[r]||0)));S.st[r]=(S.st[r]||0)+a;return a}
+function addRes(r,n){const c=capOf(r);const a=Math.min(n,Math.max(0,c-(S.st[r]||0)));S.st[r]=(S.st[r]||0)+a;return a}
 function evolve(b,free){const l=b.l;if(l>=MAXLV(b.t))return'livello massimo';if(b.site)return'i lavori sono già in corso';if(b.grow<1)return'l’edificio è ancora in costruzione';if(!free&&HL()<hreq(b.t,l))return'serve il castello di livello '+hreq(b.t,l);if(!free&&techWhy(b,l))return techWhy(b,l);if(!free&&b.t==='hall')return'ora comanda il castello';if(!free&&b.t==='castle'){const w=hallNeeds(b);if(w.length)return'manca: '+w.join(', ')}if(!free){const k=upCost(b.t,l);if(b.t==='house'){const w=houseReady(b);if(w)return w}if(!canPay(k))return'risorse insufficienti';pay(k);openSite(b,1);return''}
   levelUp(b);return''}
 function levelUp(b){const l=b.l;
@@ -72,12 +72,15 @@ const hallNeeds=b=>{const q=HALL_UP[b.l];if(!q)return[];const o=[];if(POP()<q.p)
 function houseReady(b){if(b.site)return'attendi la fine dei lavori';if(HL()<hreq('house',b.l))return'serve il castello di livello '+hreq('house',b.l);if(b.con<0)return'la casa non è collegata alla strada';if(b.n<TIERS[b.l].cap*.95)return'la casa deve essere piena ('+Math.floor(b.n)+'/'+TIERS[b.l].cap+')';if(b.sat<.8)return'i bisogni sono soddisfatti al '+Math.round(b.sat*100)+'%, serve l’80%';if(apOf(b)<AP_REQ[b.l])return'la zona è poco gradita: '+Math.round(apOf(b))+' su '+AP_REQ[b.l]+', allontana le industrie o aggiungi giardini e servizi';return''}
 
 // rete stradale: distanza di ogni casella di strada dal deposito più vicino
-function network(){S.net=0;if(!S.demo&&S.founded)setSeat();const D=W.rd&&W.rd.length===N*N&&W.rdq?W.rd:W.rd=new Int16Array(N*N).fill(-1);for(const k of W.rdq||[])D[k]=-1;const q=W.rdq=[];const isR=k=>W.road[k];
+function network(){S.net=0;if(!S.demo&&S.founded)setSeat();const isR=k=>W.road[k];
   const edge=(b,f)=>{const w=bw(b),h=bd(b);for(let i=0;i<w;i++){f(b.x+i,b.z-1);f(b.x+i,b.z+h)}for(let j=0;j<h;j++){f(b.x-1,b.z+j);f(b.x+w,b.z+j)}};
-  for(const b of S.b)if((b.t==='castle'||b.t==='store'||b.t==='outpost'||b.t==='port')&&b.grow>=1)edge(b,(x,z)=>{if(inb(x,z)&&isR(ix(x,z))&&D[ix(x,z)]<0){D[ix(x,z)]=0;q.push(ix(x,z))}});
-  for(let i=0;i<q.length;i++){const k=q[i],x=k%N,z=(k-x)/N;for(const[a,b]of dirV){const X=x+a,Z=z+b;if(inb(X,Z)&&isR(ix(X,Z))&&D[ix(X,Z)]<0){D[ix(X,Z)]=D[k]+1;q.push(ix(X,Z))}}}
-  // un magazzino vale solo se esiste: ogni rete con castello o magazzino è servita
-  for(const b of S.b){if(b.t==='castle'||b.t==='store'||b.t==='outpost'||b.t==='port'){b.con=0;continue}let m=-1,at=-1;edge(b,(x,z)=>{if(!inb(x,z))return;const v=D[ix(x,z)];if(v>=0&&(m<0||v<m)){m=v;at=ix(x,z)}});b.con=m;b.at=at;if(b.t==='wall'||b.t==='gate'||b.t==='tower'||B[b.t].line)b.con=0}
+  // due reti: W.rd porta al deposito delle merci, W.rf a quello del cibo. Castello, porto e avamposti raccolgono tutto
+  const stendi=(n,mio)=>{const nq=n+'q',D=W[n]&&W[n].length===N*N&&W[nq]?W[n]:W[n]=new Int16Array(N*N).fill(-1);for(const k of W[nq]||[])D[k]=-1;const q=W[nq]=[];
+    for(const b of S.b)if((b.t==='castle'||b.t===mio||b.t==='outpost'||b.t==='port')&&b.grow>=1)edge(b,(x,z)=>{if(inb(x,z)&&isR(ix(x,z))&&D[ix(x,z)]<0){D[ix(x,z)]=0;q.push(ix(x,z))}});
+    for(let i=0;i<q.length;i++){const k=q[i],x=k%N,z=(k-x)/N;for(const[a,b]of dirV){const X=x+a,Z=z+b;if(inb(X,Z)&&isR(ix(X,Z))&&D[ix(X,Z)]<0){D[ix(X,Z)]=D[k]+1;q.push(ix(X,Z))}}}return D};
+  const Dm=stendi('rd','store'),Dc=stendi('rf','granaio'),vicini=(b,D)=>{let m=-1,at=-1;edge(b,(x,z)=>{if(!inb(x,z))return;const v=D[ix(x,z)];if(v>=0&&(m<0||v<m)){m=v;at=ix(x,z)}});return[m,at]};
+  // un deposito vale solo se esiste: chi non raggiunge il suo usa l'altro, così nessuna rete resta scollegata
+  for(const b of S.b){if(b.t==='castle'||b.t==='store'||b.t==='granaio'||b.t==='outpost'||b.t==='port'){b.con=0;continue}const o=outOf(b),cb=!!o&&Object.keys(o).every(r=>CIBO.has(r));let p=vicini(b,cb?Dc:Dm);b.rf=cb?1:0;if(p[0]<0){const q=vicini(b,cb?Dm:Dc);if(q[0]>=0){p=q;b.rf=cb?0:1}}[b.con,b.at]=p;if(b.t==='wall'||b.t==='gate'||b.t==='tower'||B[b.t].line)b.con=0}
   for(const h of S.b)if(h.t==='house'){h.cov={};for(const b of S.b){const sv=B[b.t].sv;if(sv&&Math.hypot(bcx(b)-bcx(h),bcz(b)-bcz(h))<=srad(b)&&(b.con>=0||sv==='well'))(h.cov[sv]||(h.cov[sv]=[])).push(b.id)}}
   }
 function hasSv(h,s,l){let m=-1;for(const id of h.cov?.[s]||[]){const b=S.by[id];if(b&&b.grow>=1&&(b.w>0||!B[b.t].w))m=Math.max(m,b.l)}return m>=l?1:m>=0?.35:0}
@@ -89,7 +92,7 @@ function workforce(){let wf=0;for(const b of S.b)if(b.t==='house')wf+=b.n*(1-(b.
   for(const b of L){b.w=0;const c=S.cw[B[b.t].act]||(S.cw[B[b.t].act]={w:0,n:0});if(!b.on||b.con<0)continue;const n=Math.ceil(wantOf(b)/2);c.n+=b.want;S.need+=b.want;if(S.pr[B[b.t].act]>0){b.w=Math.min(n,f);f-=b.w}}
   for(const b of L){if(b.on&&b.con>=0&&S.pr[B[b.t].act]>0){const a=Math.max(0,Math.min(wantOf(b)-b.w,f));b.w+=a;f-=a}S.cw[B[b.t].act].w+=b.w}S.free=f}
 function second(){ // una volta al secondo di gioco
-  if(S.net)network();workforce();const cap=S.cap=capOf(),w=season()===3;
+  if(S.net)network();workforce();const cap=S.cap=capOf();S.capF=capOf('grain');const w=season()===3;
   S.pop=[0,0,0,0];for(const b of S.b)if(b.t==='house')S.pop[b.l]+=b.n;
   // consumi
   const D={};S.pop.forEach((p,t)=>{for(const n of TIERS[t].needs)D[n]=(D[n]||0)+p*USE[n]/6000});D.food=(D.food||0)+(S.army+(S.founded?S.camp:0))*.12/60;
@@ -113,7 +116,7 @@ function second(){ // una volta al secondo di gioco
 const hasWell=b=>S.b.some(w=>w.t==='well'&&Math.hypot(bcx(w)-bcx(b),bcz(w)-bcz(b))<srad(w));
 const portL=()=>{let l=-1;for(const b of S.b)if(b.t==='port'&&b.grow>=1)l=Math.max(l,b.l);return l+1};
 function price(r,buy,l=portL()){const p=RES[r].p,pact=S.pact.some(x=>x>0)?.06:0;const f=TK('lettera')*.08;const c=p*(1-f)*(1-EF('compra'))*([2.1,1.6,1.4,1.25,1.2][l]-pact);return buy?c:Math.min(c*.97,p*(1+f)*(1+.1*TK('fiere')+EF('vendi'))*([.4,.62,.74,.86,.92][l]+pact))}
-function tradeNow(r,n){if(r==='spice'&&portL()<1&&n>0)return'le spezie arrivano solo via mare: serve un porto';if(n>0){const g=n*price(r,1);if(S.gold<g)return'monete insufficienti';if((S.st[r]||0)+n>capOf())return'magazzino pieno';S.gold-=outG('acq',g);S.st[r]=(S.st[r]||0)+n;S.got[r]=(S.got[r]||0)+n}else{n=Math.min(-n,Math.floor(S.st[r]||0));if(!n)return'niente da vendere';S.st[r]-=n;S.gold+=inG('comm',n*price(r,0))}return''}
+function tradeNow(r,n){if(r==='spice'&&portL()<1&&n>0)return'le spezie arrivano solo via mare: serve un porto';if(n>0){const g=n*price(r,1);if(S.gold<g)return'monete insufficienti';if((S.st[r]||0)+n>capOf(r))return CIBO.has(r)?'granaio pieno':'magazzino pieno';S.gold-=outG('acq',g);S.st[r]=(S.st[r]||0)+n;S.got[r]=(S.got[r]||0)+n}else{n=Math.min(-n,Math.floor(S.st[r]||0));if(!n)return'niente da vendere';S.st[r]-=n;S.gold+=inG('comm',n*price(r,0))}return''}
 function rates(dt){S.mkT=(S.mkT||0)+dt;if(S.mkT>=20){S.rate=S.rate||{};for(const r in RES)S.rate[r]=lerp(S.rate[r]||0,(S.mk[r]||0)*60/S.mkT,S.rate[r]===undefined?1:.6);S.mk={};S.mkT=0}}
 function events(){if(S.plague>0){S.plague--;if(!S.plague)emit('La pestilenza è passata.','good')}if(S.fest>0)S.fest--;if(S.time<S.evAt||fighting())return;S.evAt=S.time+260+Math.random()*220;const p=POP(),r=Math.random();
   if(r<.25&&p>90){S.plague=70;emit('Una pestilenza colpisce il borgo: le case vicine a un’infermeria sono protette.','bad')}
@@ -157,6 +160,6 @@ function begin(o){if(!o.demo)return beginSea(o);clearWorld();setBan(o.ban);W.ter
   place('castle',x,z,0,{now:1});const rd=(a,b,c,d)=>{for(let j=Math.min(b,d);j<=Math.max(b,d);j++)for(let i=Math.min(a,c);i<=Math.max(a,c);i++)if(inb(i,j)&&!W.occ[ix(i,j)]&&W.T[ix(i,j)]!==0&&W.T[ix(i,j)]!==2)place('road',i,j,0)};
   rd(x+2,z+5,x+2,z+9);rd(x-5,z+6,x+9,z+6);const tp=(t,a,b,o)=>{if(!canPlace(t,a,b,0))return place(t,a,b,0,{now:1,...o})};
   tp('market',x+3,z+7);tp('hall',x-1,z+7);tp('house',x-3,z+7,{n:7});tp('house',x+7,z+7,{n:7});tp('house',x-3,z+4,{n:6});tp('house',x+6,z+4,{n:6});tp('house',x-5,z+7,{n:6});tp('well',x+5,z+5);if(!cnt('hall'))autoPlace('hall');
-  S.h0=cnt('house');if(!o.demo)startRealms();network();S.cap=capOf();second();S.b.filter(b=>b.t==='house').forEach(b=>b.n=b.n||0)}
+  S.h0=cnt('house');if(!o.demo)startRealms();network();S.cap=capOf();S.capF=capOf('grain');second();S.b.filter(b=>b.t==='house').forEach(b=>b.n=b.n||0)}
 // nuova partita: tutti in mare, ognuno davanti alla propria isola
-function beginSea(o){clearWorld();setBan(o.ban);genWorld(o.seed,0,o.map==='ita'?'it4':o.map);S=null;buildScene();S=newState(o);S.ter=1;terDirty();initWar();S.h0=0;const y=bayOf(0),s=mkShip(y[0]+.5+y[2][0]*11,y[1]+.5+y[2][1]*11);s.ry=Math.atan2(-y[2][0],-y[2][1]);S.fl=[s];W.cx=y[0];W.cz=y[1];startRealms();depVis();network();S.cap=capOf();second()}
+function beginSea(o){clearWorld();setBan(o.ban);genWorld(o.seed,0,o.map==='ita'?'it4':o.map);S=null;buildScene();S=newState(o);S.ter=1;terDirty();initWar();S.h0=0;const y=bayOf(0),s=mkShip(y[0]+.5+y[2][0]*11,y[1]+.5+y[2][1]*11);s.ry=Math.atan2(-y[2][0],-y[2][1]);S.fl=[s];W.cx=y[0];W.cz=y[1];startRealms();depVis();network();S.cap=capOf();S.capF=capOf('grain');second()}
