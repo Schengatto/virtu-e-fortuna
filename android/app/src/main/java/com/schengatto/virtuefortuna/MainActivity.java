@@ -1,5 +1,6 @@
 package com.schengatto.virtuefortuna;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -126,7 +127,9 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Solo fino ad Android 12: dal 13 in poi c'è il callback registrato in onCreate. */
     @Override
+    @SuppressLint("GestureBackNavigation")
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         indietro();
