@@ -19,9 +19,9 @@ function makeMat(o={}){
     Object.assign(s.uniforms,u); if(o.tint)s.uniforms.uTint=o.tint;
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       attribute float aM; varying float vM; varying vec3 vP; varying vec3 vN0; varying float vUp; varying vec2 vW; uniform float uT;
-      ${o.anim?'attribute float aL; attribute vec3 aA;':''}`)
+      ${o.anim?'attribute float aL; attribute vec3 aA;':''}${o.terr?'attribute vec4 aS,aT; varying vec4 vS,vT;':''}`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
-      vM=aM; vP=position; vN0=normal; vec3 nw=normal; vec4 wq=vec4(position,1.);
+      ${o.terr?'vS=aS; vT=aT; ':''}vM=aM; vP=position; vN0=normal; vec3 nw=normal; vec4 wq=vec4(position,1.);
       #ifdef USE_INSTANCING
         nw=mat3(instanceMatrix)*nw; wq=instanceMatrix*wq;
       #endif
@@ -35,7 +35,7 @@ function makeMat(o={}){
       if(aM>7.5&&aM<8.5){ transformed.x+=sin(uT*1.3+vW.x*.7+vW.y*.5)*.02*position.y; }`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       varying float vM; varying vec3 vP; varying vec3 vN0; varying float vUp; varying vec2 vW;
-      uniform float uSnow,uAut,uT; uniform vec3 uCrop; ${o.tint?'uniform vec3 uTint;':''} ${GLSL_N}`)
+      uniform float uSnow,uAut,uT; uniform vec3 uCrop; ${o.tint?'uniform vec3 uTint;':''} ${o.terr?'varying vec4 vS,vT;'+(QUAL?'':'\n#define TERR_LQ\n'):''} ${GLSL_N} ${o.terr?GLSL_NT:''}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
       { vec3 c=diffuseColor.rgb; vec3 an=abs(vN0); float M=floor(vM+.5);
         vec2 uv = (an.y>.93)? vP.xz : vec2(an.x>an.z? vP.z : vP.x, vP.y);
@@ -52,6 +52,7 @@ function makeMat(o={}){
         else if(M==7.){ c*=uCrop*(1.6+.7*vnz(vW*9.)); }
         else if(M==8.){ float r=h21(floor(vW*1.7)); vec3 au=mix(vec3(.55,.2,.03),vec3(.62,.36,.05),r); c=mix(c,au*(.6+c.g*2.),uAut*step(.25,r)); c*=.85+.3*vnz(vP.xz*8.+vP.y*9.); }
         else if(M==10.){ c*=1.2+.5*vnz(vW*3.+uT*4.); }
+        ${o.terr?'else if(M==11.)'+GLSL_T:''}
         else if(M==11.||M==13.){ float a=vnz(vW*.9),b=vnz(vW*5.),d=vnz(vW*17.); c*=.8+.2*a+.14*b+.16*d; }
         else if(M==12.){ vec2 q=vW*7.; vec2 id=floor(q); vec2 f=fract(q)-.5-(vec2(h21(id),h21(id+9.))-.5)*.3; float k=1.-smoothstep(.05,.14,fw);
           c*=mix(.95,(.7+.38*(1.-smoothstep(.3,.52,length(f))))*(.82+.34*h21(id+4.)),k); }
@@ -64,7 +65,7 @@ function makeMat(o={}){
         diffuseColor.rgb=c; }`)
     .replace('#include <emissivemap_fragment>',`if(floor(vM+.5)==10.) totalEmissiveRadiance+=vec3(1.,.42,.08)*1.1; if(floor(vM+.5)==6.) totalEmissiveRadiance+=vec3(.05,.04,.02)+vec3(.9,.5,.12)*uSnow*.55;`);
   };
-  m.customProgramCacheKey=()=>'bc'+(o.anim?1:0)+(o.tint?1:0);
+  m.customProgramCacheKey=()=>'bc'+(o.anim?1:0)+(o.tint?1:0)+(o.terr?'t'+(QUAL?1:0):'');
   return m;
 }
 

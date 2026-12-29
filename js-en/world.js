@@ -71,14 +71,10 @@ const isle=(x,z)=>inb(Math.floor(x),Math.floor(z))?W.isl[ix(Math.floor(x),Math.f
 const G3={};
 const mat3=makeMat(),matAn=makeMat({anim:1}),TINT={value:new THREE.Color(0,1,0)},matGhost=makeMat({ghost:1,tint:TINT});
 const dm=new THREE.Object3D();
-function terrainColor(x,z,h,slope){const n=fbm(x*.22+9,z*.22+4),n2=vn(x*1.7,z*1.7);let c;const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
-  const sand=lin('#dcc68e'),g1=lin('#7fa446'),g2=lin('#5d8a38'),dry=lin('#a9a452'),rock=lin('#8b857b'),rk2=lin('#6d675f'),deep=lin('#5f7f6a'),snow=lin('#f3f6fa');
-  c=mix(g1,g2,sst(.35,.65,n));c=mix(c,dry,sst(.62,.82,n2)*.35);c=mix(sand,c,sst(.12,.42,h+(n2-.5)*.14));if(h<0)c=mix(sand,deep,sst(0,-1.6,h));
-  c=mix(c,mix(rock,rk2,n2),sst(.55,1.1,slope));c=mix(c,rock,sst(3.2,5.5,h)*.8);c=mix(c,snow,BIG()?sst(7.4,9.6,h+n*2.2+(n2-.5)*2.4)*(1-.9*sst(.7,1.35,slope)):sst(6.5,9,h+n*2));return c}
-function paintTerrain(i0=0,j0=0,i1=F-1,j1=F-1,one){if(one){i0--;j0--;i1++;j1++}const o=MG*RS;for(const c of one?[one]:G3.ch){if(!c.terr)continue;const a=c.cx*CH*RS+o,b=c.cz*CH*RS+o;if(i1<a||j1<b||i0>=a+CV||j0>=b+CV)continue;const g=c.terr.geometry,p=g.attributes.position,n=g.attributes.normal,q=g.attributes.color;
+function paintTerrain(i0=0,j0=0,i1=F-1,j1=F-1,one){if(one){i0--;j0--;i1++;j1++}const o=MG*RS,GR=suGrid();for(const c of one?[one]:G3.ch){if(!c.terr)continue;const a=c.cx*CH*RS+o,b=c.cz*CH*RS+o;if(i1<a||j1<b||i0>=a+CV||j0>=b+CV)continue;const g=c.terr.geometry,p=g.attributes.position,n=g.attributes.normal,q=g.attributes.color,aS=g.attributes.aS.array,aT=g.attributes.aT.array,x0=c.cx*CH,z0=c.cz*CH,DP=W.deps.filter(d=>d.x>x0-8&&d.x<x0+CH+8&&d.z>z0-8&&d.z<z0+CH+8);
   for(let j=Math.max(b,j0);j<Math.min(b+CV,j1+1);j++)for(let i=Math.max(a,i0);i<Math.min(a+CV,i1+1);i++){const k=(j-b)*CV+i-a,x=i/RS-MG,z=j/RS-MG,h=W.h[j*F+i],dx=(hi(i+1,j)-hi(i-1,j))*RS/2,dz=(hi(i,j+1)-hi(i,j-1))*RS/2,L=Math.hypot(dx,1,dz);
-    p.setXYZ(k,x,h,z);n.setXYZ(k,-dx/L,1/L,-dz/L);const w=h<-2.3?lin('#5f7f6a'):terrainColor(x,z,h,Math.hypot(dx,dz));let f=1;const tx=Math.floor(x),tz=Math.floor(z);if(inb(tx,tz)&&W.tree[ix(tx,tz)])f=.8;q.setXYZ(k,w[0]*f,w[1]*f,w[2]*f)}
-  p.needsUpdate=n.needsUpdate=q.needsUpdate=true}}
+    p.setXYZ(k,x,h,z);n.setXYZ(k,-dx/L,1/L,-dz/L);suolo(x,z,h,Math.hypot(dx,dz),GR,DP);q.setXYZ(k,suC[0],suC[1],suC[2]);const e=k*4;aS[e]=suW[0]*255;aS[e+1]=suW[1]*255;aS[e+2]=suW[2]*255;aS[e+3]=suW[3]*255;aT[e]=suS[0]*255;aT[e+1]=suS[1]*255;aT[e+2]=suS[2]*255;aT[e+3]=suW[4]*255}
+  p.needsUpdate=n.needsUpdate=q.needsUpdate=g.attributes.aS.needsUpdate=g.attributes.aT.needsUpdate=true}}
 function flatten(x,z,w,d){let s=0,n=0;for(let j=0;j<=d*2;j++)for(let i=0;i<=w*2;i++){s+=hAt(x+i/2,z+j/2);n++}const h=Math.max(.3,s/n),i0=(x+MG)*RS,j0=(z+MG)*RS;for(let j=j0;j<=j0+d*RS;j++)for(let i=i0;i<=i0+w*RS;i++)W.h[j*F+i]=h;paintTerrain(i0-2,j0-2,i0+w*RS+2,j0+d*RS+2);if(h<(G3.big?.34:.45))G3.hDirty=1;return h}
 // bacino davanti ad approdi e pontili: la spiaggia viene scavata, così il molo sta sempre nell'acqua
 function dredge(x,z,w,r,len,wide){const[a,c]=dirV[r],cx=x+w/2,cz=z+w/2,e=w/2,i0=Math.max(0,Math.floor((cx-len-e-2+MG)*RS)),i1=Math.min(F-1,Math.ceil((cx+len+e+2+MG)*RS)),j0=Math.max(0,Math.floor((cz-len-e-2+MG)*RS)),j1=Math.min(F-1,Math.ceil((cz+len+e+2+MG)*RS));
@@ -87,8 +83,8 @@ function dredge(x,z,w,r,len,wide){const[a,c]=dirV[r],cx=x+w/2,cz=z+w/2,e=w/2,i0=
   for(let Z=Math.floor(j0/RS-MG);Z<=j1/RS-MG;Z++)for(let X=Math.floor(i0/RS-MG);X<=i1/RS-MG;X++){if(!inb(X,Z)||!inb(X+1,Z+1))continue;const q=ix(X,Z);if(W.T[q]===0||W.occ[q]||W.road[q])continue;const m=(hAt(X,Z)+hAt(X+1,Z)+hAt(X,Z+1)+hAt(X+1,Z+1))/4;if(m<.06){clearTile(q);W.T[q]=0;W.isl[q]=W.isl[q]}}if(BIG())seaPatch(Math.floor(i0/RS-MG)-1,Math.floor(j0/RS-MG)-1,Math.ceil(i1/RS-MG)+1,Math.ceil(j1/RS-MG)+1);else{W.dv++;W.bv++}
   paintTerrain(i0,j0,i1,j1);G3.hDirty=1}
 // il terreno e gli alberi di un blocco nascono solo quando il blocco entra in vista
-function chunkTerr(c){const sc=G3.sc;    const g=new THREE.BufferGeometry(),n=CV*CV;for(const[a,s]of[['position',3],['normal',3],['color',3]])g.setAttribute(a,new THREE.BufferAttribute(new Float32Array(n*s),s));g.setAttribute('aM',new THREE.BufferAttribute(new Float32Array(n).fill(11),1));g.setIndex(G3.tidx);
-    c.terr=new THREE.Mesh(g,mat3);c.terr.receiveShadow=true;g.boundingSphere=new THREE.Sphere(c.s.center,CH*.8);sc.add(c.terr)}
+function chunkTerr(c){const sc=G3.sc;    const g=new THREE.BufferGeometry(),n=CV*CV;for(const[a,s]of[['position',3],['normal',3],['color',3]])g.setAttribute(a,new THREE.BufferAttribute(new Float32Array(n*s),s));g.setAttribute('aM',new THREE.BufferAttribute(new Float32Array(n).fill(11),1));for(const a of['aS','aT'])g.setAttribute(a,new THREE.BufferAttribute(new Uint8Array(n*4),4,true));g.setIndex(G3.tidx);
+    c.terr=new THREE.Mesh(g,matTerr);c.terr.receiveShadow=true;g.boundingSphere=new THREE.Sphere(c.s.center,CH*.8);sc.add(c.terr)}
 const tcol=new THREE.Color();
 function chunkTree(c){const sc=G3.sc;c.tr=1;for(let k=0;k<NK;k++){const L=c.p[k];if(!L.length)continue;const m=new THREE.InstancedMesh(G3.tgeo[k],mat3,L.length);L.forEach((t,i)=>{dm.position.set(t[0],t[1],t[2]);dm.rotation.set(0,hsh(i,k)*6.28,0);dm.scale.setScalar(t[3]||0);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);const v=.84+.3*hsh(t[0],t[2]),w=.93+.14*hsh(t[2],i);m.setColorAt(i,tcol.setRGB(v*w,v,v*(1.86-w-.0)*.98))});m.castShadow=m.receiveShadow=k!==3;m.frustumCulled=false;c.m[k]=m;sc.add(m)}}
 function chunkMake(c){G3.lst?.(c);chunkTerr(c);const o=MG*RS,a=c.cx*CH*RS+o,b=c.cz*CH*RS+o;paintTerrain(a+1,b+1,a+CV-2,b+CV-2,c);chunkTree(c);for(const f of S?.fell||[])if(f.e[3]===c.id&&tm(f.t)?.includes(f.e))setTree(f.e,0)}
