@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.22.0';
+const VER = '0.23.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -45,7 +45,7 @@ const CATS = [
   ['art',"Workshops",'weaver',['sheep','weaver','tailor','apiary','chandler','scriptorium','goldsmith','artshop']],
   ['sal',"Health and leisure",'infirmary',['doctor','dentist','infirmary','bath','tavern','arena']],
   ['sap',"Faith and learning",'chapel',['chapel','school','academy']],
-  ['mil',"Walls and towers",'tower',['wall','gate','tower','beacon','ballista','bastion','battery']],
+  ['mil',"Walls and towers",'tower',['fortezza','wall','gate','tower','beacon','ballista','bastion','battery']],
   ["in","Traps",'fossa',['stakes','fossa','tagliola','pece','mina','calderone']],
   ['arm',"Army",'barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
@@ -125,6 +125,7 @@ const B = {
   pece:{n:"Pitch pool",c:'mil',trap:1,lv:["Pitch pool","Pitch and sulphur","Greek fire"],d:"It catches fire at the first step and burns anyone crossing it for a few seconds. Best where enemies pass in groups.",s:[1,1],k:{g:30,wood:6,coal:2},hp:[120,180,260],line:1,ups:[{g:40,coal:3},{g:80,coal:4,powder:1}],tr:[10,15,22]},
   mina:{n:"Powder mine",c:'mil',trap:1,lv:["Powder mine","Heavy mine","Mine chamber"],d:"A buried powder keg: it explodes under the first enemy and catches those nearby. It works only once.",s:[1,1],k:{g:60,planks:2,powder:2},hp:[100,140,180],line:1,ups:[{g:60,powder:1},{g:110,powder:2}],tr:[95,145,215]},
   calderone:{n:"Oil cauldron",c:'mil',d:"Mounted on a stone wall section or a gate: it pours boiling oil on attackers. Tap the wall where you want it.",s:[1,1],k:{g:70,stone:4,iron:2},hp:[100],line:1},
+  fortezza:{n:"Fortress",c:'mil',max:2,lv:["Fortified outpost","Border stronghold","Bastion fort"],d:"Border garrison: widens the land you can build on and shoots at approaching enemies. You may have two for each castle level.",s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
   beacon:{n:"Lookout tower",c:'mil',lv:["Lookout tower","Signal tower","Watch beacon"],d:"Spots the enemy much sooner: 60 seconds of extra warning, plus 20 per level.",s:[1,1],k:{g:90,planks:12,stone:2},w:1,u:3,hp:[300,600,1000],act:'mil'},
   ballista:{n:"Ballista",c:'mil',lv:["Ballista","Heavy ballista","Twin scorpion"],d:"One great bolt every few seconds: slow, but it skewers the biggest enemies from afar.",s:[2,2],k:{g:220,planks:16,wood:10,iron:2},w:2,u:6,hp:[420,800,1300],rng:[9,10,11],dmg:[38,58,84],rate:2.8,act:'mil'},
   bastion:{n:"Bastion",c:'mil',lv:["Bastion","Angled bastion","Star fort","Citadel"],d:"Squat, broad and packed with arquebusiers: it fires constantly and holds for a long time.",s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600,8400],rng:[6.5,7.5,8.5,9.5],dmg:[11,16,23,32],rate:.5,act:'mil'},
@@ -153,7 +154,7 @@ function upCost(t, l) { // costo per passare dal livello l a l+1
 // sblocchi: [livello del castello, edifici che devono già esistere]
 const REQ = {
   hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
-  sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],granaio:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],cimitero:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
+  sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],granaio:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],fortezza:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],cimitero:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],

@@ -29,7 +29,7 @@ function funTick(dt){if(!S.fun)S.fun=[];for(let i=S.fun.length;i--;){const f=S.f
   else if(trek(f,f.gx,f.gz,f.D,dt,f.l?1.05:.95)||f.t>110){S.fun.splice(i,1);const D=defS(),k=D.indexOf(f.q);if(k>=0)D.splice(k,1);tombS()[b.id]=tombe(b)+1;if(tombe(b)>=TOMBE[b.l]-.5)avvisa('p','Il cimitero è pieno. Fallo evolvere o costruiscine un altro.','bad',bcx(b),bcz(b))}}}
 {const V0=vitaTick;vitaTick=function(dt){V0(dt);if(S.founded)funTick(dt)};const B0=borgoSec;borgoSec=function(){B0();if(!S.fun)S.fun=[];etaSec()}}
 // ---- figure
-UM.becchino=g=>man(g,{c:'#26242b',arm:'#26242b',skirt:1,h:'hood',hc:'#1d1b21',belt:'#d8cba8',boot:'#2a2018'});UM.m_cimitero=UM.becchino;
+UM.becchino=g=>man(g,{c:'#26242b',arm:'#26242b',skirt:1,h:'hood',hc:'#1d1b21',belt:'#d8cba8',boot:'#2a2018'});UM.m_cimitero=UM.becchino;UM.m_fortezza=UM.m_tower;
 UM.frate=g=>man(g,{c:'#6b5138',arm:'#6b5138',skirt:1,belt:'#e6dcc0',hair:'#7a6a58',boot:'#4a3524',extra:g=>{g.box(0,.5,.14,.018,.3,.018,P.gd);g.box(0,.68,.14,.11,.018,.018,P.gd)}});
 UM.dolente=g=>man(g,{c:'#38343f',arm:'#38343f',skirt:1,h:'veil',hc:'#23202a',boot:'#2a2018'});
 UM.vecchio=g=>man(g,{c:'#6f6a5c',arm:'#6f6a5c',skirt:1,hair:'#e6e1d6',beard:'#e6e1d6',long:1,boot:'#4a3524',extra:g=>g.seg([.15,.02,.1],[.13,.42,.08],.012,.014,P.wd2,3,5)});
