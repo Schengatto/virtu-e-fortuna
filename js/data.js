@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.11.0';
+const VER = '0.12.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -39,15 +39,15 @@ const CATS = [
   ['via','Strade e scali','port',['road','paved','bridge','store','port','outpost']],
   ['cibo','Cibo e vino','bakery',['fisher','hunter','farm','mill','bakery','dairy','hopfarm','brewery','vineyard','winery']],
   ['mat','Legno e mattoni','sawmill',['lumber','sawmill','quarry','claypit','kiln','glassworks']],
-  ['min','Miniere e metalli','smelter',['coalmine','ironmine','smelter','toolmaker','saltmine','goldmine']],
+  ['min','Miniere e metalli','smelter',['charcoal','coalmine','ironmine','smelter','toolmaker','saltmine','goldmine']],
   ['art','Botteghe','weaver',['sheep','weaver','tailor','apiary','chandler','scriptorium','goldsmith','artshop']],
   ['sal','Salute e svago','infirmary',['doctor','dentist','infirmary','bath','tavern','arena']],
   ['sap','Fede e sapere','chapel',['chapel','school','academy']],
   ['mil','Mura e castello','tower',['castle','wall','gate','stakes','tower','beacon','ballista','bastion','battery','pompieri']],
   ['arm','Esercito','barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
-  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca di pietra','Castello ducale'],d:'Il cuore del borgo. Raccoglie le merci, tira frecce sugli assalitori e addestra la milizia. Custodisce il tesoro: tutti i nemici puntano qui. Se cade, la partita è persa.',s:[5,5],hp:[3600,7000,12000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5],dmg:[9,14,20],rate:1.1,
-    ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20}]},
+  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca di pietra','Castello ducale','Fortezza del principe'],d:'Il cuore del borgo. Raccoglie le merci, tira frecce sugli assalitori e addestra la milizia. Custodisce il tesoro: tutti i nemici puntano qui. Se cade, la partita è persa.',s:[5,5],hp:[3600,7000,12000,18000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5,10.5],dmg:[9,14,20,28],rate:1.1,
+    ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20},{g:9000,stone:260,bricks:160,tools:80,iron:60,powder:20}]},
   hall:{n:'Municipio',c:'casa',uniq:1,lv:['Casa comune','Palazzo del Podestà','Palazzo del Popolo','Palazzo della Signoria','Palazzo Ducale'],d:'L’edificio cardine del borgo: il suo livello decide quali edifici puoi costruire e fino a che livello puoi farli evolvere.',s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
   road:{n:'Strada sterrata',c:'casa',d:'Collega ogni edificio al porto, al castello o a un magazzino. Trascina per tracciarla.',s:[1,1],k:{g:1},line:1},
@@ -55,54 +55,55 @@ const B = {
   bridge:{n:'Ponte',c:'casa',d:'Scavalca i fiumi. Trascina da una riva all’altra: sull’acqua nasce il ponte, sulla terra la strada. Con la strada lastricata diventa di pietra.',s:[1,1],k:{g:8,planks:3},line:1},
   house:{n:'Casa',c:'casa',lv:['Casa di contadini','Casa di artigiani','Casa di mercanti','Palazzo patrizio'],d:'Dà un tetto agli abitanti. Quando i bisogni sono soddisfatti puoi farla evolvere fino a palazzo.',s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
-  store:{n:'Magazzino',c:'casa',lv:['Magazzino','Granaio fortificato','Fondaco'],d:'Punto di raccolta: aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a miniere e campi lontani.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900]},
-  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno.',s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000]},
+  store:{n:'Magazzino',c:'casa',lv:['Magazzino','Granaio fortificato','Fondaco','Gran fondaco'],d:'Punto di raccolta: aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a miniere e campi lontani.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
+  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco','Porto dell’arsenale'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno.',s:[3,3],k:{g:300,planks:20,stone:10,tools:6},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
 
   outpost:{n:'Avamposto',c:'casa',lv:['Avamposto','Scalo','Colonia'],d:'Fonda una colonia su un’altra terra. La nave parte dal tuo porto con uomini e materiali; poi un cargo riporta a casa le merci raccolte.',s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
 
-  fisher:{n:'Pescatore',c:'cibo',lv:['Capanno del pescatore','Casa dei pescatori','Pescheria'],d:'Le barche escono in mare e tornano con il pescato, in ogni stagione.',s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
+  fisher:{n:'Pescatore',c:'cibo',lv:['Capanno del pescatore','Casa dei pescatori','Pescheria','Tonnara'],d:'Le barche escono in mare e tornano con il pescato, in ogni stagione.',s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
   hunter:{n:'Cacciatore',c:'cibo',lv:['Capanno di caccia','Casa di caccia','Riserva di caccia'],d:'Selvaggina e pelli. I cacciatori inseguono i cervi nei boschi vicini.',s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
-  farm:{n:'Fattoria',c:'cibo',lv:['Campi','Fattoria','Grande podere'],d:'Coltiva la terra: grano, ortaggi, olivi, agrumi, canapa o zafferano. La coltura si sceglie dopo averla costruita.',s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
-  mill:{n:'Mulino',c:'cibo',lv:['Mulino a vento','Mulino grande','Mulino dei maestri'],d:'Macina il grano in farina.',s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
-  bakery:{n:'Forno',c:'cibo',lv:['Forno','Panetteria','Forno di corte'],d:'Pane fresco: il cibo più efficiente per un borgo che cresce.',s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
-  dairy:{n:'Caseificio',c:'cibo',lv:['Pascolo','Caseificio','Cascina'],d:'Mucche al pascolo: formaggio e un po’ di pelli.',s:[4,3],k:{g:160,planks:8,tools:3},w:3,u:6,o:{cheese:1,hides:.35},t:11,},
+  farm:{n:'Fattoria',c:'cibo',lv:['Campi','Fattoria','Grande podere','Tenuta modello'],d:'Coltiva la terra: grano, ortaggi, olivi, agrumi, canapa o zafferano. La coltura si sceglie dopo averla costruita.',s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
+  mill:{n:'Mulino',c:'cibo',lv:['Mulino a vento','Mulino grande','Mulino dei maestri','Mulini a doppia ruota'],d:'Macina il grano in farina.',s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
+  bakery:{n:'Forno',c:'cibo',lv:['Forno','Panetteria','Forno di corte','Forni pubblici'],d:'Pane fresco: il cibo più efficiente per un borgo che cresce.',s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
+  dairy:{n:'Caseificio',c:'cibo',lv:['Pascolo','Caseificio','Cascina','Gran cascina'],d:'Mucche al pascolo: formaggio e un po’ di pelli.',s:[4,3],k:{g:160,planks:8,tools:3},w:3,u:6,o:{cheese:1,hides:.35},t:11,},
   saltmine:{n:'Salina',c:'cibo',lv:['Cava di sale','Salina','Salina reale'],d:'Il sale conserva i cibi degli artigiani. Va su un giacimento di sale.',s:[3,3],k:{g:140,planks:8,tools:4},w:3,u:6,o:{salt:1},t:10,site:'salt',},
   hopfarm:{n:'Luppoleto',c:'cibo',lv:['Luppoleto','Luppoleto a filari','Grande luppoleto'],d:'Luppolo per i birrai.',s:[3,3],k:{g:100,planks:5,tools:2},w:2,u:4,o:{hops:1},t:11,sea:1,},
-  brewery:{n:'Birrificio',c:'cibo',lv:['Birrificio','Casa della birra','Birrificio di corte'],d:'Luppolo e grano diventano birra.',s:[2,2],k:{g:140,planks:6,bricks:6,tools:2},w:2,u:6,i:{hops:1,grain:.5},o:{beer:1.5},t:11,},
+  brewery:{n:'Birrificio',c:'cibo',lv:['Birrificio','Casa della birra','Birrificio di corte','Gran birrificio'],d:'Luppolo e grano diventano birra.',s:[2,2],k:{g:140,planks:6,bricks:6,tools:2},w:2,u:6,i:{hops:1,grain:.5},o:{beer:1.5},t:11,},
   vineyard:{n:'Vigneto',c:'cibo',lv:['Vigneto','Vigna a terrazze','Tenuta'],d:'Uva per il vino dei mercanti.',s:[4,3],k:{g:180,planks:6,tools:4},w:3,u:6,o:{grapes:1.3},t:12,sea:1,},
-  winery:{n:'Cantina',c:'cibo',lv:['Cantina','Cantina a volte','Cantina ducale'],d:'Pigia l’uva e riempie le botti.',s:[2,2],k:{g:220,planks:6,bricks:8,tools:4},w:2,u:8,i:{grapes:1},o:{wine:1},t:10,},
+  winery:{n:'Cantina',c:'cibo',lv:['Cantina','Cantina a volte','Cantina ducale','Cantina reale'],d:'Pigia l’uva e riempie le botti.',s:[2,2],k:{g:220,planks:6,bricks:8,tools:4},w:2,u:8,i:{grapes:1},o:{wine:1},t:10,},
 
-  lumber:{n:'Boscaiolo',c:'mat',lv:['Capanno del boscaiolo','Casa dei boscaioli','Segheria forestale'],d:'Legname da costruzione e da ardere. I boscaioli escono, abbattono gli alberi uno a uno e li riportano: il bosco ricresce in circa 4 minuti.',s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
-  sawmill:{n:'Segheria',c:'mat',lv:['Segheria','Segheria ad acqua','Falegnameria'],d:'Taglia i tronchi in assi.',s:[2,2],k:{g:70,wood:6,tools:1},w:2,u:3,i:{wood:1},o:{planks:1.25},t:7},
-  quarry:{n:'Cava di pietra',c:'mat',lv:['Cava','Cava a gradoni','Cava dei maestri'],d:'Pietra per mura, chiese e palazzi. Va su un giacimento di pietra.',s:[3,3],k:{g:100,planks:8,tools:3},w:4,u:5,o:{stone:1},t:8,site:'stone'},
+  lumber:{n:'Boscaiolo',c:'mat',lv:['Capanno del boscaiolo','Casa dei boscaioli','Segheria forestale','Compagnia dei legnami'],d:'Legname da costruzione e da ardere. I boscaioli escono, abbattono gli alberi uno a uno e li riportano: il bosco ricresce in circa 4 minuti.',s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
+  sawmill:{n:'Segheria',c:'mat',lv:['Segheria','Segheria ad acqua','Falegnameria','Segheria dell’arsenale'],d:'Taglia i tronchi in assi.',s:[2,2],k:{g:70,wood:6,tools:1},w:2,u:3,i:{wood:1},o:{planks:1.25},t:7},
+  quarry:{n:'Cava di pietra',c:'mat',lv:['Cava','Cava a gradoni','Cava dei maestri','Cava di marmo'],d:'Pietra per mura, chiese e palazzi. Va su un giacimento di pietra.',s:[3,3],k:{g:100,planks:8,tools:3},w:4,u:5,o:{stone:1},t:8,site:'stone'},
   claypit:{n:'Cava d’argilla',c:'mat',lv:['Cava d’argilla','Cava profonda','Grande cava'],d:'Argilla per i mattoni. Va su un giacimento d’argilla.',s:[3,3],k:{g:70,planks:5,tools:1},w:2,u:3,o:{clay:1},t:7,site:'clay'},
-  kiln:{n:'Fornace',c:'mat',lv:['Fornace','Fornace doppia','Mattonificio'],d:'Cuoce l’argilla in mattoni.',s:[2,2],k:{g:90,planks:4,stone:6},w:3,u:4,i:{clay:1,wood:.4},o:{bricks:1.2},t:8},
-  glassworks:{n:'Vetreria',c:'mat',lv:['Vetreria','Bottega dei vetrai','Vetreria d’arte'],d:'Fonde sabbia di cava in vetro.',s:[3,2],k:{g:300,bricks:14,stone:8,tools:8},w:3,u:9,i:{stone:.5,coal:.6},o:{glass:1},t:12,},
+  kiln:{n:'Fornace',c:'mat',lv:['Fornace','Fornace doppia','Mattonificio','Fornace dei maestri'],d:'Cuoce l’argilla in mattoni.',s:[2,2],k:{g:90,planks:4,stone:6},w:3,u:4,i:{clay:1,wood:.4},o:{bricks:1.2},t:8},
+  glassworks:{n:'Vetreria',c:'mat',lv:['Vetreria','Bottega dei vetrai','Vetreria d’arte','Vetreria muranese'],d:'Fonde sabbia di cava in vetro.',s:[3,2],k:{g:300,bricks:14,stone:8,tools:8},w:3,u:9,i:{stone:.5,coal:.6},o:{glass:1},t:12,},
 
-  coalmine:{n:'Miniera di carbone',c:'min',lv:['Pozzo di carbone','Miniera di carbone','Miniera profonda'],d:'Combustibile per fucine e vetrerie.',s:[3,3],k:{g:160,planks:10,tools:4},w:4,u:7,o:{coal:1},t:9,site:'coal',},
-  ironmine:{n:'Miniera di ferro',c:'min',lv:['Pozzo di ferro','Miniera di ferro','Miniera profonda'],d:'Minerale da fondere.',s:[3,3],k:{g:180,planks:10,tools:4},w:4,u:7,o:{ore:1},t:9,site:'ore',},
-  smelter:{n:'Fonderia',c:'min',lv:['Bassofuoco','Fonderia','Altoforno'],d:'Minerale e carbone diventano ferro.',s:[2,2],k:{g:180,bricks:8,stone:8,tools:3},w:3,u:7,i:{ore:1,coal:.5},o:{iron:1},t:9,},
-  toolmaker:{n:'Fabbro',c:'min',lv:['Fabbro','Bottega del fabbro','Mastro fabbro'],d:'Attrezzi per costruire ed evolvere gli edifici.',s:[2,2],k:{g:140,planks:4,bricks:6,stone:4},w:2,u:5,i:{iron:.5,wood:.5},o:{tools:1},t:10,},
+  charcoal:{n:'Carbonaia',c:'min',lv:['Carbonaia','Carbonaia doppia','Forni da carbone'],d:'Il legname brucia piano sotto la terra e diventa carbone. Va bene dove non ci sono vene di carbone, ma consuma molti alberi.',s:[2,2],k:{g:110,planks:4,stone:6,tools:2},w:2,u:4,i:{wood:2},o:{coal:1},t:11},
+  coalmine:{n:'Miniera di carbone',c:'min',lv:['Pozzo di carbone','Miniera di carbone','Miniera profonda','Miniera con argani'],d:'Combustibile per fucine e vetrerie.',s:[3,3],k:{g:160,planks:10,tools:4},w:4,u:7,o:{coal:1},t:9,site:'coal',},
+  ironmine:{n:'Miniera di ferro',c:'min',lv:['Pozzo di ferro','Miniera di ferro','Miniera profonda','Miniera con argani'],d:'Minerale da fondere.',s:[3,3],k:{g:180,planks:10,tools:4},w:4,u:7,o:{ore:1},t:9,site:'ore',},
+  smelter:{n:'Fonderia',c:'min',lv:['Bassofuoco','Fonderia','Altoforno','Ferriera ducale'],d:'Minerale e carbone diventano ferro.',s:[2,2],k:{g:180,bricks:8,stone:8,tools:3},w:3,u:7,i:{ore:1,coal:.5},o:{iron:1},t:9,},
+  toolmaker:{n:'Fabbro',c:'min',lv:['Fabbro','Bottega del fabbro','Mastro fabbro','Officina ducale'],d:'Attrezzi per costruire ed evolvere gli edifici.',s:[2,2],k:{g:140,planks:4,bricks:6,stone:4},w:2,u:5,i:{iron:.5,wood:.5},o:{tools:1},t:10,},
   goldmine:{n:'Miniera d’oro',c:'min',lv:['Filone d’oro','Miniera d’oro','Miniera reale'],d:'Oro per gli orafi. Raro e ambito dai nemici.',s:[3,3],k:{g:600,planks:20,tools:12,stone:10},w:5,u:14,o:{gold:1},t:15,site:'gold',},
 
   sheep:{n:'Ovile',c:'art',lv:['Ovile','Fattoria delle pecore','Grande ovile'],d:'Lana per i tessitori.',s:[3,3],k:{g:90,planks:5},w:2,u:3,o:{wool:1},t:10,},
-  weaver:{n:'Tessitore',c:'art',lv:['Tessitore','Bottega dei telai','Drapperia'],d:'Lana in tessuti.',s:[2,2],k:{g:120,planks:5,bricks:4},w:2,u:5,i:{wool:1},o:{cloth:1},t:10,},
+  weaver:{n:'Tessitore',c:'art',lv:['Tessitore','Bottega dei telai','Drapperia','Arte della lana'],d:'Lana in tessuti.',s:[2,2],k:{g:120,planks:5,bricks:4},w:2,u:5,i:{wool:1},o:{cloth:1},t:10,},
   tailor:{n:'Sartoria',c:'art',lv:['Sartoria','Sartoria fine','Atelier di corte'],d:'Vesti eleganti da tessuti e pelli.',s:[2,2],k:{g:240,planks:6,bricks:8,tools:4},w:3,u:8,i:{cloth:1,hides:.5},o:{clothes:1},t:12,},
   apiary:{n:'Apiario',c:'art',lv:['Apiario','Apiario grande','Giardino delle api'],d:'Cera per le candele.',s:[2,2],k:{g:100,planks:5},w:1,u:3,o:{wax:1},t:13,sea:1,},
   chandler:{n:'Candelaio',c:'art',lv:['Candelaio','Cereria','Cereria reale'],d:'Candele per case, scuole e scriptoria.',s:[2,2],k:{g:180,planks:4,bricks:6,tools:3},w:2,u:6,i:{wax:1},o:{candles:1},t:11,},
   scriptorium:{n:'Scriptorium',c:'art',lv:['Scriptorium','Stamperia','Stamperia aldina'],d:'Dai copisti ai torchi: pelli e candele diventano libri. Produce anche punti sapere.',s:[3,2],k:{g:500,bricks:16,stone:12,glass:6,tools:8},w:3,u:12,i:{hides:1,candles:.4},o:{books:1},t:15,},
-  goldsmith:{n:'Orafo',c:'art',lv:['Orafo','Bottega orafa','Gioielliere di corte'],d:'Gioielli per i nobili.',s:[2,2],k:{g:500,bricks:12,glass:6,tools:8},w:2,u:12,i:{gold:1,coal:.3},o:{jewels:1},t:14,},
+  goldsmith:{n:'Orafo',c:'art',lv:['Orafo','Bottega orafa','Gioielliere di corte','Bottega dei maestri orafi'],d:'Gioielli per i nobili.',s:[2,2],k:{g:500,bricks:12,glass:6,tools:8},w:2,u:12,i:{gold:1,coal:.3},o:{jewels:1},t:14,},
 
   artshop:{n:'Bottega d’arte',c:'art',lv:['Bottega d’arte','Bottega del maestro','Scuola d’arte'],d:'Marmo, tela e pigmenti diventano statue e dipinti per i nobili.',s:[2,2],k:{g:450,bricks:14,stone:10,glass:4},w:3,u:11,i:{stone:.6,cloth:.4},o:{art:.8},t:18},
-  bank:{n:'Banco',c:'serv',uniq:1,lv:['Banco dei cambi','Banco di famiglia','Gran banco'],d:'Presta e cambia monete: rende ogni minuto in base agli abitanti. Se ne può avere uno solo.',s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900]},
-  academy:{n:'Accademia',c:'serv',uniq:1,lv:['Accademia','Accademia platonica','Accademia dei Lincei'],d:'Filosofi, medici e ingegneri a confronto: molti punti sapere. Se ne può avere una sola.',s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200]},
-  market:{n:'Mercato',c:'serv',lv:['Piazza del mercato','Mercato coperto','Loggia dei mercanti'],d:'Ogni casa deve avere un mercato nei dintorni. Allarga anche il territorio su cui puoi costruire: mettilo vicino al confine per espanderti.',s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
+  bank:{n:'Banco',c:'serv',uniq:1,lv:['Banco dei cambi','Banco di famiglia','Gran banco','Banco di San Giorgio'],d:'Presta e cambia monete: rende ogni minuto in base agli abitanti. Se ne può avere uno solo.',s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900,1350]},
+  academy:{n:'Accademia',c:'serv',uniq:1,lv:['Accademia','Accademia platonica','Accademia dei Lincei','Accademia universale'],d:'Filosofi, medici e ingegneri a confronto: molti punti sapere. Se ne può avere una sola.',s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200,1800]},
+  market:{n:'Mercato',c:'serv',lv:['Piazza del mercato','Mercato coperto','Loggia dei mercanti','Gran loggia'],d:'Ogni casa deve avere un mercato nei dintorni. Allarga anche il territorio su cui puoi costruire: mettilo vicino al confine per espanderti.',s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
   well:{n:'Pozzo',c:'serv',lv:['Pozzo','Fontana','Fontana monumentale'],d:'Acqua pulita: spegne gli incendi nei dintorni e rende più felici le case vicine.',s:[1,1],k:{g:40,stone:4},u:1,sv:'well',r:6},
   chapel:{n:'Cappella',c:'serv',lv:['Cappella','Basilica','Cattedrale con cupola'],d:'La fede del borgo. Gli artigiani vogliono una cappella, i mercanti una basilica, i nobili una cattedrale.',s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
     ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
   tavern:{n:'Taverna',c:'serv',lv:['Taverna','Locanda','Gran locanda'],d:'Birra, musica e pettegolezzi per gli artigiani.',s:[2,2],k:{g:140,planks:8,bricks:4},w:2,u:6,sv:'tavern',r:9,},
-  infirmary:{n:'Infermeria',c:'serv',lv:['Erborista','Infermeria','Ospedale'],d:'Limita le pestilenze e cura i soldati feriti nei dintorni.',s:[2,2],k:{g:180,planks:6,bricks:8},w:2,u:7,sv:'infirmary',r:11,},
-  school:{n:'Scuola',c:'serv',lv:['Scuola d’abaco','Collegio','Studio universitario'],d:'Produce i punti sapere da spendere nell’albero dei saperi. I mercanti la vogliono vicino a casa.',s:[3,2],k:{g:180,planks:12,stone:8,tools:2},w:2,u:6,sv:'school',r:10,},
+  infirmary:{n:'Infermeria',c:'serv',lv:['Erborista','Infermeria','Ospedale','Ospedale maggiore'],d:'Limita le pestilenze e cura i soldati feriti nei dintorni.',s:[2,2],k:{g:180,planks:6,bricks:8},w:2,u:7,sv:'infirmary',r:11,},
+  school:{n:'Scuola',c:'serv',lv:['Scuola d’abaco','Collegio','Studio universitario','Università'],d:'Produce i punti sapere da spendere nell’albero dei saperi. I mercanti la vogliono vicino a casa.',s:[3,2],k:{g:180,planks:12,stone:8,tools:2},w:2,u:6,sv:'school',r:10,},
   bath:{n:'Bagno pubblico',c:'serv',lv:['Bagno pubblico','Terme','Terme ducali'],d:'Acqua calda e buona compagnia per i mercanti.',s:[2,2],k:{g:300,bricks:14,stone:10,tools:4},w:2,u:9,sv:'bath',r:9,},
   garden:{n:'Giardino',c:'serv',lv:['Giardino','Giardino all’italiana','Giardino delle fontane'],d:'Verde, siepi e statue: rende più gradita la zona, così le case possono evolvere anche vicino alle botteghe.',s:[2,2],k:{g:60,planks:2,stone:2},u:2,r:8},
   gabella:{n:'Casa del gabelliere',c:'serv',lv:['Gabella','Esattoria','Camera dei conti'],d:'Gli esattori passano di casa in casa a riscuotere. Senza di loro una parte delle tasse non arriva mai in cassa.',s:[2,2],k:{g:140,planks:8,stone:6},w:1,u:3,r:20,act:'serv'},
@@ -110,47 +111,49 @@ const B = {
   dentist:{n:'Cavadenti',c:'serv',lv:['Barbiere cavadenti','Cerusico','Maestro cerusico'],d:'Denti, salassi e piccole ferite: aiuta a guarire e tiene su il morale.',s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
   arena:{n:'Campo del palio',c:'serv',lv:['Campo del palio','Lizza','Teatro all’antica'],d:'Palii, giostre e commedie per i nobili.',s:[4,4],k:{g:900,planks:40,stone:24,cloth:12,tools:12},w:4,u:20,sv:'arena',r:13,},
 
-  wall:{n:'Mura',c:'mil',lv:['Palizzata','Mura di pietra','Mura bastionate'],d:'Trascina per tracciare la cinta. Dove incrocia una strada nasce una porta.',s:[1,1],k:{g:5,wood:2},hp:[260,800,1500],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1}]},
-  gate:{n:'Porta',c:'mil',lv:['Porta di legno','Porta ferrata','Barbacane'],d:'Lascia passare i tuoi e ferma i nemici. Si mette su una strada.',s:[1,1],k:{g:30,wood:6,planks:4},hp:[320,900,1700],ups:[{g:60,stone:10,tools:2},{g:120,stone:14,iron:4}]},
-  tower:{n:'Torre',c:'mil',lv:['Torretta di legno','Torre di pietra','Torre con colubrina'],d:'Tira da sola sui nemici che si avvicinano.',s:[1,1],k:{g:80,planks:10,stone:4},w:1,u:4,hp:[380,900,1500],rng:[6.5,7.5,9],dmg:[9,15,28],rate:1.3,ups:[{g:180,stone:16,tools:3},{g:450,stone:20,iron:8,planks:12}]},
+  wall:{n:'Mura',c:'mil',lv:['Palizzata','Mura di pietra','Mura bastionate','Cinta a stella'],d:'Trascina per tracciare la cinta. Dove incrocia una strada nasce una porta.',s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
+  gate:{n:'Porta',c:'mil',lv:['Porta di legno','Porta ferrata','Barbacane','Porta monumentale'],d:'Lascia passare i tuoi e ferma i nemici. Si mette su una strada.',s:[1,1],k:{g:30,wood:6,planks:4},hp:[320,900,1700,2550],ups:[{g:60,stone:10,tools:2},{g:120,stone:14,iron:4},{g:300,stone:24,bricks:14,iron:6}]},
+  tower:{n:'Torre',c:'mil',lv:['Torretta di legno','Torre di pietra','Torre con colubrina','Torrione d’artiglieria'],d:'Tira da sola sui nemici che si avvicinano.',s:[1,1],k:{g:80,planks:10,stone:4},w:1,u:4,hp:[380,900,1500,2250],rng:[6.5,7.5,9,10],dmg:[9,15,28,39],rate:1.3,ups:[{g:180,stone:16,tools:3},{g:450,stone:20,iron:8,planks:12},{g:1100,stone:34,bricks:24,iron:12,powder:4}]},
   stakes:{n:'Cavalli di frisia',c:'mil',lv:['Cavalli di frisia','Palizzata chiodata','Barriera ferrata'],d:'Pali aguzzi da trascinare in linea: rallentano gli assalitori e feriscono chi prova ad abbatterli. Le strade restano libere.',s:[1,1],k:{g:4,wood:2},hp:[170,380,700],line:1,ups:[{g:8,wood:3,tools:1},{g:18,iron:2}]},
   beacon:{n:'Torre di vedetta',c:'mil',lv:['Torre di vedetta','Torre dei segnali','Faro di guardia'],d:'Dall’alto si avvista il nemico molto prima: 60 secondi di anticipo in più, 20 per ogni livello.',s:[1,1],k:{g:90,planks:12,stone:2},w:1,u:3,hp:[300,600,1000],act:'mil'},
   ballista:{n:'Balista',c:'mil',lv:['Balista','Balista pesante','Scorpione doppio'],d:'Un grande dardo ogni pochi secondi: lenta, ma trafigge i nemici più grossi da lontano.',s:[2,2],k:{g:220,planks:16,wood:10,iron:2},w:2,u:6,hp:[420,800,1300],rng:[9,10,11],dmg:[38,58,84],rate:2.8,act:'mil'},
-  bastion:{n:'Bastione',c:'mil',lv:['Bastione','Bastione a punta','Fortezza a stella'],d:'Tozzo, larghissimo e pieno di archibugieri: spara di continuo e regge a lungo.',s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600],rng:[6.5,7.5,8.5],dmg:[11,16,23],rate:.5,act:'mil'},
+  bastion:{n:'Bastione',c:'mil',lv:['Bastione','Bastione a punta','Fortezza a stella','Cittadella'],d:'Tozzo, larghissimo e pieno di archibugieri: spara di continuo e regge a lungo.',s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600,8400],rng:[6.5,7.5,8.5,9.5],dmg:[11,16,23,32],rate:.5,act:'mil'},
   battery:{n:'Batteria di bombarde',c:'mil',lv:['Batteria di bombarde','Batteria di colubrine','Gran batteria'],d:'Bronzo puntato sulla strada del nemico: ogni palla colpisce un gruppo intero.',s:[2,2],k:{g:600,stone:20,iron:10,powder:4,planks:8},w:3,u:13,hp:[600,1000,1600],rng:[9.5,11,12.5],dmg:[34,50,72],rate:3.6,big:1,act:'mil'},
   pompieri:{n:'Guardia del fuoco',c:'mil',lv:['Guardia del fuoco','Posto delle pompe','Compagnia dei pompieri'],d:'Le squadre corrono agli incendi con secchi e pompe. Dove non arrivano pozzi, fiumi o mare, sono l’unico rimedio.',s:[2,2],k:{g:160,planks:10,stone:6,tools:3},w:2,u:5,r:26,act:'serv'},
-  barracks:{n:'Caserma',c:'mil',lv:['Caserma','Piazza d’armi','Accademia militare'],d:'Addestra picchieri; al livello 2 fanti di ventura, al livello 3 uomini d’arme a cavallo.',s:[3,3],k:{g:200,planks:14,stone:6},w:2,u:8,hp:[600,900,1400]},
+  barracks:{n:'Caserma',c:'mil',lv:['Caserma','Piazza d’armi','Accademia militare','Scuola di guerra'],d:'Addestra picchieri; al livello 2 fanti di ventura, al livello 3 uomini d’arme a cavallo.',s:[3,3],k:{g:200,planks:14,stone:6},w:2,u:8,hp:[600,900,1400,2100]},
   archery:{n:'Campo dei tiratori',c:'mil',lv:['Campo dei tiratori','Tiro a segno','Scuola degli archibugieri'],d:'Addestra balestrieri; al livello 2, con la tecnologia giusta, archibugieri.',s:[3,3],k:{g:200,planks:16},w:2,u:7,hp:[450,700,1000]},
   siege:{n:'Fonderia di cannoni',c:'mil',lv:['Fonderia di cannoni','Arsenale','Grande arsenale'],d:'Fonde bombarde di bronzo per spezzare gli eserciti nemici.',s:[3,3],k:{g:500,planks:24,stone:12,tools:10},w:3,u:12,hp:[500,800,1100]},
   bowyer:{n:'Balestraio',c:'mil',lv:['Balestraio','Bottega delle balestre','Mastro balestraio'],d:'Balestre in legno con corde di lana.',s:[2,2],k:{g:120,planks:6},w:2,u:5,i:{wood:1,wool:.3},o:{bows:1},t:12,},
-  weaponsmith:{n:'Spadaio',c:'mil',lv:['Spadaio','Fucina d’armi','Armeria ducale'],d:'Spade per fanti e uomini d’arme.',s:[2,2],k:{g:220,bricks:8,stone:6,tools:4},w:3,u:8,i:{iron:1,coal:.5},o:{weapons:1},t:13,},
+  weaponsmith:{n:'Spadaio',c:'mil',lv:['Spadaio','Fucina d’armi','Armeria ducale','Armeria del principe'],d:'Spade per fanti e uomini d’arme.',s:[2,2],k:{g:220,bricks:8,stone:6,tools:4},w:3,u:8,i:{iron:1,coal:.5},o:{weapons:1},t:13,},
   armorer:{n:'Armaiolo',c:'mil',lv:['Armaiolo','Bottega delle corazze','Mastro corazzaio'],d:'Armature di ferro e cuoio.',s:[2,2],k:{g:280,bricks:10,stone:6,tools:5},w:3,u:9,i:{iron:1,hides:.5},o:{armor:1},t:16,},
   powdermill:{n:'Polveriera',c:'mil',lv:['Polveriera','Mulino da polvere','Polverificio ducale'],d:'Salnitro e carbone macinati ad acqua: polvere per archibugi e cannoni.',s:[2,2],k:{g:320,planks:12,stone:14,tools:5},w:2,u:9,i:{coal:.7,salt:.5},o:{powder:1},t:14},
   stable:{n:'Allevamento di cavalli',c:'mil',lv:['Allevamento','Scuderia','Scuderia reale'],d:'Destrieri da guerra nutriti a grano.',s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
 };
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
 for (const [c,,,L] of CATS) for (const t of L) B[t].c = c;
-const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : 2;
+// edifici con il quarto livello: si apre con il municipio al quinto
+const L4 = new Set(['castle','store','port','market','fisher','farm','mill','bakery','dairy','brewery','winery','lumber','sawmill','quarry','kiln','glassworks','coalmine','ironmine','smelter','toolmaker','weaver','goldsmith','school','academy','infirmary','bank','wall','gate','tower','bastion','barracks','weaponsmith']);
+const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
 function upCost(t, l) { // costo per passare dal livello l a l+1
   const d = B[t]; if (d.ups) return d.ups[l];
   const s = Math.max(1, Math.round(d.s[0] * d.s[1] / 4)), g = d.k.g;
-  return l === 0 ? {g:Math.round(g*1.5), planks:4+2*s, bricks:4+2*s, tools:2} : {g:g*4, stone:8+4*s, tools:4+2*s, glass:2+s};
+  return l === 0 ? {g:Math.round(g*1.5), planks:4+2*s, bricks:4+2*s, tools:2} : l === 1 ? {g:g*4, stone:8+4*s, tools:4+2*s, glass:2+s} : {g:Math.min(6000,Math.round(g*9/10)*10), stone:18+7*s, bricks:12+5*s, tools:8+3*s, glass:5+2*s, iron:4+2*s};
 }
 // sblocchi: [livello del municipio, edifici che devono già esistere]
 const REQ = {
   hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[1,['quarry']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],stakes:[1,['castle']],beacon:[1,['castle']],pompieri:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],saltmine:[2,['port']],
-  coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
+  charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
   goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
 // livello di municipio richiesto per portare un edificio al livello successivo
-const HREQ = {house:[2,3,4],castle:[3,5],chapel:[3,4],wall:[3,4],gate:[3,4],tower:[3,4]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4])[l];
+const HREQ = {house:[2,3,4],castle:[3,5,5],chapel:[3,4],wall:[3,4,5],gate:[3,4,5],tower:[3,4,5]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4,5])[l];
 // requisiti per far crescere il municipio: abitanti ed edifici
 const HALL_UP = [{p:45,b:['market','sawmill','quarry','castle']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
 const RESERVE = {stone:1100,clay:1100,ore:800,coal:900,salt:700,gold:350}; // quantità estraibile prima che la vena si esaurisca
-const LVMUL = [1,1.6,2.4];
+const LVMUL = [1,1.6,2.4,3.4];
 
 const TIERS = [
   {n:'Contadini', cap:8,  wf:.8, tax:1.0, needs:['food'], sv:[['market',0]]},
@@ -161,6 +164,8 @@ const TIERS = [
 // consumo al minuto ogni 100 abitanti
 const USE = {food:12, salt:3, cloth:3, beer:5, clothes:3, wine:4, candles:3, spice:2.4, jewels:1.6, books:1.6, art:1.2};
 
+// paga al minuto di ogni soldato
+const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:5,guard:5,sword:5,strad:7,knight:9,organ:8,cata:8};
 const U = { // truppe: a=sprite, rng=gittata in caselle
   militia:{n:'Miliziano',hp:45,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:'Popolani con la roncola. Pronti subito, deboli.'},
   spear:{n:'Picchiere',hp:75,dmg:8,rng:1.2,sp:1.6,cd:1.1,k:{g:25,wood:3},from:['barracks',0],t:7,vs:'cav',d:'Ferma la cavalleria: danno doppio ai cavalieri.'},

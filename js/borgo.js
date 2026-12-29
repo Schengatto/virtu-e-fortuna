@@ -1,8 +1,8 @@
 // Borgo vivo: nascite, forestieri che arrivano, vittime dei nemici e merci trattate da porto e mercato.
-const SLOTM=[3,5,8],isHub=b=>b.t==='port'||b.t==='market',hubs=()=>S.b.filter(b=>isHub(b)&&b.grow>=1&&(!b.site||b.site.up)).sort((a,b)=>(a.t==='port'?0:1)-(b.t==='port'?0:1));
+const SLOTM=[3,5,8,11],isHub=b=>b.t==='port'||b.t==='market',hubs=()=>S.b.filter(b=>isHub(b)&&b.grow>=1&&(!b.site||b.site.up)).sort((a,b)=>(a.t==='port'?0:1)-(b.t==='port'?0:1));
 const hubGoods=b=>Object.keys(S.trade).filter(r=>RES[r]&&S.trade[r]?.m&&S.trade[r].b===b.id);
-const hubPrice=(b,r,buy)=>{if(b.t==='port')return price(r,buy,b.l+1);const f=TK('lettera')*.08;return buy?RES[r].p*(1-f)*[1.95,1.7,1.5][b.l]:RES[r].p*(1+f)*(1+.1*TK('fiere'))*[.5,.6,.7][b.l]};
-const hubLot=b=>b.t==='port'?[14,22,34][b.l]:[9,15,22][b.l],HUBT=30;
+const hubPrice=(b,r,buy)=>{if(b.t==='port')return price(r,buy,b.l+1);const f=TK('lettera')*.08;return buy?RES[r].p*(1-f)*[1.95,1.7,1.5,1.42][b.l]*(1-EF('compra')):Math.min(price(r,1)*.97,RES[r].p*(1+f)*(1+.1*TK('fiere')+EF('vendi'))*[.5,.6,.7,.76][b.l])};
+const hubLot=b=>b.t==='port'?[14,22,34,48][b.l]:[9,15,22,32][b.l],HUBT=30;
 // ogni merce sta in un solo scalo; le regole delle vecchie partite trovano posto da sole
 function hubFix(){const H=hubs();for(const r in S.trade){const t=S.trade[r];if(!t||!t.m||!RES[r])continue;const b=S.by[t.b];if(b&&!b.dead&&isHub(b)&&S.b.includes(b)&&(r!=='spice'||b.t==='port'))continue;t.b=0;const h=H.find(h=>(r!=='spice'||h.t==='port')&&hubGoods(h).length<SLOTM[h.l]);if(h)t.b=h.id}}
 const wants=(b,r)=>{const t=S.trade[r],q=S.st[r]||0;return t.m===1?q>t.q+.9:q<t.q-.9&&S.gold>60+hubPrice(b,r,1)&&q<capOf()-1};

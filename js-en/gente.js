@@ -80,6 +80,7 @@ const GENTE={
  sawmill:{c:'#c49a5a',arm:'#efe6d0',apron:'#7a5636',hat:zucch('#8a5f3a'),w:'tl',tool:T_.sega,beard:'#5a3a24'},
  quarry:{c:'#9a9488',arm:'#d9a179',leg:'#5a5248',hat:g=>{g.ell(0,.5,-.002,.062,.066,.064,.068,.014,10,'#d8402b')},w:'tl',tool:T_.mazza,beard:'#7a6a5a',big:1.05},
  claypit:{c:'#b06a41',arm:'#d9a179',leg:'#7a4a30',h:'straw',w:'tl',tool:T_.pala},
+ charcoal:{c:'#3a3634',arm:'#8a6a52',apron:'#2a2422',hat:zucch('#4a4038'),w:'tl',tool:T_.pala,sk:'#8a6448',beard:'#1c1614'},
  kiln:{c:'#a4553a',arm:'#d9a179',apron:'#4a2f22',hat:zucch('#5a2a1a'),w:'tl',tool:T_.pala,sk:'#c98a62'},
  glassworks:{c:'#3f8f9a',arm:'#efe6d0',apron:'#5a4632',hat:zucch('#2f6f7a'),w:'tl',tool:T_.canna},
  coalmine:{c:'#4a4a4e',arm:'#8a6a52',leg:'#2f2f33',hat:g=>{g.ball(0,.49,-.004,.066,.05,.066,'#6b4a2e',9,10,4,0,.5);g.ball(0,.52,.055,.012,.014,.01,'#ffc45a',10,6,4)},w:'tl',tool:T_.picco,sk:'#a07a5e'},

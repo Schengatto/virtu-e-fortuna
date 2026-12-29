@@ -27,7 +27,7 @@ function ambTick(dt){for(const e of[...EV()]){if(e.st==='ride'||e.st==='back'){e
 const D0=declare;declare=function(i,by){if(!by||S.dcl?.[i])return D0(i,by);(S.dcl||(S.dcl={}))[i]=1;const go=()=>{D0(i,1);S.dcl[i]=0};if(!ambIn(i,go))S.dcl[i]=0}}
 // ---- nuove mosse
 Object.assign(DLOG,{incite:'Discordia seminata',mediate:'Pace mediata',aid:'Rinforzi chiesti',ftreaty:'Tregua accettata'});
-const incG=()=>Math.round((250+yearsIn()*40)/10)*10,medG=()=>Math.round((180+yearsIn()*30)/10)*10;
+const incG=()=>Math.round((250+yearsIn()*40)*(1-EF('spie'))/10)*10,medG=()=>Math.round((180+yearsIn()*30)/10)*10;
 Object.assign(DIP,{
  incite(i,j){j=+j;const k=copK(i,j),g=incG();if(!vivo(j))return'quel regno non c’è più';if(S.fw[k])return'sono già in guerra';if(S.rel[i]<10)return'serve un rapporto migliore con '+REALMS[i].isl;if(S.gold<g)return'monete insufficienti';S.gold-=outG('dipl',g);S.fr[k]=Math.max(-100,S.fr[k]-34);rel(i,2);if(Math.random()<.4){rel(j,-12);emit(REALMS[j].isl+' scopre i tuoi intrighi.','bad')}if(S.fr[k]<-46)facWar(k);return''},
  mediate(i,j){j=+j;const k=copK(i,j),g=medG();if(!S.fw[k])return'non sono in guerra';if(S.gold<g)return'monete insufficienti';if(Math.min(S.rel[i],S.rel[j])<-15)return'uno dei due non si fida di te';S.gold-=outG('dipl',g);facPeace(k,1);rel(i,9);rel(j,9);return''},

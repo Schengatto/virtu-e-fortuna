@@ -72,7 +72,7 @@ function garSec(){if(S.time%3<1)autoDefend();for(let i=0;i<3;i++){const r=S.rv[i
 const aheadBy=i=>{const a=prestige(i),b=prestige(-1);return a>b*1.5+40?2.2:a>b*1.15+25?1.5:1};
 function realmsSec(){const dk=DIFF[S.diff].k;garSec();for(const b of rvB())if(b.hp<maxHp(b)&&!S.war[b.o-2])b.hp=Math.min(maxHp(b),b.hp+maxHp(b)*.01);
   S.rv.forEach((r,i)=>{const R=REALMS[i];if(!r.alive)return;const pop=rpop(i);r.mil=Math.min(pop*.12+6,r.mil+(.35+R.ag)*(.5+dk*.6)*pop/100/45);if(S.time>r.next&&!r.gar){const ai=DIFF[S.diff].ai;if(!r.f)realmLand(i,0);else if(r.f<=INIT.length){r.next=S.time+38/ai*(.8+Math.random()*.4);realmInit(i,0)}else{r.next=S.time+66/ai*(.8+Math.random()*.5)*aheadBy(i);realmStep(i)}}
-    let d=(R.base-S.rel[i])*.0004+(S.pact[i]?.012:0)+(TK('orat')&&!S.war[i]?.008:0);if(!S.war[i]&&!S.pact[i]&&R.ag>.7&&S.army<r.mil*.4)d-=.02;if(S.war[i])d-=.01;S.rel[i]=clamp(S.rel[i]+d,-100,100);for(const k of R.sell)S.sto[i][k]=Math.min(60,(S.sto[i][k]??30)+.12);
+    let d=(R.base-S.rel[i])*.0004+(S.pact[i]?.012:0)+(TK('orat')&&!S.war[i]?.008:0)+(S.war[i]?0:EF('relg'));if(!S.war[i]&&!S.pact[i]&&R.ag>.7&&S.army<r.mil*.4)d-=.02;if(S.war[i])d-=.01;S.rel[i]=clamp(S.rel[i]+d,-100,100);for(const k of R.sell)S.sto[i][k]=Math.min(60,(S.sto[i][k]??30)+.12);
     if(S.war[i])S.war[i]++;else if(S.rel[i]<(TK('equil')?-68:-38)&&!S.pact[i]&&S.time>Math.max(900,S.peace||0)&&S.time%30<1&&Math.random()<R.ag*.3)declare(i,1);
     const col=S.own.filter((o,k)=>k>4&&o===i+2).length,free=S.own.map((o,k)=>k>3&&!o&&W.I[k].sea!==0?k:-1).filter(k=>k>0);if(S.time>3000&&r.step>26&&col<2&&free.length>(S.time>5400?0:2)&&Math.random()<1/280&&!S.voy.some(v=>v.kind==='rcol')){const e=W.I[i+1],id=free.sort((a,b)=>Math.hypot(W.I[a].wx-e.wx,W.I[a].wz-e.wz)-Math.hypot(W.I[b].wx-e.wx,W.I[b].wz-e.wz))[0],t=W.I[id];sail({kind:'rcol',own:i+2,a:(p=>p?berth(p):[e.wx,e.wz])(r.b.find(b=>b.t==='port')),b:[t.wx,t.wz],done:()=>{if(!S.own[id]&&S.rv[i].alive)realmColony(i,id)}})}});
   if(S.time%90<1){const i=Math.floor(Math.random()*3),p=S.pact[i]&&S.rv[i].alive&&S.rv[i].b.find(b=>b.t==='port'||b.t==='fisher'),h=portB();if(p&&h){const a=berth(p),b=berth(h);sail({kind:'trade',own:i+2,a,b,done:()=>sail({kind:'trade',own:i+2,a:b,b:a})})}}
@@ -81,10 +81,10 @@ const alive=()=>[0,1,2].filter(i=>S.rv[i].alive), rel=(i,n)=>S.rel[i]=clamp(S.re
 function declare(i,by){S.war[i]=1;S.pact[i]=0;S.rel[i]=Math.min(S.rel[i],-45);emit(by?REALMS[i].n+' ti ha dichiarato guerra!':'Hai dichiarato guerra a '+REALMS[i].n+'.','war');sfx('horn');for(const j of alive())if(j!==i)rel(j,by?2:REALMS[j].ag<.5?-8:3);if(by&&window.UI)UI.ask(REALMS[i].n+' dichiara guerra','«Il mare tra noi non basterà a proteggerti», manda a dire '+REALMS[i].r+'. Aspettati uno sbarco: rinforza la costa, oppure tratta la pace dalla scheda Regni.',[['Alle armi',()=>{}]])}
 function peace(i,g){S.war[i]=0;S.rel[i]=Math.max(S.rel[i],-12);if(g)S.gold+=inG('dono',g);if(S.wave.kind==='realm'&&S.wave.realm===i&&!S.wv)nextWave();emit('Pace firmata con '+REALMS[i].n+'.','good');sfx('goal')}
 const peaceCost=i=>Math.max(200,Math.round((400+S.rv[i].mil*25-(S.rv[i].beat||0)*250)/50)*50);
-const tribGold=i=>Math.round((200+Math.round(rpop(i)/2)*2)*(1+.6*TK('ragion')));
+const tribGold=i=>Math.round((200+Math.round(rpop(i)/2)*2)*(1+.6*TK('ragion')+EF('trib')));
 const giftC=()=>Math.round((100+Math.round(POP()/10)*10)*(1-.4*PG('machiavelli')));
 const DIP={
- gift(i){const g=giftC();if(S.gold<g)return'monete insufficienti';S.gold-=outG('dipl',g);rel(i,(S.war[i]?4:9)*(1+.6*TK('doni')));return''},
+ gift(i){const g=giftC();if(S.gold<g)return'monete insufficienti';S.gold-=outG('dipl',g);rel(i,(S.war[i]?4:9)*(1+.6*TK('doni')+EF('doni')));return''},
  pact(i){const v=S.pact[i]+1,c=pactCost(v);if(S.rel[i]<pactMin(v))return'rapporto troppo freddo';if(S.gold<c)return'monete insufficienti';S.gold-=outG('dipl',c);S.pact[i]=v;S.seen[i+1]=1;depVis();emit(REALMS[i].n+(v===1?': trattato commerciale firmato.':': alleanza giurata.'),'good');for(const j of alive())if(j!==i)rel(j,-4);return''},
  war(i){declare(i);return''},
  peace(i){const c=peaceCost(i);if(S.war[i]<120)return'è troppo presto: '+REALMS[i].r+' non riceve ambasciatori';if(S.gold<c)return'monete insufficienti';S.gold-=outG('dipl',c);peace(i);return''},
