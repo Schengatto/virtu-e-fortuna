@@ -17,6 +17,15 @@ const TUNES={
  neve:{n:'Pavana della neve',mode:'eol',t:60,bpm:72,m:6,dr:'none',ch:[0,0,-2,-1, 3,2,-1,0],
   A:[[4,4],[3,1],[2,1],[3,4],[1,2],[2,4],[0,2],[-1,6],[0,4],[1,1],[2,1],[4,4],[5,2],[4,3],[2,2],[1,1],[0,6]],
   B:[[7,4],[6,1],[5,1],[4,6],[5,4],[4,1],[3,1],[2,6],[3,3],[4,2],[5,1],[4,3],[2,3],[1,4],[-1,2],[0,6]]},
+ villanella:{n:'Villanella del porto',mode:'ion',t:62,bpm:104,m:8,dr:'walk',ch:[0,3,0,-3, 0,3,-3,0],
+  A:[[4,2],[4,1],[5,1],[4,2],[2,2],[3,2],[5,2],[7,3],[5,1],[4,2],[2,1],[3,1],[4,2],[0,2],[1,3],[2,1],[1,4],[4,2],[4,1],[5,1],[4,2],[7,2],[5,2],[3,1],[4,1],[5,2],[3,2],[4,1],[3,1],[2,1],[1,1],[-1,2],[1,2],[0,8]],
+  B:[[7,3],[6,1],[7,2],[4,2],[5,2],[7,1],[5,1],[3,4],[4,1],[5,1],[4,1],[2,1],[0,2],[4,2],[6,2],[4,2],[1,4],[7,2],[8,1],[9,1],[7,2],[4,2],[5,2],[7,2],[5,1],[4,1],[3,2],[4,2],[1,1],[2,1],[-1,2],[1,2],[0,8]]},
+ ricercare:{n:'Ricercare della sera',mode:'dor',t:60,bpm:66,m:8,dr:'none',ch:[0,-2,-1,0, 2,-1,-3,0],
+  A:[[4,4],[3,2],[2,2],[2,3],[3,1],[5,4],[3,2],[1,2],[3,3],[4,1],[2,6],[null,2],[4,3],[6,1],[6,4],[6,2],[5,1],[4,1],[3,4],[4,2],[1,2],[-1,4],[0,8]],
+  B:[[7,4],[6,2],[4,2],[5,4],[7,2],[5,2],[6,3],[5,1],[3,4],[4,6],[null,2],[6,2],[8,2],[6,4],[8,1],[6,1],[5,2],[3,4],[4,1],[3,1],[1,2],[1,3],[-1,1],[0,8]]},
+ tarantella:{n:'Tarantella dei vicoli',mode:'eol',t:64,bpm:148,m:6,dr:'dance',ch:[0,0,3,0, 0,-1,-3,0],
+  A:[[4,1],[3,1],[4,1],[2,1],[3,1],[4,1],[7,2],[4,1],[4,3],[5,1],[4,1],[5,1],[3,1],[4,1],[5,1],[4,2],[2,1],[2,3],[4,1],[3,1],[4,1],[2,1],[1,1],[2,1],[3,1],[2,1],[3,1],[1,2],[-1,1],[1,1],[2,1],[1,1],[-1,1],[-3,1],[-1,1],[0,6]],
+  B:[[7,2],[7,1],[9,2],[7,1],[7,1],[6,1],[7,1],[4,3],[5,2],[5,1],[7,2],[5,1],[4,1],[5,1],[4,1],[2,3],[7,1],[6,1],[7,1],[9,1],[8,1],[7,1],[6,1],[5,1],[6,1],[3,3],[4,1],[3,1],[1,1],[2,1],[1,1],[-1,1],[0,6]]},
  assalto:{n:'Il corno suona',mode:'dor',t:57,bpm:138,m:8,dr:'war',ch:[0,0,-1,0, 2,-1,-3,0],
   A:[[0,2],[0,1],[1,1],[2,2],[0,2],[3,2],[2,1],[1,1],[0,4],[0,2],[0,1],[1,1],[2,2],[4,2],[3,1],[2,1],[1,2],[2,4],[4,2],[4,1],[5,1],[4,2],[2,2],[3,1],[2,1],[1,1],[2,1],[0,4],[4,1],[3,1],[2,1],[1,1],[-1,2],[1,2],[0,8]],
   B:[[7,2],[7,1],[6,1],[7,2],[4,2],[6,2],[5,1],[4,1],[5,4],[4,2],[4,1],[3,1],[4,2],[2,2],[3,1],[2,1],[1,2],[2,4],[7,2],[7,1],[8,1],[7,2],[6,2],[5,1],[4,1],[3,1],[4,1],[2,4],[3,2],[2,1],[1,1],[-1,2],[1,2],[0,8]]}
@@ -48,7 +57,7 @@ const Music={on:1,vol:.5,cur:null,next:0,evs:[],timer:0,
       if(war){for(const x of[0,3,4,6])dr(x,'b',x?.38:.6);for(const x of[2,5,7])dr(x,'s',.16)}}
     t+=len*e});
   ev.sort((a,b)=>a[0]-b[0]);return{ev,len:t}},
- pick(){if(!S||S.demo||!S.founded)return'approdo';if(S.wv)return'assalto';if(season()===3&&Math.random()<.65)return'neve';const L=season()===2?['raccolto','piazza','bottega']:['piazza','bottega','raccolto','approdo'];const o=L.filter(x=>x!==this.last);return o[Math.floor(Math.random()*o.length)]},
+ pick(){if(!S||S.demo||!S.founded)return'approdo';if(S.wv)return'assalto';const L=season()===3?['neve','ricercare','neve','ricercare','bottega']:season()===2?['raccolto','tarantella','piazza','bottega','ricercare']:season()===1?['tarantella','villanella','piazza','approdo','raccolto']:['villanella','piazza','bottega','approdo','ricercare'];const o=L.filter(x=>x!==this.last);return o[Math.floor(Math.random()*o.length)]},
  play(id,at){this.last=this.cur=id;const s=this.score(id,Math.floor(Math.random()*1e6));this.base=at;this.evs=s.ev;this.end=at+s.len;this.i=0},
  stop(f=.6){if(!this.b)return;const g=this.b.g.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.0001,t+f);const old=this.b;this.b=null;this.cur=null;this.evs=[];setTimeout(()=>{try{old.g.disconnect()}catch(e){}},f*1000+2500)},
  tick(){if(!AC||AC.state!=='running'||!this.on||document.hidden){if(this.b&&(!this.on||document.hidden))this.stop(.4);return}
