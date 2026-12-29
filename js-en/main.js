@@ -8,7 +8,7 @@ const hemi=new THREE.HemisphereLight('#cfe3ff','#8d8560',.62),sun=new THREE.Dire
 G3.shipM=[];let VW=1,VH=1,DPR=1,RSC=1;const VO=[0,0];
 function resize(){VW=innerWidth;VH=innerHeight;DPR=Math.min(devicePixelRatio||1,QUAL?2:1.5)*RSC;rend.setPixelRatio(DPR);rend.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();ov.width=VW*DPR;ov.height=VH*DPR;UI.layout()}
 addEventListener('resize',resize);
-function setQual(q){QUAL=q?1:0;rend.shadowMap.enabled=!!q;sun.castShadow=!!q;mat3.needsUpdate=matAn.needsUpdate=true;resize();try{localStorage.setItem('bc_q',QUAL)}catch(e){}}
+function setQual(q){QUAL=q?1:0;rend.shadowMap.enabled=!!q;sun.castShadow=!!q;mat3.needsUpdate=matAn.needsUpdate=matStrada.needsUpdate=true;resize();try{localStorage.setItem('bc_q',QUAL)}catch(e){}}
 
 // istanze di persone e truppe
 const IM={};

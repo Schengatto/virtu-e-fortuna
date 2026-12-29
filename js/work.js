@@ -30,7 +30,7 @@ const spd=b=>LVMUL[b.l]/(1+(B[b.t].w>1?b.l/B[b.t].w:0))*(cropOf(b)?cropOf(b).h[s
 const REGROW=240;
 
 // alberi: scelta, abbattimento, ricrescita
-function treesNear(b,n=1e9){const o=[],R=B[b.t].r,cx=bcx(b),cz=bcz(b);for(let j=-R;j<=R&&o.length<n;j++)for(let i=-R;i<=R;i++){const x=Math.floor(cx+i),z=Math.floor(cz+j);if(!inb(x,z)||i*i+j*j>R*R)continue;const t=ix(x,z);if(!W.tree[t]||W.T[t]===2)continue;for(const e of tm(t)||[])if(e[0]<3&&!e[2])o.push([t,e,i*i+j*j])}return o}
+function treesNear(b,n=1e9){const o=[],R=B[b.t].r,cx=bcx(b),cz=bcz(b);for(let j=-R;j<=R&&o.length<n;j++)for(let i=-R;i<=R;i++){const x=Math.floor(cx+i),z=Math.floor(cz+j);if(!inb(x,z)||i*i+j*j>R*R)continue;const t=ix(x,z);if(!W.tree[t]||W.T[t]===2)continue;for(const e of tm(t)||[])if(fusto(e[0])&&!e[2])o.push([t,e,i*i+j*j])}return o}
 function setTree(e,s,tilt=0,ry=0){const p=tp(e),m=G3.ch[e[3]].m[e[0]],i=e[1];if(!m)return;dm.position.set(p[0],p[1],p[2]);dm.rotation.set(tilt,ry,0,'YXZ');dm.scale.setScalar(Math.max(.0001,s*p[3]));dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.instanceMatrix.needsUpdate=true}
 function fell(t,e,ry){e[2]=2;W.tree[t]=Math.max(0,W.tree[t]-1);S.fell.push({t,e,a:S.time});FX.fall.push({t,e,q:0,ry})}
 function regrow(){for(let i=S.fell.length;i--;){const f=S.fell[i];if(!tm(f.t)?.includes(f.e)){S.fell.splice(i,1);continue}const a=(S.time-f.a)/REGROW;if(a>.35)setTree(f.e,lerp(.12,1,clamp((a-.35)/.65,0,1)),0,hsh(f.e[1],f.e[0])*6.28);if(a>=1){f.e[2]=0;W.tree[f.t]++;S.fell.splice(i,1)}}}
