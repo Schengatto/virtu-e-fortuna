@@ -84,6 +84,6 @@ const PASS={piazza:3,piazzona:8,parco:6,fontana:2,anfiteatro:4,battistero:2,temp
 // quanto un edificio abbellisce la zona, per il cartellino di costruzione e la scheda
 const belTx0=(t,l=0)=>{const f=INFL[t];return f&&f[0]>0&&(B[t].dec||t==='garden')?`<p class="mant">Makes the area more pleasant: <b>+${Math.round(f[0]*(1+l*.3))}</b> within ${f[1]+l} tiles.</p>`:''};
 const maxTxt=d=>d===B.rocca?"One for each other fief.":d===B.outpost?"Each level of the main castle allows one more fief.":d.max>1?"Each castle level allows this many more: "+d.max+'.':"Each castle level allows one more, and the Fortress network discovery two more.";
-{const P0=UI.p_b;UI.p_b=function(){const b=this.sel,h=P0.call(this);if(b.o||!B[b.t].dec)return h;return h+presB(b.t)+"<p>Nearby homes are happier and evolve more easily.</p>"}}
+{const P0=UI.p_b;UI.p_b=function(){const b=this.sel,h=P0.call(this);if(b.o||!B[b.t].dec)return h;return h+presB(b.t,b)+"<p>Nearby homes are happier and evolve more easily.</p>"}}
 
 const belTxt=(t,l)=>belTx0(t,l)+presB(t);
