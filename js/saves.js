@@ -28,6 +28,7 @@ function loadRec(r){if(!r?.j)return'salvataggio non trovato';if(PLAY&&!S.over)sa
 const fileName=r=>'Virtù e Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'partita')+' - anno '+r.m.y+'.json';
 const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function exportRec(k){const r=recOf(k);if(!r)return;const note=t=>{UI.svNote=t;UI.saves()};
+  if(window.APK&&window.VF?.salva){window.appSalvato=ok=>note(ok?'Partita esportata: conserva il file, potrai reimportarlo da qualsiasi dispositivo.':'Esportazione annullata.');VF.salva(fileName(r),JSON.stringify(r));return}
   if(DL)try{await DL.save({filename:fileName(r),data:JSON.stringify(r)});return note('Partita esportata: conserva il file, potrai reimportarlo da qualsiasi dispositivo.')}catch(e){if(e?.code==='declined')return note('Esportazione annullata.');if(e?.code==='rate_limited')return note('C’è già una richiesta aperta: riprova tra poco.')}
   UI.svCode=b64(JSON.stringify(r));note('Qui non si può scaricare il file: copia il codice qui sotto, vale come un salvataggio.')}
 function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote='File non riconosciuto: serve un salvataggio di Virtù e Fortuna.';sfx('err');return UI.saves()}

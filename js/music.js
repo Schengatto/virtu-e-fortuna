@@ -71,6 +71,7 @@ Music.cfg();setInterval(()=>{try{Music.tick()}catch(e){console.error(e)}},120);
 const App={ev:null,desk:null,state:'none',
  standalone:()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches,
  async init(){addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.ev=e;this.state='chrome';this.show()});addEventListener('appinstalled',()=>{this.state='installed';this.ev=null;this.show()});
+  if(window.APK){this.state='installed';return this.show()}
   let own=false;try{own=window.top===window}catch(e){}
   this.own=own;if(own&&/^https?:$/.test(location.protocol)){if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
   if(this.standalone())this.state='installed';
@@ -85,8 +86,18 @@ document.addEventListener('input',e=>{if(e.target.id==='mvol')Music.setVol(+e.ta
 $('tinst').onclick=()=>App.go();App.init();
 
 // ---- schermo intero
-const Full={el:()=>document.fullscreenElement||document.webkitFullscreenElement,on(){return!!this.el()},can:()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen),
+const Full={el:()=>document.fullscreenElement||document.webkitFullscreenElement,on(){return!!this.el()},can:()=>!window.APK&&!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen),
  ico(){const d=this.on()?'M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5':'M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5';return`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="vertical-align:-2px"><path d="${d}"/></svg>`},
  async go(){try{if(this.on())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const e=document.documentElement;await(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'})}}catch(e){const t='Questa finestra blocca lo schermo intero. Apri il gioco in una scheda sua, oppure premi F11 (su Mac Ctrl + Cmd + F).';if(PLAY)emit(t,'bad');else UI.modal(`<h2>Schermo intero</h2><p>${t}</p><div class="act"><button class="pri" data-a="mclose">Chiudi</button></div>`)}},
  upd(){const b=$('tfs');b.classList.toggle('hid',!this.can());b.lastElementChild.textContent=this.on()?'Esci da schermo intero':'Schermo intero';if(PLAY)UI.top();if(UI.menuOpen&&!$('modal').classList.contains('hid'))UI.menu()}};
 UI.acts.full=()=>Full.go();$('tfs').onclick=()=>Full.go();for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>Full.upd());addEventListener('load',()=>Full.upd());
+
+// ---- app Android: tasto Indietro (1 = gestito dal gioco, 0 = si può uscire) e musica ferma in sottofondo
+window.appBack=()=>{const v=id=>{const e=$(id);return e&&!e.classList.contains('hid')};
+ if(v('modal')){const m=$('modal'),b=m.querySelector('[data-v="close"],[data-a="mclose"]');if(b)b.click();else if(UI.menuOpen||UI.techOpen||UI.saveOpen)UI.closeM();return 1}
+ if(UI.treeOpen){UI.treeClose();return 1}
+ if(!PLAY){if(v('tform')){const b=$('tback')||[...$('tform').querySelectorAll('button')].pop();b?.click();return 1}return 0}
+ if(UI.gp>=0){UI.gclose();return 1}if(UI.mode){UI.setMode(null);return 1}if(UI.fltOn){UI.flt();return 1}
+ if(UI.panel||UI.sel||UI.ship){UI.panel=null;UI.sel=null;UI.ship=null;UI.side(1);UI.rail();return 1}
+ if(document.body.classList.contains('bld')){UI.drawer(0);return 1}UI.menu();return 1};
+window.appPausa=p=>{try{if(p)saveGame();if(typeof AC!=='undefined'&&AC)p?AC.suspend():AC.resume()}catch(e){}};

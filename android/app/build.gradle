@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+// nome e numero di versione arrivano dal gioco: 0.12.1 -> 1201
+def ver = (file('../../js/data.js').text =~ /const VER = '([\d.]+)'/)[0][1]
+def (a, b, c) = ver.tokenize('.')*.toInteger()
+
+android {
+    namespace 'com.schengatto.virtuefortuna'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.schengatto.virtuefortuna'
+        minSdk 26
+        targetSdk 36
+        versionCode a * 10000 + b * 100 + c
+        versionName ver
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'SetJavaScriptEnabled', 'GradleDependency', 'AndroidGradlePluginVersion', 'OldTargetApi' }
+    bundle { language { enableSplit = false } }
+}
+
+// copia il gioco dentro l'app, senza rete: font compresi
+tasks.register('gioco', Exec) {
+    workingDir file('../..')
+    commandLine 'node', 'tools/android-assets.js'
+}
+preBuild.dependsOn 'gioco'

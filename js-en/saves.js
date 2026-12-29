@@ -28,6 +28,7 @@ function loadRec(r){if(!r?.j)return"save not found";if(PLAY&&!S.over)saveGame();
 const fileName=r=>'Virtù e Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||"game")+" - year "+r.m.y+'.json';
 const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function exportRec(k){const r=recOf(k);if(!r)return;const note=t=>{UI.svNote=t;UI.saves()};
+  if(window.APK&&window.VF?.salva){window.appSalvato=ok=>note(ok?"Game exported: keep the file, you can import it on any device.":"Export cancelled.");VF.salva(fileName(r),JSON.stringify(r));return}
   if(DL)try{await DL.save({filename:fileName(r),data:JSON.stringify(r)});return note("Game exported: keep the file, you can import it on any device.")}catch(e){if(e?.code==='declined')return note("Export cancelled.");if(e?.code==='rate_limited')return note("A request is already open: try again shortly.")}
   UI.svCode=b64(JSON.stringify(r));note("The file cannot be downloaded here: copy the code below, it works as a save.")}
 function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote="File not recognised: it must be a Virtù e Fortuna save.";sfx('err');return UI.saves()}
