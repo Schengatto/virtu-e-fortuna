@@ -234,6 +234,14 @@ public class MainActivity extends Activity {
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
             if (HOST.equals(u.getHost())) return false;
+            if ("mailto".equals(u.getScheme())) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_SENDTO, u));
+                } catch (ActivityNotFoundException ignored) {
+                    return true;
+                }
+                return true;
+            }
             if (r.hasGesture() && ("https".equals(u.getScheme()) || "http".equals(u.getScheme()))) {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, u));
