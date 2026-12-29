@@ -1,6 +1,6 @@
 // Vita del borgo: zona gradita, tragitto casa-lavoro, malattie, esattori, ribellioni, mercanti erranti, visitatori illustri e maltempo.
 // influenza sulla zona: [punti, raggio]; negativo = le case vicine si lamentano
-const INFL={smelter:[-16,9],powdermill:[-14,8],charcoal:[-10,7],coalmine:[-13,9],ironmine:[-13,9],goldmine:[-10,8],quarry:[-10,8],claypit:[-8,7],saltmine:[-7,7],kiln:[-11,7],glassworks:[-9,7],siege:[-11,8],toolmaker:[-7,6],weaponsmith:[-8,6],armorer:[-8,6],sawmill:[-6,6],lumber:[-3,5],brewery:[-4,5],dairy:[-4,6],sheep:[-3,5],stable:[-5,6],fisher:[-4,5],hunter:[-2,4],chandler:[-3,4],bastion:[-4,5],battery:[-6,6],ballista:[-3,4],pompieri:[3,7],barracks:[-5,6],archery:[-3,5],store:[-3,4],granaio:[-2,4],port:[-3,5],
+const INFL={smelter:[-16,9],powdermill:[-14,8],charcoal:[-10,7],coalmine:[-13,9],ironmine:[-13,9],goldmine:[-10,8],quarry:[-10,8],claypit:[-8,7],saltmine:[-7,7],kiln:[-11,7],glassworks:[-9,7],siege:[-11,8],toolmaker:[-7,6],weaponsmith:[-8,6],armorer:[-8,6],sawmill:[-6,6],lumber:[-3,5],brewery:[-4,5],dairy:[-4,6],sheep:[-3,5],stable:[-5,6],fisher:[-4,5],hunter:[-2,4],chandler:[-3,4],bastion:[-4,5],battery:[-6,6],ballista:[-3,4],pompieri:[3,7],cimitero:[-6,6],barracks:[-5,6],archery:[-3,5],store:[-3,4],granaio:[-2,4],port:[-3,5],
  garden:[14,8],hall:[9,11],market:[5,7],chapel:[10,11],school:[6,9],academy:[10,11],well:[4,6],tavern:[3,6],bath:[7,9],arena:[8,12],artshop:[4,6],scriptorium:[4,6],goldsmith:[3,5],bank:[3,6],infirmary:[4,8],doctor:[3,7],castle:[5,10],tailor:[1,4]};
 const AP_REQ=[36,48,60],AP0=48;
 let infL=[],infT=-9;
