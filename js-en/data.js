@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.14.0';
+const VER = '0.15.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -36,7 +36,7 @@ const HARVEST = [1,1.35,1.2,.35];
 // schede delle costruzioni: id, nome, icona, edifici in ordine di filiera
 const CATS = [
   ['casa',"Town",'hall',['hall','house','market','well','garden','gabella','bank']],
-  ['via',"Roads and ports",'port',['road','paved','bridge','store','port','outpost']],
+  ['via',"Roads and ports",'port',['road','paved','bridge','store','port','cantiere','outpost']],
   ['cibo',"Food and wine",'bakery',['fisher','hunter','farm','mill','bakery','dairy','hopfarm','brewery','vineyard','winery']],
   ['mat',"Wood and bricks",'sawmill',['lumber','sawmill','quarry','claypit','kiln','glassworks']],
   ['min',"Mines and metals",'smelter',['charcoal','coalmine','ironmine','smelter','toolmaker','saltmine','goldmine']],
@@ -61,6 +61,7 @@ const B = {
 
   outpost:{n:"Outpost",c:'casa',lv:["Outpost","Landing","Colony"],d:"Founds a colony on another land. A ship leaves your port with people and materials; a cargo ship then brings the goods home.",s:[3,3],k:{g:400,planks:30,tools:8,stone:10},u:10,site:'coast',hp:[450,700,1000]},
 
+  cantiere:{n:"Shipyard",c:'casa',uniq:1,lv:["Boatyard","Shipyard","Arsenal"],d:"Your fleet is born here: caravels for trade, armed carracks and war galleons. It must be built on the shore, facing the open sea.",s:[3,3],k:{g:280,planks:24,stone:8,tools:4},w:3,u:8,site:'coast',act:'serv',hp:[420,700,1100],ups:[{g:900,planks:40,stone:30,tools:12},{g:2600,planks:60,stone:60,bricks:30,iron:20}]},
   fisher:{n:"Fisherman",c:'cibo',lv:["Fisherman’s hut","Fishermen’s house","Fishery","Tuna fishery"],d:"Boats put out to sea and return with the catch, in every season.",s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
   hunter:{n:"Hunter",c:'cibo',lv:["Hunting hut","Hunting lodge","Game reserve"],d:"Game and hides. Hunters chase deer in the nearby woods.",s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
   farm:{n:"Farm",c:'cibo',lv:["Fields","Farm","Great estate","Model estate"],d:"Works the land: grain, vegetables, olives, citrus, hemp or saffron. Choose the crop once it is built.",s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
@@ -149,13 +150,13 @@ function upCost(t, l) { // costo per passare dal livello l a l+1
 const REQ = {
   hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[1,['quarry']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
-  farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],saltmine:[2,['port']],
+  farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
   goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
 // livello di municipio richiesto per portare un edificio al livello successivo
-const HREQ = {house:[2,3,4],castle:[3,5,5],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4,5])[l];
+const HREQ = {cantiere:[2,3],house:[2,3,4],castle:[3,5,5],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4,5])[l];
 // requisiti per far crescere il municipio: abitanti ed edifici
 const HALL_UP = [{p:45,b:['market','sawmill','quarry','castle']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
 const RESERVE = {stone:1100,clay:1100,ore:800,coal:900,salt:700,gold:350}; // quantità estraibile prima che la vena si esaurisca
