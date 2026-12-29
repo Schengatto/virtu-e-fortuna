@@ -1770,3 +1770,7 @@ Per riprendere questa terra serve una nave con a bordo i materiali per un porto.
 Fonda il porto per mandare esploratori e fondare altri feudi. => Found the port to send scouts and found other fiefs.
 Tuo feudo => Your fief
 La tua terra non ha tutto: con un porto esplori le altre, fondi altri feudi e tratti con tre regni rivali che crescono insieme a te. => Your land does not have everything: with a port you explore the others, found more fiefs and deal with three rival realms that grow alongside you.
+Assalto finito: qualcuno è scappato con => Assault over: someone escaped with
+. Abbattili prima che spariscano e lo riprendi. => . Cut them down before they vanish and you get it back.
+Bottino ripreso: => Loot recovered:
+. Nemici abbattuti: => . Enemies slain:
