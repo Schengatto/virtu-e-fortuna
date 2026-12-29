@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.30.0';
+const VER = '0.30.1';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -177,6 +177,7 @@ const TIERS = [
 const USE = {food:12, salt:3, cloth:3, beer:5, clothes:3, wine:4, candles:3, spice:2.4, jewels:1.6, books:1.6, art:1.2};
 
 // paga al minuto di ogni soldato
+const SALARI = {b:1.5,p:1}; // stipendio al minuto di costruttori e manovali, anche quando aspettano un cantiere
 const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:5,guard:5,sword:5,strad:7,knight:9,organ:8,cata:8};
 const U = { // truppe: a=sprite, rng=gittata in caselle
   militia:{n:'Miliziano',hp:45,ar:0,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:'Popolani con la roncola. Pronti subito, deboli.'},
