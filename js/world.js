@@ -146,7 +146,7 @@ function bridgeG(g,x,z,on,st){const X=x+.5,Z=z+.5,h=BRH,wx=on(x+1,z)||on(x-1,z),
   g.box(X,h-.13,Z,sx,.14,sz,c,st?12:13);if(!st)for(let i=0;i<4;i++)g.box(X+(sz<1||wx?-.375+i*.25:0),h+.008,Z+(sz<1||wx?0:-.375+i*.25),sz<1||wx?.2:sx*.96,.014,sz<1||wx?sz*.96:.2,i%2?'#a98352':'#8c683f',13);else g.box(X,h+.008,Z,sx*.8,.014,sz*.8,'#b8ab92',12);
   for(const[a,b]of dirV){if(on(x+a,z+b))continue;const ex=X+a*(sx/2-.04),ez=Z+b*(sz/2-.04);if(st)g.box(ex,h,ez,a?.09:sx,.2,a?sz:.09,c,1);else{g.box(ex,h+.17,ez,a?.05:sx,.045,a?sz:.05,c2,3);for(const s of[-.42,0,.42])g.box(ex+(a?0:s*sx),h-.02,ez+(a?s*sz:0),.05,.22,.05,c2,3)}}
   if(st){g.box(X,-1,Z,sx*(sx<1?1:.46),h+.9,sz*(sz<1?1:.46),c2,1)}else for(const p of[-1,1])for(const q of[-1,1])g.cyl(X+p*(sx/2-.1),-1.1,Z+q*(sz/2-.1),.055,.05,h+1,6,c2,3,0)}
-function rebuildWalls(){const g=new Geo(),is=(x,z)=>{if(!inb(x,z))return 0;const b=S.by[W.occ[ix(x,z)]];return b&&(b.t==='wall'||b.t==='gate'||b.t==='tower')?1:0};
+function rebuildWalls(){const g=new Geo(),is=(x,z)=>{if(!inb(x,z))return 0;const b=S.by[W.occ[ix(x,z)]];return b&&!b.o&&(b.t==='wall'||b.t==='gate'||MUROK.has(b.t))?1:0};
   for(const b of S.b)if(b.t==='wall'||b.t==='gate'){const m=is(b.x+1,b.z)|is(b.x,b.z+1)<<1|is(b.x-1,b.z)<<2|is(b.x,b.z-1)<<3;g.push(b.x+.5,hAt(b.x+.5,b.z+.5),b.z+.5);const fc=faseDi(b);fc>=0?muroCant(g,b.l,m,b.t==='gate',fc):wallPiece(g,b.l,m,b.t==='gate');g.pop()}
   G3.walls.geometry.dispose();G3.walls.geometry=g.build();G3.walls.visible=g.p.length>0}
 const frus=new THREE.Frustum(),prM=new THREE.Matrix4();
