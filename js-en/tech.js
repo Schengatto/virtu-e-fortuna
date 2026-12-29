@@ -1,4 +1,4 @@
-// Saperi: albero tecnologico (5 rami, 9 stadi, 80 saperi) e corte di personaggi storici
+// Saperi: albero tecnologico (5 rami, 9 stadi, 81 saperi) e corte di personaggi storici
 const TK=id=>S&&S.tech&&S.tech[id]?1:0, PG=id=>S&&S.court&&S.court.includes(id)?1:0;
 // rami dell'albero: r = ramo, l = altezza, x = lato (-1 sinistra, 0 centro, 1 destra), k = punti sapere, q = dipendenze
 const AREE=[{n:"Economy",c:'#a8741a'},{n:"Arts",c:'#8f3b6e'},{n:"Trade",c:'#2b6f86'},{n:"Diplomacy",c:'#5b4a9c'},{n:"War",c:'#a32d1c'}];
@@ -82,6 +82,7 @@ const TECH={
  armerie:{r:4,l:6,x:1,n:"Public armouries",i:'b:weaponsmith:1',k:46,q:['bast'],d:"Swordsmiths, armourers, crossbow makers, powder mills and stud farms 30% faster.",h:"The Venetian Arsenal holds arms for thousands of men.",e:{armi:.3}},
  veter:{r:4,l:7,x:-1,n:"Veteran companies",i:'u:sword',k:58,q:['maneggio'],d:"Soldiers’ health +10%, damage +5%.",h:"Giovanni dalle Bande Nere wants light, disciplined soldiers.",e:{uhp:.1,udm:.05}},
  stella:{r:4,l:7,x:1,n:"Star fort",i:'b:bastion:2',k:58,q:['armerie'],d:"Unlocks the fourth level of walls, towers, bastions and barracks.",h:"Palmanova is founded in 1593 with nine points."},
+ presidi:{r:4,l:8,x:1,n:"Fortress network",i:'b:fortezza:2',k:75,q:['stella'],d:"You can build two more fortresses.",h:"Venice guards its mainland with a chain of strongholds.",e:{fort:2}},
  artig:{r:4,l:8,x:0,n:"Field artillery",i:'b:siege:1',k:75,q:['tattica','colub'],d:"Damage of cannons and bombards +40%.",h:"At Ravenna, in 1512, it breaks the enemy ranks."}};
 // somma degli effetti numerici (campo e) dei saperi sbloccati
 let efK='',efV={};const EF=k=>{if(!S?.tech)return 0;const n=S.gid+S.seed+Object.keys(S.tech).length;if(n!==efK||efV._s!==S.tech){efK=n;efV={_s:S.tech,...(FAZ[S.fz]?.e||{})};for(const t in S.tech)for(const e in TECH[t]?.e||{})efV[e]=(efV[e]||0)+TECH[t].e[e]}return efV[k]||0};

@@ -1,4 +1,4 @@
-// Saperi: albero tecnologico (5 rami, 9 stadi, 80 saperi) e corte di personaggi storici
+// Saperi: albero tecnologico (5 rami, 9 stadi, 81 saperi) e corte di personaggi storici
 const TK=id=>S&&S.tech&&S.tech[id]?1:0, PG=id=>S&&S.court&&S.court.includes(id)?1:0;
 // rami dell'albero: r = ramo, l = altezza, x = lato (-1 sinistra, 0 centro, 1 destra), k = punti sapere, q = dipendenze
 const AREE=[{n:'Economia',c:'#a8741a'},{n:'Arti',c:'#8f3b6e'},{n:'Commercio',c:'#2b6f86'},{n:'Diplomazia',c:'#5b4a9c'},{n:'Guerra',c:'#a32d1c'}];
@@ -82,6 +82,7 @@ const TECH={
  armerie:{r:4,l:6,x:1,n:'Armerie pubbliche',i:'b:weaponsmith:1',k:46,q:['bast'],d:'Spadai, armaioli, balestrai, polveriere e allevamenti più veloci del 30%.',h:'L’Arsenale di Venezia custodisce armi per migliaia di uomini.',e:{armi:.3}},
  veter:{r:4,l:7,x:-1,n:'Compagnie veterane',i:'u:sword',k:58,q:['maneggio'],d:'Vita dei soldati +10%, danno +5%.',h:'Giovanni dalle Bande Nere vuole soldati leggeri e disciplinati.',e:{uhp:.1,udm:.05}},
  stella:{r:4,l:7,x:1,n:'Fortezza a stella',i:'b:bastion:2',k:58,q:['armerie'],d:'Sblocca il quarto livello di mura, torri, bastioni e caserma.',h:'Palmanova nasce nel 1593 con nove punte.'},
+ presidi:{r:4,l:8,x:1,n:'Rete di fortezze',i:'b:fortezza:2',k:75,q:['stella'],d:'Puoi costruire due fortezze in più.',h:'Venezia presidia la Terraferma con una catena di piazzeforti.',e:{fort:2}},
  artig:{r:4,l:8,x:0,n:'Artiglieria da campagna',i:'b:siege:1',k:75,q:['tattica','colub'],d:'Danno di cannoni e bombarde +40%.',h:'A Ravenna, nel 1512, apre le file nemiche.'}};
 // somma degli effetti numerici (campo e) dei saperi sbloccati
 let efK='',efV={};const EF=k=>{if(!S?.tech)return 0;const n=S.gid+S.seed+Object.keys(S.tech).length;if(n!==efK||efV._s!==S.tech){efK=n;efV={_s:S.tech,...(FAZ[S.fz]?.e||{})};for(const t in S.tech)for(const e in TECH[t]?.e||{})efV[e]=(efV[e]||0)+TECH[t].e[e]}return efV[k]||0};

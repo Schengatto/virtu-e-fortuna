@@ -80,7 +80,7 @@ function network(){S.net=0;if(!S.demo&&S.founded)setSeat();const isR=k=>W.road[k
     for(let i=0;i<q.length;i++){const k=q[i],x=k%N,z=(k-x)/N;for(const[a,b]of dirV){const X=x+a,Z=z+b;if(inb(X,Z)&&isR(ix(X,Z))&&D[ix(X,Z)]<0){D[ix(X,Z)]=D[k]+1;q.push(ix(X,Z))}}}return D};
   const Dm=stendi('rd','store'),Dc=stendi('rf','granaio'),vicini=(b,D)=>{let m=-1,at=-1;edge(b,(x,z)=>{if(!inb(x,z))return;const v=D[ix(x,z)];if(v>=0&&(m<0||v<m)){m=v;at=ix(x,z)}});return[m,at]};
   // un deposito vale solo se esiste: chi non raggiunge il suo usa l'altro, così nessuna rete resta scollegata
-  for(const b of S.b){if(b.t==='castle'||b.t==='store'||b.t==='granaio'||b.t==='outpost'||b.t==='port'){b.con=0;continue}const o=outOf(b),cb=!!o&&Object.keys(o).every(r=>CIBO.has(r));let p=vicini(b,cb?Dc:Dm);b.rf=cb?1:0;if(p[0]<0){const q=vicini(b,cb?Dm:Dc);if(q[0]>=0){p=q;b.rf=cb?0:1}}[b.con,b.at]=p;if(b.t==='wall'||b.t==='gate'||b.t==='tower'||B[b.t].line)b.con=0}
+  for(const b of S.b){if(b.t==='castle'||b.t==='store'||b.t==='granaio'||b.t==='outpost'||b.t==='port'){b.con=0;continue}const o=outOf(b),cb=!!o&&Object.keys(o).every(r=>CIBO.has(r));let p=vicini(b,cb?Dc:Dm);b.rf=cb?1:0;if(p[0]<0){const q=vicini(b,cb?Dm:Dc);if(q[0]>=0){p=q;b.rf=cb?0:1}}[b.con,b.at]=p;if(b.t==='wall'||b.t==='gate'||b.t==='tower'||B[b.t].line||B[b.t].dec||b.t==='garden')b.con=0}
   for(const h of S.b)if(h.t==='house'){h.cov={};for(const b of S.b){const sv=B[b.t].sv;if(sv&&Math.hypot(bcx(b)-bcx(h),bcz(b)-bcz(h))<=srad(b)&&(b.con>=0||sv==='well'))(h.cov[sv]||(h.cov[sv]=[])).push(b.id)}}
   }
 function hasSv(h,s,l){let m=-1;for(const id of h.cov?.[s]||[]){const b=S.by[id];if(b&&b.grow>=1&&(b.w>0||!B[b.t].w))m=Math.max(m,b.l)}return m>=l?1:m>=0?.35:0}
