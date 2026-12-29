@@ -14,12 +14,19 @@ function shipIn(p){const[a,b]=dirV[p.r];if(S.ships.length<14)S.ships.push({vk:0,
 function gateway(D,x,z,lo=19,hi=30){const L=[];for(let i=0;i<150;i++){const a=Math.random()*6.283,r=lo+Math.random()*(hi-lo),X=Math.floor(x+Math.cos(a)*r),Z=Math.floor(z+Math.sin(a)*r);if(!inb(X,Z)||!walk(X,Z)||W.occ[ix(X,Z)])continue;const d=D.g(X,Z);if(d>r*2.2||d>1e8)continue;L.push([X,Z,d-(W.road[ix(X,Z)]?14:0)+(W.tree[ix(X,Z)]?14:0)+(S.b.some(b=>Math.abs(b.x-X)<5&&Math.abs(b.z-Z)<5)?9:0)])}return L.sort((p,q)=>p[2]-q[2])[0]||null}
 function caravan(b){const d=doorOf(b),D=cellF(d[0],d[1],46),s=gateway(D,d[0],d[1]);if(!s)return null;const c={k:'car',D,x:s[0]+.5,z:s[1]+.5,gx:d[0],gz:d[1],ry:0,ph:0,st:0,t:0,tr:[]};S.trv.push(c);return c}
 const DEM=()=>S.dmg||(S.dmg=[0,0,0,0,0,0,year()]); // nati, arrivati, uccisi quest'anno; gli stessi l'anno scorso; anno
-const vacan=()=>S.b.filter(b=>b.t==='house'&&b.grow>=1&&b.con>=0&&b.hap>46&&b.n<TIERS[b.l].cap-.9);
+const vacan=()=>S.b.filter(b=>b.t==='house'&&b.grow>=1&&b.con>=0&&b.hap>(S.hap>50?30:46)&&b.n<TIERS[b.l].cap-.9);
 function demoSec(){const e=DEM(),y=year();if(e[6]!==y){S.dmg=[0,0,0,...e.slice(0,3),y]}
-  S.imT=(S.imT??14)-1;if(S.imT>0||S.camp>.5||fighting()||S.plague>0||(S.sat.food??1)<=.5)return;const w=S.trv.filter(t=>t.k==='imm').length,H=vacan(),v=Math.floor(H.reduce((a,b)=>a+TIERS[b.l].cap-b.n,0))-w;S.imT=9+Math.random()*7;if(v<1)return;
-  const ri=richiamo();if(ri<=0||Math.random()>ri)return;const n=clamp(Math.ceil(v*(.22+S.hap*.002)*ri),1,12);arrive(H,n)}
+  S.imT=Math.min(S.imT??14,ondaT()*1.2)-1;if(S.imT>0||S.camp>.5||fighting()||S.plague>0||(S.sat.food??1)<=.5)return;const w=S.trv.filter(t=>t.k==='imm').length,H=vacan(),v=Math.floor(H.reduce((a,b)=>a+TIERS[b.l].cap-b.n,0))-w;S.imT=ondaT()*(.8+Math.random()*.4);if(v<1)return;
+  // sopra il 50% la gente arriva comunque, anche se il lavoro scarseggia; sotto conta quanto lavoro c'è
+  const f=ondaF(),ri=f>0?Math.max(.5,richiamo()):richiamo();if(f<=0&&(ri<=0||Math.random()>ri))return;arrive(H,Math.min(v,clamp(Math.ceil(v*(f>0?.3+f*.5:.25)*ri),1,ondaN())))}
+// ondate di immigrati: sopra il 50% di felicità sono più fitte e più numerose, fino a una ogni 3 secondi con 20 persone
+const ondaF=()=>clamp(((S.hap||0)-50)/50,0,1),ondaT=()=>ondaF()>0?10-7*ondaF():15,ondaN=()=>ondaF()>0?Math.round(8+12*ondaF()):6;
+// riga nella scheda Popolo: ritmo degli arrivi, o che cosa li ferma
+function ondaTxt(){const v=S.b.some(b=>b.t==='house'&&b.grow>=1&&b.con>=0&&b.n<TIERS[b.l].cap-.9);if(!S.founded||S.demo)return'';
+  if((S.sat.food??1)<=.5)return'Manca il cibo e nessuno vuole trasferirsi qui.';if(S.plague>0)return'La peste tiene lontani i forestieri.';if(fighting())return'Finché si combatte nessuno si mette in viaggio.';if(!v)return'Le case sono piene: costruiscine altre per accogliere nuova gente.';if(S.camp>.5)return'Prima trovano casa i coloni che dormono nelle tende.';
+  return ondaF()>0?'Arrivano circa '+Math.round(60/ondaT())+' ondate al minuto, con gruppi fino a '+ondaN()+' persone.':'Con la felicità sotto il 50% arrivano in pochi. Alzala per attirare più gente.'}
 function arrive(H,n){const h=H[Math.floor(Math.random()*H.length)],d=doorOf(h),p=S.b.filter(b=>b.t==='port'&&b.grow>=1).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0],D=cellF(d[0],d[1],48);let s=null,sea=0;
-  if(p&&Math.random()<.55){const q=doorOf(p),g=[q[0]-dirV[p.r][0]*3.2,q[1]-dirV[p.r][1]*3.2];for(let i=0;i<40&&!s;i++){const X=Math.floor(g[0]+(Math.random()-.5)*(3+i*.12)),Z=Math.floor(g[1]+(Math.random()-.5)*(3+i*.12));if(inb(X,Z)&&walk(X,Z)&&!W.occ[ix(X,Z)]&&D.g(X,Z)<90)s=[X,Z]}if(s){sea=1;shipIn(p)}}
+  if(p&&Math.random()<.55&&S.time-(S.imN??-99)>20){const q=doorOf(p),g=[q[0]-dirV[p.r][0]*3.2,q[1]-dirV[p.r][1]*3.2];for(let i=0;i<40&&!s;i++){const X=Math.floor(g[0]+(Math.random()-.5)*(3+i*.12)),Z=Math.floor(g[1]+(Math.random()-.5)*(3+i*.12));if(inb(X,Z)&&walk(X,Z)&&!W.occ[ix(X,Z)]&&D.g(X,Z)<90)s=[X,Z]}if(s){sea=1;S.imN=S.time;shipIn(p)}}
   if(!s)s=gateway(D,d[0],d[1]);if(!s){settle(h,n);return}
   for(let i=0;i<n;i++)S.trv.push({k:'imm',D,h:h.id,x:s[0]+.3+Math.random()*.4,z:s[1]+.3+Math.random()*.4,gx:d[0],gz:d[1],ry:0,ph:Math.random()*6,dl:(sea?12:0)+i*.7,t:0,ty:[0,1,5,2,0,1][i%6],o:(Math.random()-.5)*.5});
   if(S.time-(S.imM||-99)>45){S.imM=S.time;emit(n===1?'Un forestiero '+(sea?'sbarca al porto':'arriva dalla strada')+' in cerca di casa':n+' forestieri '+(sea?'sbarcano al porto':'arrivano a piedi')+' in cerca di casa','good',s[0],s[1])}}
