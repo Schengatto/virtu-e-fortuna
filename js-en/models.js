@@ -275,6 +275,6 @@ const wallPiece=(g,l,mask,gate)=>{ // mask bit: 1 +x, 2 +z, 4 -x, 8 -z
 const geoCache={};
 function bgeo(t,l,v=0,o=0){if(o&&!['castle','hall','barracks','tower','port','outpost','market','archery','arena','bastion','ballista','battery','beacon'].includes(t))o=0;const k=t+l+'_'+(t==='house'||t==='farm'?v||0:0)+'_'+o;return geoCache[k]||(geoCache[k]=(()=>{const g=new Geo(),pl=P.lap;g.rec=[];if(o>1)P.lap=REALMS[o-2].c;if(t==='wall'||t==='gate')wallPiece(g,l,5,t==='gate');else MODEL[t](g,l,v);P.lap=pl;const q=g.build();q.flags=g.rec;return q})())}
 const bico=(t,l=0)=>Thumb('b'+t+l,()=>{const g=new Geo();if(t==='road'||t==='paved'||t==='bridge')RM[t](g);else if(t==='wall'){for(const x of[-1,0,1]){g.push(x,0,0);wallPiece(g,l,5);g.pop()}}else if(t==='gate')wallPiece(g,l,5,1);else MODEL[t](g,l,t==='farm'?0:1);return g},t==='castle'?1.15:1.05,208).u;
-const rico=r=>Thumb('r'+r,()=>{const g=new Geo();g.ao=0;RM[r](g);return g},1.08);
+let rico=r=>Thumb('r'+r,()=>{const g=new Geo();g.ao=0;RM[r](g);return g},1.08);
 const UMI={}; // figure senza asta lunga per le icone
 const uico=u=>Thumb('u'+u,()=>{const g=new Geo();g.ao=0;g.push(0,0,0,.35);(UMI[u]||UM[u])(g);g.pop();return g},1.16,176).u;
