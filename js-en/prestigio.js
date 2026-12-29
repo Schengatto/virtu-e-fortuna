@@ -14,13 +14,13 @@ function presParti(i){const io=i<0,L=io?S.b:S.rv[i].b,h=clamp((io?S.hap??60:62)/
     pop:4.2*Math.pow(pop*(.4+1.1*h),.62), // cresce sempre, ma una metropoli non schiaccia il resto
     civ:copie(L.filter(eCivile),b=>4*(1+.5*b.l)*intatto(b)*(io&&(b.con<0||!b.on)?.3:1)),
     mon:copie(L.filter(b=>PREG[b.t]),b=>PREG[b.t]*intatto(b)),
-    pot:(lv>=0?PCAST[Math.min(4,lv)]*(K?intatto(K):1):0)+L.reduce((a,b)=>a+(b.t==='outpost'?25*intatto(b):b.t==='rocca'?(20+10*b.l)*intatto(b):0),0),
+    pot:(lv>=0?PCAST[Math.min(4,lv)]*(K?intatto(K):1):0)+L.reduce((a,b)=>a+(b.t==='outpost'?25*intatto(b):b.t==='rocca'?(20+10*b.l)*intatto(b):0),0)+(io?(S.cit||[]).reduce((a,q)=>a+(q.vas?[0,20,35,60][CITD[q.i].t]:0),0):0),
     cul:io?Object.keys(S.tech).length*1.5+S.court.length*15:Math.min(120,S.rv[i].step*.8),
     arm:6*Math.sqrt(Math.max(0,io?S.army||0:S.rv[i].mil))+(io?6*Math.sqrt(S.won||0):0)}}
 let prC=null;
 const presC=i=>{if(!prC||prC.s!==S||Math.abs(prC.t-S.time)>1.5)prC={s:S,t:S.time,v:{}};if(!prC.v[i]){const p=presParti(i);let n=0;for(const k in p)n+=p[k]=Math.round(p[k]);prC.v[i]={p,n}}return prC.v[i]};
 function prestige(i){return presC(i).n}
-const PVOCI={pop:"People and palaces",civ:"Workshops and services",mon:"Squares and monuments",pot:"Castles and fiefs",cul:"Knowledge and artists",arm:"Army and victories"};
+const PVOCI={pop:"People and palaces",civ:"Workshops and services",mon:"Squares and monuments",pot:"Castles, fiefs and vassals",cul:"Knowledge and artists",arm:"Army and victories"};
 const vociP=i=>{const p=presC(i).p;return Object.keys(PVOCI).map(k=>`<div class="row"><span class="f">${PVOCI[k]}</span><b>${p[k]}</b></div>`).join('')};
 // quanto darebbe la prossima copia, e quanto dà un edificio già in piedi
 const presPross=t=>PREG[t]*PCOPIA**S.b.filter(b=>b.t===t&&!b.dead).length;
