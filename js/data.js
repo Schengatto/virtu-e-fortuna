@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.23.0';
+const VER = '0.24.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -211,6 +211,7 @@ const FOES = {
   barb:{n:'Lanzichenecchi',c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:'Mercenari senza paga sbarcano sulla costa per saccheggiare e bruciare le case.'},
   viking:{n:'Corsari barbareschi',c:'#2b7a9b',mix:[['viking',.75],['berserk',.25]],cost:1.6,sea:1,aim:['port','fisher','store','market','chapel'],txt:'Galee a remi all’orizzonte: i corsari puntano sul porto.'},
   pirate:{n:'Pirati',c:'#1f1b1d',mix:[['pirate',.75],['pirgun',.25]],cost:1.5,sea:1,aim:['port','store','market','fisher','bank'],txt:'Vele nere all’orizzonte.'},
+  citta:{n:'Città nemiche',c:'#8a3550',mix:[['kspear',.32],['ksword',.32],['karch',.22],['kknight',.08],['kcata',.06]],cost:1.9,aim:['castle'],txt:'Le città libere hanno mura ed eserciti propri. Se i rapporti si guastano dichiarano guerra e marciano sul borgo.'},
   realm:{n:'Esercito',c:'#7a2f8f',sea:1,mix:[['kspear',.3],['ksword',.3],['karch',.22],['kknight',.12],['kcata',.06]],cost:1.9,aim:['castle'],txt:'Un esercito regolare con artiglieria sbarca e marcia sul castello.'}
 };
 const GAPMIN = 720; // mai più di un attacco ogni due anni di gioco

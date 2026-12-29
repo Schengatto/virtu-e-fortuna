@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.23.0';
+const VER = '0.24.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -211,6 +211,7 @@ const FOES = {
   barb:{n:"Landsknechts",c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:"Unpaid mercenaries land on the coast to plunder and burn the houses."},
   viking:{n:"Barbary corsairs",c:'#2b7a9b',mix:[['viking',.75],['berserk',.25]],cost:1.6,sea:1,aim:['port','fisher','store','market','chapel'],txt:"Oared galleys on the horizon: the corsairs are heading for the port."},
   pirate:{n:"Pirates",c:'#1f1b1d',mix:[['pirate',.75],['pirgun',.25]],cost:1.5,sea:1,aim:['port','store','market','fisher','bank'],txt:"Black sails on the horizon."},
+  citta:{n:"Enemy cities",c:'#8a3550',mix:[['kspear',.32],['ksword',.32],['karch',.22],['kknight',.08],['kcata',.06]],cost:1.9,aim:['castle'],txt:"Free cities have their own walls and armies. If relations sour they declare war and march on your town."},
   realm:{n:"Army",c:'#7a2f8f',sea:1,mix:[['kspear',.3],['ksword',.3],['karch',.22],['kknight',.12],['kcata',.06]],cost:1.9,aim:['castle'],txt:"A regular army with artillery lands and marches on the castle."}
 };
 const GAPMIN = 720; // mai più di un attacco ogni due anni di gioco

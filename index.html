@@ -260,6 +260,7 @@ select{font:inherit;font-weight:700;color:#fff1d6;min-height:42px;padding:4px 40
 .land #r2{padding:2px 2px;gap:0}.land #r2 .rg{gap:1px;padding:1px;font-size:13.5px;letter-spacing:-.02em;overflow:visible}.land #r2 .rg>img{width:20px;height:20px}.land #r2 .rg.mi::after{left:15px}
 @media(max-width:820px) and (orientation:landscape){.land #r1 .inc,.land #r1 .fre{display:none}.land #r2 .rg{font-size:12.5px}.land #r2 .rg>img{width:18px;height:18px}}
 .card{position:relative}.cq{position:absolute;right:3px;top:3px;font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:#2b1a0de0;color:#ffe9b8;text-shadow:none}
+.citr>i{width:10px;height:38px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0005}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
@@ -277,6 +278,6 @@ if(LANG==='en')document.getElementById('tname').value='Florence';
 for(const b of document.querySelectorAll('[data-lsel]'))b.value=LANG;
 function setLang(l){if(l===LANG)return;try{window.saveGame&&saveGame()}catch(e){}try{localStorage.setItem('bc_lang',l)}catch(e){}window.name='bc_'+l;location.reload()}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-lsel]'))setLang(e.target.value)});
-for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "natura", "world", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "pesca", "fazioni", "aiuto", "music", "main", "saves"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
+for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "natura", "world", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "pesca", "fazioni", "aiuto", "music", "main", "saves"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
 </script>
 </body></html>
