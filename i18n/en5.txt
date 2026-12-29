@@ -1195,3 +1195,14 @@ Assalto finito: qualcuno è scappato con il bottino. Nemici abbattuti: => The as
 Merci recuperate: => Goods recovered:
 Puntano ai magazzini: vogliono le merci. => They are heading for the storehouses: they want the goods.
 Puntano al castello: vogliono merci e tesoro. => They are heading for the castle: they want goods and treasure.
+
+In fiamme. => On fire.
+Edificio fermo. => Building stopped.
+Evoluzione in corso => Upgrade under way
+Arrivano i materiali => Materials on the way
+Tesoro => Treasure
+Resa al minuto => Output per minute
+Liberi da arruolare => Free to enlist
+mancano dei requisiti, vedi i dettagli => some requirements are missing, see details
+Evolvere costa => Upgrade cost
+Livello massimo raggiunto. => Top level reached.

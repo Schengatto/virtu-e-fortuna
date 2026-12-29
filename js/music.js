@@ -33,7 +33,9 @@ const TUNES={
 const Music={on:1,vol:.5,cur:null,next:0,evs:[],timer:0,
  cfg(){try{const c=JSON.parse(localStorage.getItem('bc_mus'));if(c){this.on=c.on?1:0;this.vol=clamp(+c.vol||0,0,1)}}catch(e){}},
  save(){try{localStorage.setItem('bc_mus',JSON.stringify({on:this.on,vol:this.vol}))}catch(e){}},
- bus(c){const g=c.createGain(),dry=c.createGain(),wet=c.createGain(),cv=c.createConvolver(),n=Math.floor(c.sampleRate*1.7),b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=b.getChannelData(k);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}cv.buffer=b;dry.gain.value=.85;wet.gain.value=.3;const inp=c.createGain(),cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=3;inp.connect(dry).connect(cp);inp.connect(cv).connect(wet).connect(cp);cp.connect(g).connect(c.destination);return{inp,g}},
+ // catena dal vivo: solo volume e compressore. Riverbero e strumenti stanno già dentro le frasi preparate da frase()
+ bus(c){const inp=c.createGain(),g=c.createGain(),cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=3;inp.connect(cp).connect(g).connect(c.destination);return{inp,g}},
+ sala(c){let b=this.ir;if(!b||b.sampleRate!==c.sampleRate){const n=Math.floor(c.sampleRate*1.7);b=this.ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=b.getChannelData(k);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}}const inp=c.createGain(),dry=c.createGain(),wet=c.createGain(),cv=c.createConvolver();cv.buffer=b;dry.gain.value=.85;wet.gain.value=.3;inp.connect(dry).connect(c.destination);inp.connect(cv).connect(wet).connect(c.destination);return inp},
  // corda pizzicata (Karplus-Strong), calcolata una volta per nota
  pluck(c,m){const K=this.kb||(this.kb={}),k=m+'_'+c.sampleRate;if(K[k])return K[k];const f=440*Math.pow(2,(m-69)/12),sr=c.sampleRate,n=Math.floor(sr*1.9),P=sr/f,L=Math.floor(P),b=c.createBuffer(1,n,sr),a=b.getChannelData(0),q=new Float32Array(L+1);let lp=0;for(let i=0;i<=L;i++){lp+=((Math.random()*2-1)-lp)*.55;q[i]=lp}const fr=P-L,dc=Math.pow(.001,1/(f*(m<55?2.4:1.7)));let j=0;for(let i=0;i<n;i++){const j1=(j+1)%(L+1),y=q[j]*(1-fr)+q[j1]*fr;a[i]=y;q[j]=(q[j]*.5+q[j1]*.5)*dc;j=j1}let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(a[i]));for(let i=0;i<n;i++)a[i]=a[i]/pk*Math.min(1,(n-i)/(sr*.2));return K[k]=b},
  lute(c,o,m,t,v){const s=c.createBufferSource(),g=c.createGain();s.buffer=this.pluck(c,m);g.gain.value=v;s.connect(g).connect(o);s.start(t)},
@@ -58,22 +60,28 @@ const Music={on:1,vol:.5,cur:null,next:0,evs:[],timer:0,
     t+=len*e});
   ev.sort((a,b)=>a[0]-b[0]);return{ev,len:t}},
  pick(){if(!S||S.demo||!S.founded)return'approdo';if(S.wv)return'assalto';const L=season()===3?['neve','ricercare','neve','ricercare','bottega']:season()===2?['raccolto','tarantella','piazza','bottega','ricercare']:season()===1?['tarantella','villanella','piazza','approdo','raccolto']:['villanella','piazza','bottega','approdo','ricercare'];const o=L.filter(x=>x!==this.last);return o[Math.floor(Math.random()*o.length)]},
- play(id,at){this.last=this.cur=id;const s=this.score(id,Math.floor(Math.random()*1e6));this.base=at;this.evs=s.ev;this.end=at+s.len;this.i=0},
+ play(id,at){this.last=this.cur=id;const s=this.score(id,Math.floor(Math.random()*1e6));this.base=at;this.evs=s.ev;this.end=at+s.len;this.i=0;this.giro=(this.giro||0)+1},
+ // Il brano si prepara a frasi di FR secondi, con un contesto audio non in tempo reale, molto prima che servano.
+ // Durante l'ascolto si riproduce un solo campione già pronto: niente scatti anche se il gioco è impegnato o suonano altri effetti.
+ async frase(){if(this.occ||!this.b||this.i>=this.evs.length)return;const FR=5,CODA=5.6,t0=this.evs[this.i][0];if(this.base+t0>AC.currentTime+13)return;this.occ=1;
+  const giro=this.giro,b=this.b,sr=UI.mob?24000:32000,c=new OfflineAudioContext(2,Math.ceil((FR+CODA)*sr),sr),inp=this.sala(c),L=[];while(this.i<this.evs.length&&this.evs[this.i][0]<t0+FR)L.push(this.evs[this.i++][1]);
+  try{let T=performance.now();for(const f of L){this.off=.02-t0;f(c,inp);this.off=0;if(performance.now()-T>5){await new Promise(r=>setTimeout(r,0));T=performance.now()}}
+   const buf=await c.startRendering();if(giro!==this.giro||b!==this.b)return;
+   const rit=AC.currentTime+.06-(this.base+t0-.02);if(rit>0){this.base+=rit;this.end+=rit}
+   const s=AC.createBufferSource();s.buffer=buf;s.connect(b.inp);s.start(this.base+t0-.02);s.onended=()=>s.disconnect()}
+  finally{this.off=0;this.occ=0;if(this.i>=this.evs.length)this.kb=null}},
  stop(f=.6){if(!this.b)return;const g=this.b.g.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.0001,t+f);const old=this.b;this.b=null;this.cur=null;this.evs=[];setTimeout(()=>{try{old.g.disconnect()}catch(e){}},f*1000+2500)},
  tick(){if(!AC||AC.state!=='running'||!this.on||document.hidden){if(this.b&&(!this.on||document.hidden))this.stop(.4);return}
   const t=AC.currentTime;const war=!!(S&&S.wv&&!S.demo);if(this.cur&&war!==(this.cur==='assalto'))this.stop(.8);
   if(!this.b){this.b=this.bus(AC);this.b.g.gain.value=this.vol*.8;this.play(this.pick(),t+.25)}
   else if(this.i>=this.evs.length&&t>this.end+(this.cur==='assalto'?0:5+Math.random()*3)-.5)this.play(this.pick(),t+.3);
-  while(this.i<this.evs.length&&this.base+this.evs[this.i][0]<t+.5){const[et,f]=this.evs[this.i++];const d=this.base;if(d+et<t-.1)continue;const b=this.base;this.fire(f,b)}},
- // gli eventi usano tempi relativi: un contesto "traslato" li porta sul tempo reale
- fire(f,base){const c=AC,o=this.b.inp,self=this;const sh={lute:(c1,o1,m,t,v)=>Music.lute.call(self,c,o,m,Math.max(c.currentTime,t+base),v),flute:(c1,o1,m,t,d,v)=>Music.flute.call(self,c,o,m,Math.max(c.currentTime,t+base),d,v),viella:(c1,o1,m,t,d,v)=>Music.viella.call(self,c,o,m,Math.max(c.currentTime,t+base),d,v),drum:(c1,o1,t,k,v)=>Music.drum.call(self,c,o,Math.max(c.currentTime,t+base),k,v)};this.shim=sh;f(c,o)},
+  this.frase().catch(e=>console.error(e))},
  setVol(v){this.vol=v;if(this.b)this.b.g.gain.setTargetAtTime(v*.8,AC.currentTime,.05);this.save()},
  toggle(){this.on=this.on?0:1;if(!this.on)this.stop(.4);this.save();this.tick()}
 };
 // gli strumenti chiamati dagli eventi passano dallo spostamento temporale quando il brano è dal vivo
 {const raw={lute:Music.lute,flute:Music.flute,viella:Music.viella,drum:Music.drum};const live={score:Music.score};
- Music.score=function(id,seed){const p={...raw,b:0};const self=this;const S2=Object.create(this);for(const k in raw)S2[k]=function(c,o,...a){const off=self.off||0;const i=k==='drum'?0:1;a[i]=Math.max(c.currentTime,a[i]+off);return raw[k].call(self,c,o,...a)};return live.score.call(S2,id,seed)};
- Music.fire=function(f,base){this.off=base;f(AC,this.b.inp);this.off=0}}
+ Music.score=function(id,seed){const p={...raw,b:0};const self=this;const S2=Object.create(this);for(const k in raw)S2[k]=function(c,o,...a){const off=self.off||0;const i=k==='drum'?0:1;a[i]=Math.max(c.currentTime,a[i]+off);return raw[k].call(self,c,o,...a)};return live.score.call(S2,id,seed)};}
 Music.cfg();setInterval(()=>{try{Music.tick()}catch(e){console.error(e)}},120);
 
 // ---- installazione come app
