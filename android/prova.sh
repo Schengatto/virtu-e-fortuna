@@ -3,6 +3,7 @@
 P=com.schengatto.virtuefortuna; O=out
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell settings put system accelerometer_rotation 0
+adb shell wm size 720x1600; adb shell wm density 280
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity | tee $O/avvio.txt
@@ -13,7 +14,7 @@ cdp(){ adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pi
 cdp '({VER,LANG,gl:rend.getContext().getParameter(rend.getContext().VERSION),w:innerWidth,h:innerHeight,dpr:devicePixelRatio,apk:window.APK,ponte:typeof VF.salva,font:document.fonts.check("16px Alegreya Sans"),sw:!!navigator.serviceWorker?.controller,ua:navigator.userAgent})'
 cdp '(async()=>{$("tgo").click();await new Promise(r=>setTimeout(r,1500));return [...$("tform").classList].join()})()'
 adb exec-out screencap -p > $O/2-nuova.png
-cdp '(async()=>{$("tnew").click();await new Promise(r=>setTimeout(r,25000));return {PLAY,mappa:W.map,oro:S.gold,tempo:S.time}})()'
+cdp '(async()=>{$("tnew").click();await new Promise(r=>setTimeout(r,25000));window.TUT=Tut.i;Tut.fine();return {tutorial:TUT,PLAY,mappa:W.map,oro:S.gold,tempo:S.time}})()'
 adb exec-out screencap -p > $O/3-gioco.png
 chi(){ adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" | tr -d '\r'; }
 tocca(){ timeout 30 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | python3 -c "
