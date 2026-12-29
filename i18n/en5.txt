@@ -1784,3 +1784,7 @@ Conta la varietà: ogni copia dello stesso edificio vale meno della precedente, 
 L’Italia del Quattrocento è disegnata per intero insieme alle terre che la circondano, dalla Provenza fino alla Bosnia, con le Alpi, gli Appennini, i grandi fiumi e quarantuno regioni da esplorare. Si parte dal porto della fazione che hai scelto, già fondato e con la nave attraccata, mentre le altre potenze della penisola governano già le proprie terre e possono diventare alleate preziose o nemiche da temere. => Fifteenth-century Italy is drawn in full together with the lands around it, from Provence to Bosnia, with the Alps, the Apennines, the great rivers and forty-one regions to explore. You start from the port of the faction you have chosen, already founded and with your ship moored, while the other powers of the peninsula already rule their own lands and may become precious allies or enemies to fear.
 Il porto è già tuo: => The port is already yours:
 . I coloni sono sbarcati e si accampano. Traccia una strada e costruisci il castello. => . The settlers have landed and set up camp. Lay a road and build the castle.
+1 malato => 1 sick
+malati => sick
+, in cura => , under care
+, senza medico => , no doctor

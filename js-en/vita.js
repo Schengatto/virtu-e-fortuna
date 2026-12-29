@@ -146,3 +146,13 @@ UI.lontano=function(b){if(b.lim===undefined||b.far<=VIA0)return'';return`<p clas
 UM.deer=cervo;
 
 UI.acts.gopom=function(){if(!unlocked('pompieri'))return say("first you need: "+reqs('pompieri').join(', '));UI.tab='casa';UI.sel=null;UI.panel=null;UI.side(1);UI.tabs();UI.cards();UI.setMode('pompieri')};
+
+// ---- segnale della febbre: un volto malato con il termometro. Rosso se nessun medico arriva, verde se la cura è in corso
+const febbreIm=()=>{if(febbreIm.c)return febbreIm.c;const k=document.createElement('canvas');k.width=k.height=128;const c=k.getContext('2d');c.lineCap=c.lineJoin='round';const g=c.createRadialGradient(52,46,8,64,64,54);g.addColorStop(0,'#d6e08a');g.addColorStop(1,'#93ab45');c.fillStyle=g;c.strokeStyle='#3d4a1c';c.lineWidth=5;c.beginPath();c.arc(62,66,46,0,7);c.fill();c.stroke();
+  // pezza bagnata sulla fronte
+  c.fillStyle='#f6f3ea';c.strokeStyle='#6f7f8c';c.lineWidth=4;c.beginPath();c.moveTo(20,46);c.quadraticCurveTo(62,8,104,46);c.quadraticCurveTo(62,34,20,46);c.fill();c.stroke();
+  // occhi stanchi, guance rosse, bocca storta
+  c.strokeStyle='#2e3614';c.lineWidth=6;for(const x of[43,80]){c.beginPath();c.moveTo(x-9,62);c.quadraticCurveTo(x,70,x+9,62);c.stroke()}c.fillStyle='#d9583fb0';for(const x of[34,90]){c.beginPath();c.ellipse(x,78,9,6,0,0,7);c.fill()}c.lineWidth=5.5;c.beginPath();c.moveTo(44,95);c.quadraticCurveTo(54,85,66,92);c.stroke();
+  // termometro
+  c.lineWidth=15;c.strokeStyle='#2e3614';c.beginPath();c.moveTo(66,92);c.lineTo(108,110);c.stroke();c.lineWidth=9;c.strokeStyle='#fffdf4';c.beginPath();c.moveTo(66,92);c.lineTo(108,110);c.stroke();c.lineWidth=5;c.strokeStyle='#d2301c';c.beginPath();c.moveTo(80,98);c.lineTo(109,110.5);c.stroke();return febbreIm.c=k};
+function febbreT(c,s,b,bub){const cura=care(b)>0;bub(s,febbreIm(),cura?'#5f8f2a':'#b5301c');if(CAM.sd>34)return;const n=Math.max(1,Math.round(b.n*b.ill)),t=(n===1?"1 sick":n+" sick")+(cura?", under care":", no doctor");c.font='700 13px "Alegreya Sans",sans-serif';const w=c.measureText(t).width;c.fillStyle='#2b1c10e0';c.fillRect(s[0]-w/2-6,s[1]+3,w+12,19);c.fillStyle=cura?'#c9f09a':'#ffb9a6';c.fillText(t,s[0]-w/2,s[1]+17)}
