@@ -3,7 +3,7 @@ const CARK={g:120,planks:10}, ROTF=['wood','stone','clay','grain','hops','wool',
 const rotSl=b=>b.t==='port'?1+b.l:b.l>1?2:1, rotOf=b=>(S.rt||[]).filter(r=>r.h===b.id), rotVende=d=>d<0?ROTF:REALMS[d].sell;
 const rotCap=r=>r.k==='m'?shCap(S.fl.find(s=>s.rot===r.id)||{t:'caravella'}):40+EF('stiva')*.25;
 const fieP=(r,buy)=>RES[r].p*(buy?1.4:.72+EF('vendi')+.1*TK('fiere'));
-// mercato, municipio o castello del regno: dove i carri vanno a trattare
+// mercato, castello o castello del regno: dove i carri vanno a trattare
 const rotPorta=d=>{const L=S.rv[d]?.alive?S.rv[d].b:[];return L.find(b=>b.t==='market')||L.find(b=>b.t==='hall')||L.find(b=>b.t==='castle')||null};
 function rotNo(b,k,d){if(d<0)return k==='m'?"by land only":'';if(!S.rv[d]?.alive)return"fallen realm";if(S.war[d])return"you are at war";if(k==='m')return dockPoint(d)?'':"has no port yet";const q=rotPorta(d);if(!q)return"has no market yet";return compB(q)===compB(b)?'':"cannot be reached by land"}
 // ---- strada più comoda fra due punti, per i carri

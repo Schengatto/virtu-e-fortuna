@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.15.4';
+const VER='0.16.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -28,14 +28,14 @@ const SOIL_I = [[1,1,1.3,0,1,1.1],[1.2,1.1,.6,0,1.3,0],[1.1,1.2,.6,0,1.4,0],[1,1
 const SOIL_A = [[1.1,1,1,0,1,.8],[1.2,1.1,.6,0,1.3,0],[1,1.2,.8,0,1.3,.6],[1.1,1.1,1.2,1.1,.8,0],[1,1,1.3,1.3,.7,0],[1.2,1,.8,0,1.2,1.2],[.9,1.2,1.2,1.2,.8,0],[1.1,.9,1,0,1,1.4],[1,1,1.5,.9,.8,0],[.9,1.1,1.1,1.5,.7,.8]];
 const SEASONS = ["Spring","Summer","Autumn","Winter"];
 const SEASON_LEN = 90;
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"], PEACE = 1080; // tre anni di pace dalla fondazione
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"], PEACE = 360; // un anno di pace da quando il castello è finito; prima nessuno attacca
 const HARVEST = [1,1.35,1.2,.35];
 
 // c=categoria, s=[larghezza,profondità], k=costo (g=monete), w=lavoratori, u=manutenzione/min, i=ingressi, o=uscite, t=secondi per ciclo
 // un=[classe minima, abitanti richiesti], r=raggio, sv=servizio, site=vincolo di posizione, act=attività per la gestione dei lavoratori
 // schede delle costruzioni: id, nome, icona, edifici in ordine di filiera
 const CATS = [
-  ['casa',"Town",'hall',['hall','house','market','well','garden','gabella','bank']],
+  ['casa',"Town",'castle',['castle','house','market','well','garden','gabella','bank']],
   ['via',"Roads and ports",'port',['road','paved','bridge','store','port','cantiere','outpost']],
   ['cibo',"Food and wine",'bakery',['fisher','hunter','farm','mill','bakery','dairy','hopfarm','brewery','vineyard','winery']],
   ['mat',"Wood and bricks",'sawmill',['lumber','sawmill','quarry','claypit','kiln','glassworks']],
@@ -43,12 +43,12 @@ const CATS = [
   ['art',"Workshops",'weaver',['sheep','weaver','tailor','apiary','chandler','scriptorium','goldsmith','artshop']],
   ['sal',"Health and leisure",'infirmary',['doctor','dentist','infirmary','bath','tavern','arena']],
   ['sap',"Faith and learning",'chapel',['chapel','school','academy']],
-  ['mil',"Walls and castle",'tower',['castle','wall','gate','tower','beacon','ballista','bastion','battery','pompieri']],
+  ['mil',"Walls and towers",'tower',['wall','gate','tower','beacon','ballista','bastion','battery','pompieri']],
   ["in","Traps",'fossa',['stakes','fossa','tagliola','pece','mina','calderone']],
   ['arm',"Army",'barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
-  castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Stone fortress","Ducal castle","Prince’s fortress"],d:"The heart of the town. It gathers goods, shoots arrows at attackers and trains the militia. It holds the treasure: every enemy heads here. If it falls, the game is lost.",s:[5,5],hp:[3600,7000,12000,18000],k:{g:300,planks:30,stone:30},rng:[7,8,9.5,10.5],dmg:[9,14,20,28],rate:1.1,
-    ups:[{g:900,planks:50,stone:60,tools:20},{g:3200,stone:140,bricks:80,tools:50,glass:20},{g:9000,stone:260,bricks:160,tools:80,iron:60,powder:20}]},
+  castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Podestà’s stronghold","Lord’s castle","Ducal castle","Prince’s fortress"],d:"The centre of the town: the first building to raise after the port. Its level decides which buildings you can raise and how far they can be upgraded. It guards treasure and goods, trains the militia and shoots at attackers. Once it is finished you have a year of peace; if it falls, the game is lost.",s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:200,planks:24,stone:20},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
+    ups:[{g:600,planks:40,stone:40},{g:2000,planks:50,stone:90,bricks:60,tools:20},{g:4800,stone:170,bricks:120,tools:40,glass:16,cloth:15},{g:10000,stone:300,bricks:200,tools:80,glass:40,iron:40,books:6,jewels:6}]},
   hall:{n:"Town hall",c:'casa',uniq:1,lv:["Common house","Podestà’s palace","People’s palace","Palace of the Signoria","Ducal palace"],d:"The keystone of the town: its level decides which buildings you can build and how far you can upgrade them.",s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
   road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle or a warehouse. Drag to lay it.",s:[1,1],k:{g:1},line:1},
@@ -113,7 +113,7 @@ const B = {
   dentist:{n:"Tooth-puller",c:'serv',lv:["Barber and tooth-puller","Surgeon","Master surgeon"],d:"Teeth, bloodletting and small wounds: helps healing and keeps spirits up.",s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
   arena:{n:"Palio field",c:'serv',lv:["Palio field","Lists","Classical theatre"],d:"Horse races, jousts and comedies for the nobles.",s:[4,4],k:{g:900,planks:40,stone:24,cloth:12,tools:12},w:4,u:20,sv:'arena',r:13,},
 
-  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls","Star-shaped walls"],d:"Drag to trace the wall: a gate appears where it crosses a road. It starts as a palisade and, with a level 2 town hall, upgrades to stone walls, one section at a time or all at once.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
+  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls","Star-shaped walls"],d:"Drag to trace the wall: a gate appears where it crosses a road. It starts as a palisade and, with a level 2 castle, upgrades to stone walls, one section at a time or all at once.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
   gate:{n:"Gate",c:'mil',lv:["Wooden gate","Iron-bound gate","Barbican","Monumental gate"],d:"Lets your people through and stops enemies. Placed on a road.",s:[1,1],k:{g:30,wood:6,planks:4},hp:[320,900,1700,2550],ups:[{g:60,stone:10,tools:2},{g:120,stone:14,iron:4},{g:300,stone:24,bricks:14,iron:6}]},
   tower:{n:"Tower",c:'mil',lv:["Wooden turret","Stone tower","Culverin tower","Artillery tower"],d:"Shoots at approaching enemies on its own.",s:[1,1],k:{g:80,planks:10,stone:4},w:1,u:4,hp:[380,900,1500,2250],rng:[6.5,7.5,9,10],dmg:[9,15,28,39],rate:1.3,ups:[{g:180,stone:16,tools:3},{g:450,stone:20,iron:8,planks:12},{g:1100,stone:34,bricks:24,iron:12,powder:4}]},
   stakes:{n:"Cheval de frise",c:'mil',lv:["Cheval de frise","Spiked palisade","Iron-clad barrier"],d:"Sharpened stakes, dragged out in a line: they slow attackers and wound whoever tries to break them. Roads stay clear.",s:[1,1],k:{g:4,wood:2},hp:[170,380,700],line:1,ups:[{g:8,wood:3,tools:1},{g:18,iron:2}]},
@@ -138,27 +138,27 @@ const B = {
 };
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
 for (const [c,,,L] of CATS) for (const t of L) B[t].c = c;
-// edifici con il quarto livello: si apre con il municipio al quinto
-const L4 = new Set(['castle','store','port','market','fisher','farm','mill','bakery','dairy','brewery','winery','lumber','sawmill','quarry','kiln','glassworks','coalmine','ironmine','smelter','toolmaker','weaver','goldsmith','school','academy','infirmary','bank','wall','gate','tower','bastion','barracks','weaponsmith']);
-const MAXLV = t => t === 'hall' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
+// edifici con il quarto livello: si apre con il castello al quinto
+const L4 = new Set(['store','port','market','fisher','farm','mill','bakery','dairy','brewery','winery','lumber','sawmill','quarry','kiln','glassworks','coalmine','ironmine','smelter','toolmaker','weaver','goldsmith','school','academy','infirmary','bank','wall','gate','tower','bastion','barracks','weaponsmith']);
+const MAXLV = t => t === 'hall' || t === 'castle' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
 function upCost(t, l) { // costo per passare dal livello l a l+1
   const d = B[t]; if (d.ups) return d.ups[l];
   const s = Math.max(1, Math.round(d.s[0] * d.s[1] / 4)), g = d.k.g;
   return l === 0 ? {g:Math.round(g*1.5), planks:4+2*s, bricks:4+2*s, tools:2} : l === 1 ? {g:g*4, stone:8+4*s, tools:4+2*s, glass:2+s} : {g:Math.min(6000,Math.round(g*9/10)*10), stone:18+7*s, bricks:12+5*s, tools:8+3*s, glass:5+2*s, iron:4+2*s};
 }
-// sblocchi: [livello del municipio, edifici che devono già esistere]
+// sblocchi: [livello del castello, edifici che devono già esistere]
 const REQ = {
-  hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[1,['quarry']],paved:[2,['quarry']],
+  hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[1,['port']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
   goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
-// livello di municipio richiesto per portare un edificio al livello successivo
-const HREQ = {cantiere:[2,3],house:[2,3,4],castle:[3,5,5],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' ? 0 : (HREQ[t]||[2,4,5])[l];
-// requisiti per far crescere il municipio: abitanti ed edifici
-const HALL_UP = [{p:45,b:['market','sawmill','quarry','castle']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
+// livello di castello richiesto per portare un edificio al livello successivo
+const HREQ = {cantiere:[2,3],house:[2,3,4],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' || t==='castle' ? 0 : (HREQ[t]||[2,4,5])[l];
+// requisiti per far crescere il castello: abitanti ed edifici
+const HALL_UP = [{p:45,b:['market','sawmill','quarry']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
 const RESERVE = {stone:1100,clay:1100,ore:800,coal:900,salt:700,gold:350}; // quantità estraibile prima che la vena si esaurisca
 const LVMUL = [1,1.6,2.4,3.4];
 
@@ -201,7 +201,7 @@ const REALMS = [
   {n:"Republic of Venice",r:"Doge Francesco Foscari",c:'#9b1c31',ag:.2,base:20,isl:"Venice",sell:['glass','spice','wine','salt','cloth'],buy:['iron','tools','fish','jewels','saffron'],d:"Queen of the sea and of spices. Prefers treaties to swords."},
   {n:"Kingdom of Naples",r:"King Alfonso of Aragon",c:'#d08a1b',ag:.9,base:-30,isl:"Naples",sell:['salt','gold','coal','grain'],buy:['planks','stone','weapons','bread','hemp'],d:"Gold, salt and ambition. If he thinks you weak, he attacks."}];
 const FOES = {
-  rebel:{n:"Rebels",c:'#a5452a',mix:[['rebel',.7],['rebela',.3]],cost:1,aim:['gabella','hall','bank','store','castle','market'],txt:"The unhappy people take up arms and storm the palaces."},
+  rebel:{n:"Rebels",c:'#a5452a',mix:[['rebel',.7],['rebela',.3]],cost:1,aim:['gabella','bank','store','castle','market'],txt:"The unhappy people take up arms and storm the palaces."},
   bandit:{n:"Marauders",c:'#8a5a2b',mix:[['bandit',.75],['bandarch',.25]],cost:1,aim:['store','market','fisher','lumber','sawmill'],txt:"A band of marauders comes out of the inland woods to steal coins and goods."},
   barb:{n:"Landsknechts",c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:"Unpaid mercenaries land on the coast to plunder and burn the houses."},
   viking:{n:"Barbary corsairs",c:'#2b7a9b',mix:[['viking',.75],['berserk',.25]],cost:1.6,sea:1,aim:['port','fisher','store','market','chapel'],txt:"Oared galleys on the horizon: the corsairs are heading for the port."},
@@ -210,27 +210,27 @@ const FOES = {
 };
 const GAPMIN = 720; // mai più di un attacco ogni due anni di gioco
 const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, ai: velocità dei rivali, up: costi di mantenimento, st: scorte iniziali
-  pace:{n:"Easy",d:"Rare, weak attacks, slow rivals, full coffers and holds. For learning or building in peace.",first:1500,gap:1260,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
-  norm:{n:"Normal",d:"A balance of economy and defence. Rivals grow at your pace.",first:1260,gap:1020,k:.8,gold:2200,ai:1,up:1,st:1},
-  hard:{n:"Hard",d:"Stronger enemies, fewer supplies, higher costs and enterprising rivals.",first:1170,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
-  epic:{n:"Legendary",d:"Once the three years of peace are over, attacks hit very hard and rivals race ahead. Every coin counts.",first:1110,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
+  pace:{n:"Easy",d:"Rare, weak attacks, slow rivals, full coffers and holds. For learning or building in peace.",first:660,gap:1260,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
+  norm:{n:"Normal",d:"A balance of economy and defence. Rivals grow at your pace.",first:480,gap:1020,k:.8,gold:2200,ai:1,up:1,st:1},
+  hard:{n:"Hard",d:"Stronger enemies, fewer supplies, higher costs and enterprising rivals.",first:420,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
+  epic:{n:"Legendary",d:"Once the year of peace is over the assaults are brutal and rivals race ahead. Every coin counts.",first:385,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
 };
 const START = {wood:40,planks:80,stone:45,bricks:10,tools:24,fish:60,meat:15,bread:35}; // la stiva della nave
 
 const cnt = (t,l=0) => S.b.filter(b => b.t === t && b.l >= l && !b.dead && b.grow >= 1).length;
-const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => { const h = S.b.find(b => b.t === 'hall'); return h && h.grow >= 1 ? h.l + 1 : 0; };
+const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => S.b.reduce((a,b) => (b.t === 'castle' || b.t === 'hall') && b.grow >= 1 ? Math.max(a, b.l + 1) : a, 0);
 const GOALS = [
   {n:"Land ahoy!",d:"Sail along the coast, choose a landing and found the trading port: it will be the heart of your fief.",f:()=>[S.founded?1:0,1],k:{g:100}},
-  {n:"The common house",d:"Lay a road from the port and build the town hall: without it the town cannot grow.",f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
+  {n:"The keep",d:"Lay a road from the port and build the castle: it is the centre of the town and nothing else can be built without it. Once finished, you have a year of peace.",f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
   {n:"A roof and a hearth",d:"Build 3 houses along the road so the settlers can leave their tents. Labourers bring the materials, then the builders arrive.",f:()=>[cnt('house')-S.h0,3],k:{g:100,planks:10}},
   {n:"The sea provides",d:"Build a fisherman’s hut on the shore and a market near the houses.",f:()=>[has('fisher','market'),2],k:{g:150}},
   {n:"From forest to planks",d:"Build 2 woodcutters: they unlock the sawmill. Then build that too.",f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
   {n:"The abacus school",d:"Build a school: it produces knowledge points. Then open the Science tab and unlock the first node of the tree.",f:()=>[Math.min(1,cnt('school'))+Math.min(1,Object.keys(S.tech).length),2],k:{g:200,tools:4}},
   {n:"Stone and bricks",d:"Open a stone quarry, a clay pit and a kiln. Deposits show up when you pick the building.",f:()=>[has('quarry','claypit','kiln'),3],k:{g:150,tools:5}},
-  {n:"The keep",d:"Build the castle: it holds the treasure and opens the way to arms. From then on enemies head there: if it falls, the game is lost.",f:()=>[has('castle'),1],k:{g:250,stone:15}},
+  {n:"Stores kept safe",d:"Build a storehouse: it adds capacity and shortens trips. Thieves look for it, though, so keep it close to towers and soldiers.",f:()=>[has('store'),1],k:{g:250,stone:15}},
   {n:"Fifty souls",d:"Bring the population to 50.",f:()=>[POP(),50],k:{g:200}},
   {n:"Ready to defend",d:"Build a barracks and train 6 soldiers.",f:()=>[S.u.filter(u=>!U[u.k].e).length,6],k:{g:200,wood:20}},
-  {n:"The Podestà",d:"Select the town hall and upgrade it to level 2: it opens new trades.",f:()=>[HL(),2],k:{g:300,bricks:15}},
+  {n:"The Podestà",d:"Select the castle and upgrade it to level 2: it opens new trades.",f:()=>[HL(),2],k:{g:300,bricks:15}},
   {n:"Sea traders",d:"Load the ship with goods, dock at a foreign port and strike a deal.",f:()=>[S.shT>0||!S.rv.some(r=>r.alive)?1:0,1],k:{g:400}},
   {n:"Daily bread",d:"Complete the chain: farm, mill and bakery.",f:()=>[has('farm','mill','bakery'),3],k:{g:250}},
   {n:"The first upgrade",d:"Upgrade 4 houses to artisans’ houses: select them when they are full and happy.",f:()=>[cnt('house',1),4],k:{g:300,bricks:20}},
@@ -239,7 +239,7 @@ const GOALS = [
   {n:"Beyond the sea",d:"Explore another land: sail close to it, or use the Lands tab.",f:()=>[S.seen.reduce((a,b)=>a+(b?1:0),0)-1,1],k:{g:300,planks:20}},
   {n:"The first colony",d:"Found an outpost on an unclaimed land: there you will find what yours lacks.",f:()=>[cnt('outpost'),1],k:{g:500,tools:10}},
   {n:"Artisans’ needs",d:"Supply the town with cloth, beer and salt, and build a chapel and a tavern. Salt is mined in a colony or bought.",f:()=>[(S.got.cloth>0)+(S.got.beer>0)+(S.got.salt>0)+has('chapel','tavern'),5],k:{g:500}},
-  {n:"The town hall",d:"Bring the town hall to level 3 to welcome the merchants.",f:()=>[HL(),3],k:{g:600,tools:10}},
+  {n:"The lord’s castle",d:"Bring the castle to level 3 to welcome the merchants.",f:()=>[HL(),3],k:{g:600,tools:10}},
   {n:"Fire and iron",d:"Make 20 tools in your forges.",f:()=>[Math.floor(S.got.tools||0),20],k:{g:400,iron:10}},
   {n:"An outstretched hand",d:"Sign a trade treaty with one of the rival powers.",f:()=>[S.rv.some(r=>r.alive)?S.pact.filter(p=>p>0).length:1,1],k:{g:500}},
   {n:"Paved streets",d:"Pave 30 road tiles: the carts will fly.",f:()=>{let n=0;for(let i=0;i<N*N;i++)if(W.road[i]===2&&own1(i))n++;return[n,30]},k:{g:300,stone:20}},
@@ -247,9 +247,9 @@ const GOALS = [
   {n:"The age of merchants",d:"House 100 merchants.",f:()=>[S.pop[2]+S.pop[3],100],k:{g:1000,glass:15}},
   {n:"A genius at court",d:"From the Science tab, call 2 illustrious figures to your court.",f:()=>[S.court.length,2],k:{g:900,books:4}},
   {n:"Lords of war",d:"Repel 8 attacks.",f:()=>[S.won,8],k:{g:1500}},
-  {n:"The crown",d:"Ducal palace, domed cathedral, ducal castle and 80 nobles: then Italy will look to you.",f:()=>[Math.min(1,cnt('chapel',2))*30+Math.min(80,S.pop[3])+Math.min(1,cnt('castle',2))*40+(HL()>4?50:0),200],k:{g:5000},win:1}
+  {n:"The crown",d:"A prince’s fortress, a domed cathedral and 80 nobles: then Italy will look to you.",f:()=>[Math.min(1,cnt('chapel',2))*30+Math.min(80,S.pop[3])+Math.min(1,cnt('castle',2))*40+(HL()>4?50:0),200],k:{g:5000},win:1}
 ];
 const GOALS_V1 = ['Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','Cinquanta anime','Pietra e mattoni','Pronti a difendersi','Pane quotidiano','La prima evoluzione','Respingi gli assalitori','Bisogni degli artigiani','Fuoco e ferro','Mura di pietra','L’età dei mercanti','Signori della guerra','La corona'];
 const GOALS_V2 = ['Un tetto e un focolare', 'Il mare provvede', 'Dal bosco alle assi', 'Cinquanta anime', 'Pietra e mattoni', 'Pronti a difendersi', 'La casa del borgomastro', 'Pane quotidiano', 'La prima evoluzione', 'Respingi gli assalitori', 'Oltre il mare', 'La prima colonia', 'Bisogni degli artigiani', 'Il municipio', 'Fuoco e ferro', 'Una mano tesa', 'Mura di pietra', 'L’età dei mercanti', 'Signori della guerra', 'La corona'];
-const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':"normal"},m=s=>(s/60).toFixed(1).replace('.0','')+' min';return`<p>${d.d}</p><dl>${[["Initial peace","3 years"],["First attack","after "+(d.first/360).toFixed(1).replace('.0','')+" years"],["Later attacks","every "+(d.gap/360).toFixed(1).replace('.0','')+" years or so"],["Enemy strength",pc(d.k,n.k)],["Rival growth",pc(d.ai,n.ai)],["Starting coins",d.gold],["Goods in the hold",pc(d.st,n.st)],["Running costs",pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
+const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':"normal"},m=s=>(s/60).toFixed(1).replace('.0','')+' min';return`<p>${d.d}</p><dl>${[["Peace","1 year from the castle"],["First attack","after "+(d.first/360).toFixed(1).replace('.0','')+" years"],["Later attacks","every "+(d.gap/360).toFixed(1).replace('.0','')+" years or so"],["Enemy strength",pc(d.k,n.k)],["Rival growth",pc(d.ai,n.ai)],["Starting coins",d.gold],["Goods in the hold",pc(d.st,n.st)],["Running costs",pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
 const GID = ['Terra!','La casa comune','Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','La scuola d’abaco','Pietra e mattoni','Il mastio','Cinquanta anime','Pronti a difendersi','La casa del borgomastro','Mercanti di mare','Pane quotidiano','La prima evoluzione','Lume dell’ingegno','Respingi gli assalitori','Oltre il mare','La prima colonia','Bisogni degli artigiani','Il municipio','Fuoco e ferro','Una mano tesa','Vie lastricate','Mura di pietra','L’età dei mercanti','Un genio a corte','Signori della guerra','La corona']; // nomi fissi degli obiettivi per i salvataggi, uguali in ogni lingua

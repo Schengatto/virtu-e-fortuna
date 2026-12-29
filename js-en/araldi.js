@@ -6,14 +6,14 @@ const porto=i=>i<0?portB():S.rv[i].b.find(b=>b.t==='port'&&b.grow>=1)||S.rv[i].b
 function salpa(o,mx=38){sail(o);const v=S.voy[S.voy.length-1];let L=0;for(let i=1;i<v.p.length;i++)L+=Math.hypot(v.p[i][0]-v.p[i-1][0],v.p[i][1]-v.p[i-1][1]);v.sp=Math.max(v.sp,L/mx);return v}
 const viaTerra=i=>{if(!IT())return 0;const c=S.rv[i].b.find(b=>b.t==='castle'),s=seat();if(!c||!s)return 0;const a=compB(c),b=compB(s);return a&&a===b};
 const EV=()=>S.env||(S.env=[]);
-// cavaliere sulla terra del giocatore: dal porto o dalla strada fino al municipio, e ritorno
+// cavaliere sulla terra del giocatore: dal porto o dalla strada fino al castello, e ritorno
 function cavalca(e,from,to,fin){const D=cellF(to[0],to[1],60);Object.assign(e,{x:from[0],z:from[1],gx:to[0],gz:to[1],D,st:'ride',t:0,fin,ry:0,ph:0})}
-const sala=()=>S.b.find(b=>b.t==='hall'&&b.grow>=1)||seat();
+const sala=()=>keep()||S.b.find(b=>b.t==='hall'&&b.grow>=1)||seat();
 function ambIn(i,cb,txt){ // un regno manda un ambasciatore al giocatore
   if(EV().some(e=>e.i===i&&!e.own))return 0;const h=sala();if(!h)return 0;const e={i,own:0,st:'sea',x:0,z:0};S.env.push(e);const d=doorOf(h),arr=()=>{e.st='talk';e.w=0;e.cb=cb},ph=portB(),pi=porto(i),terra=()=>{const D=cellF(d[0],d[1],50),g=gateway(D,d[0],d[1],24,38)||gateway(D,d[0],d[1],12,24);if(!g){arr();return}cavalca(e,[g[0]+.5,g[1]+.5],d,arr);emit("An envoy from "+REALMS[i].isl+" arrives on horseback.",'',g[0],g[1])};
   if(!viaTerra(i)&&ph&&pi){e.v=salpa({kind:'amb',own:i+2,a:berth(pi),b:berth(ph),done:()=>{e.v=null;emit("An envoy from "+REALMS[i].isl+" lands at the port.",'',ph.x,ph.z);const q=doorOf(ph),s=[q[0]-dirV[ph.r][0]*3.2,q[1]-dirV[ph.r][1]*3.2],f=freeNear(Math.floor(s[0]),Math.floor(s[1]),1)[0]||s;e.ship=1;cavalca(e,[f[0]+.5,f[1]+.5],d,arr)}})}else terra();return 1}
 function ambOut(i,code,f,nome){ // il giocatore manda il suo
-  if(EV().some(e=>e.own&&!e.dst&&e.i===i))return"one of your envoys is already on the way to "+REALMS[i].isl;const h=sala();if(!h)return"a town hall is needed";const e={i,own:1,st:'ride',nome,code};S.env.push(e);const d=doorOf(h),ph=portB(),pi=porto(i),giunto=()=>{e.st='done';S.env.splice(S.env.indexOf(e),1);if(!S.rv[i].alive){emit("Your envoy finds nobody left: "+REALMS[i].isl+" has fallen.",'');return}const r=dipDo(i,code,f);if(r)emit("Your envoy returns from "+REALMS[i].isl+" empty-handed: "+r+'.','bad')};
+  if(EV().some(e=>e.own&&!e.dst&&e.i===i))return"one of your envoys is already on the way to "+REALMS[i].isl;const h=sala();if(!h)return"a castle is needed";const e={i,own:1,st:'ride',nome,code};S.env.push(e);const d=doorOf(h),ph=portB(),pi=porto(i),giunto=()=>{e.st='done';S.env.splice(S.env.indexOf(e),1);if(!S.rv[i].alive){emit("Your envoy finds nobody left: "+REALMS[i].isl+" has fallen.",'');return}const r=dipDo(i,code,f);if(r)emit("Your envoy returns from "+REALMS[i].isl+" empty-handed: "+r+'.','bad')};
   if(!viaTerra(i)&&ph&&pi){const q=doorOf(ph),s=freeNear(Math.floor(q[0]-dirV[ph.r][0]*3.2),Math.floor(q[1]-dirV[ph.r][1]*3.2),1)[0]||q;cavalca(e,d,[s[0]+.5,s[1]+.5],()=>{e.st='sea';e.v=salpa({kind:'amb',own:1,a:berth(ph),b:berth(pi),done:giunto},30)})}
   else{const D=cellF(d[0],d[1],50),g=gateway(D,d[0],d[1],24,38)||gateway(D,d[0],d[1],10,24);if(!g){e.st='via';e.t=14;e.fin=giunto;return''}cavalca(e,d,[g[0]+.5,g[1]+.5],()=>{e.st='via';e.t=9;e.fin=giunto})}return''}
 // messaggi alle potenze lontane: l'ambasciatore esce dalle mura e la risposta torna dopo un po'
