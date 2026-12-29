@@ -46,16 +46,6 @@ const mineG=(g,l,k)=>{const [a,b]=DEP[k];giac(g,k,1.12,3,1);{const c={stone:['#8
   houseG(g,{x:-.95,z:.65,w:.8,d:.75,h:.55,...s,ch:l>0,wins:0});if(l>0){g.box(.95,0,.4,.1,1.3,.1,P.tm,3);g.box(.95,0,.95,.1,1.3,.1,P.tm,3);g.box(.95,1.25,.67,.12,.1,.7,P.tm,3);g.push(.95,1.2,.67,0,1,Math.PI/2);g.pop();g.box(.95,.5,.67,.24,.2,.24,b)}if(l>1)crate(g,.5,1.1,1.2)};
 
 const MODEL={
- castle(g,l){ if(l===0){g.box(0,-.4,0,4.5,.6,4.5,P.st2,1);for(let i=0;i<34;i++){const t=i/34*4,s=Math.floor(t),f=(t-s)*4.4-2.2,q=[[f,2.2],[2.2,-f],[-f,-2.2],[-2.2,f]][s];if(!(s===0&&Math.abs(f)<.4)){g.cyl(q[0],.1,q[1],.075,.075,.75,5,P.wd2,3,0);g.cyl(q[0],.85,q[1],.075,0,.14,5,P.wd,3,0)}}
-    houseG(g,{x:0,z:-.5,w:1.9,d:1.9,h:1.9,y:.15,wall:P.wd,wm:3,rf:P.th,rm:4,fl:2,rh:1});g.box(0,2.02,-.5,2.15,.12,2.15,P.wd2,3);houseG(g,{x:-1.45,z:1.2,w:.9,d:.8,h:.6,y:.15,wall:P.wd,wm:3,rf:P.th,rm:4});logs(g,1.5,1.3,3);
-    for(const s of[-1,1]){g.box(s*.5,.1,2.2,.22,1.2,.22,P.wd2,3);g.hip(s*.5,1.3,2.2,.24,.25,.24,P.th,4)}banner(g,0,3,-.5,P.lap,1);banner(g,-.5,1.4,2.2,P.ver,.7)}
-   else{const c=l>1?'#c4bfb2':P.st,H=l>1?1.25:1;g.box(0,-.4,0,4.6,.6,4.6,P.st2,1);
-    for(const s of[-1,1]){g.box(s*2,.1,0,.34,H,4,c,1);g.push(s*2,H+.1,0);merlons(g,.34,4,0,c);g.pop()}g.box(0,.1,-2,4,H,.34,c,1);g.push(0,H+.1,-2);merlons(g,4,.34,0,c);g.pop();
-    for(const s of[-1,1]){g.box(s*1.25,.1,2,1.5,H,.34,c,1);g.push(s*1.25,H+.1,2);merlons(g,1.5,.34,0,c);g.pop()}
-    for(const a of[-1,1])for(const b of[-1,1])towerG(g,a*2,b*2,.36,l>1?2.2:1.6,c,l>1,P.sl);
-    for(const s of[-1,1])towerG(g,s*.52,2.05,.25,l>1?1.9:1.45,c,l>1,P.ver);g.box(0,.95,2.05,.85,.5,.4,c,1);g.box(0,.15,2.2,.6,.8,.1,P.wd2,3);
-    houseG(g,{x:0,z:-.55,w:1.7,d:1.6,h:l>1?2.7:2.1,y:.1,wall:c,wm:1,rf:l>1?P.sl:P.red,rm:2,tim:0,fl:3,rh:1.1});if(l>1){towerG(g,-.95,-1.1,.36,3.7,c,1,P.sl);towerG(g,.95,-1.1,.36,3.2,c,1,P.sl);banner(g,-.95,4.7,-1.1,P.ver,.8)}
-    houseG(g,{x:-1.35,z:.7,w:.8,d:1.2,h:.7,y:.1,wall:P.pl,rf:P.red,ax:'z',ch:0});houseG(g,{x:1.35,z:.6,w:.8,d:1.3,h:.6,y:.1,wall:P.pl,rf:P.red,ax:'z',ch:0});banner(g,0,l>1?3.9:3.3,-.55,P.lap,1.1);banner(g,-.5,l>1?2.7:1.7,2.05,P.ver,.6);banner(g,.5,l>1?2.7:1.7,2.05,P.ver,.6)}},
  hall(g,l){const c=['#d9c094',P.pl,P.pl,'#e6dcc6','#ddd6c8'][l],rf=[P.th,P.red,P.red,P.sl,P.lap][l],h=[.8,1.1,1.5,1.9,2.3][l];g.box(0,-.3,0,2.8,.34,2.8,l>2?'#c9c2b2':'#b3aa98',12);
    houseG(g,{x:0,z:-.35,w:1.7+l*.13,d:1.2+l*.06,h,wall:c,wm:l>2?1:5,rf,rm:l?2:4,rh:.8,tim:l<3,fl:1+Math.ceil(l*.6),ch:1});
    if(l>0){const tw=.5+l*.03,th=h+.7+l*.35;g.box(0,-.2,.42,tw,th+.2,tw,l>2?c:P.st,1);g.push(0,th,.42);if(l>2)merlons(g,tw+.1,tw+.1,0,c,.11);g.hip(0,l>2?.1:0,0,tw+.04,.5+l*.14,tw+.04,rf,2);g.blob(0,.62+l*.14+(l>2?.1:0),0,.05,.07,.05,P.gd);g.pop();g.push(0,th-.28,.42+tw/2,0,1,Math.PI/2);g.cyl(0,0,0,.16,.16,.03,14,P.wh);g.box(0,.03,-.05,.02,.02,.12,P.dk);g.box(.04,.03,0,.1,.02,.02,P.dk);g.pop();g.box(0,.05,.42+tw/2+.01,.26,.5,.04,P.wd2,3)}

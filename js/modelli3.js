@@ -83,25 +83,18 @@ MODEL.sawmill=(g,l)=>{g.box(0,-.3,0,1.84,.32,1.84,l?'#a89b80':'#94794f',l?12:11)
   if(br){g.push(.86,0,.2);g.cyl(0,0,0,.045,.035,1.3,7,P.tm,3);g.seg([0,1.25,0],[-.5,1.45,.3],.03,.024,P.tm,3,5);g.seg([-.48,1.44,.29],[-.48,.78,.29],.008,.008,'#cbb78a',0,3);g.pop();tronco(.38,.74,.49,.6,.07);camino(g,.62,.9,-.55,.95,.15,'#c9765a')}};
 
 // ---- CASTELLO
-const K0=MODEL.castle;
 const palizz=(g,x0,z0,x1,z1,h=.95)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/.145);for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),z=lerp(z0,z1,i/n),H=h+.12*(hsh(i,x0+z0)-.5);g.cyl(x,-.1,z,.078,.07,H+.1,6,['#86603a','#7a5532','#90693f'][i%3],3,0);g.cyl(x,H,z,.07,0,.17,6,'#a27a4c',3,0)}g.push((x0+x1)/2,0,(z0+z1)/2,Math.atan2(-(z1-z0),x1-x0));for(const y of[.3,.72])g.box(0,y,-.085,L,.05,.04,P.wd2,3);g.pop()};
 const torreL=(g,x,z,h,s=.62)=>{g.push(x,0,z);for(const a of[-1,1])for(const b of[-1,1])g.box(a*s*.42,-.1,b*s*.42,.1,h+.1,.1,P.tm,3);for(let i=0;i<4;i++){g.push(0,0,0,i*Math.PI/2);g.seg([-s*.4,.1,s*.43],[s*.4,h*.55,s*.43],.028,.028,P.wd2,3,4);g.seg([s*.4,.1,s*.43],[-s*.4,h*.55,s*.43],.028,.028,P.wd2,3,4);g.pop()}g.box(0,h*.58,0,s*1.02,.42*h,s*1.02,'#94703f',3);g.box(0,h,0,s*1.3,.07,s*1.3,P.wd2,3);for(let i=0;i<4;i++){g.push(0,h+.07,0,i*Math.PI/2);for(let k=-2;k<3;k++)g.box(k*s*.25,0,s*.6,s*.2,.26,.05,k%2?'#86603a':'#9a7446',3);g.box(0,0,s*.55,.06,.62,.06,P.tm,3);g.pop()}for(const a of[-1,1])for(const b of[-1,1])g.box(a*s*.56,h+.07,b*s*.56,.07,.6,.07,P.tm,3);g.hip(0,h+.66,0,s*1.5,.52,s*1.5,SCA,3,.05);g.pop()};
-MODEL.castle=(g,l)=>{if(l){K0(g,l);if(l===1){ // rocca: fossato asciutto, ponte e tende nel cortile
-      for(const s of[-1,1]){g.push(s*.95,.18,1.0,s*.4);g.cyl(0,0,0,.26,.24,.2,8,'#efe4c8',9);g.cyl(0,.2,0,.3,0,.34,8,s>0?P.lap:'#b8452f',9,0);g.pop()}}
-    if(l>1){for(const s of[-1,1]){cipresso(g,s*.72,1.5,.75);siepe(g,s*.72,1.12,.5,.12,.12);vaso(g,s*.3,1.32)}}
-    if(l>=3){ // castello ducale: loggia d'onore sulla cortina, garitte e seconda torre
-      g.box(1.08,.2,-1.1,.56,2.35,.56,'#c47e5c',1);g.box(1.08,2.55,-1.1,.7,.08,.7,PS);g.push(1.08,2.63,-1.1);ghib(g,.7,.7,0,'#c47e5c',.12);coppi(g,0,0,0,.46,.26,.46,P.sl);g.pop();win(g,1.08,1.9,-.815,0,1.2);banner(g,1.08,2.9,-1.1,P.lap,.8);
-      for(const s of[-1,1]){for(const z of[-1,0,1]){g.push(s*2.2,.95,z*.95);g.cyl(0,-.2,0,.04,.16,.2,8,PS,0,0);g.cyl(0,0,0,.16,.15,.34,8,'#d99a78',1);g.cyl(0,.34,0,.2,0,.24,8,P.red,2,0);g.pop()}g.push(s*1.25,.62,2.2);loggia(g,0,0,.9,3,.26,.12,{r:.028,tetto:0});g.pop();lanterna(g,s*.62,.05,2.55,.55)}}
-    return}
+MODEL.castle=(g,l)=>{ // solo il primo livello: gli altri sono in castelli.js
   // mastio di legno su terrapieno, con palizzata, porta a due torri e corte abitata
   g.box(0,-.42,0,4.7,.44,4.7,'#8d7550',11);g.box(0,-.02,.1,4.1,.05,4.1,'#a48a60',11);
-  const E=2.16;palizz(g,-E,-E,E,-E);palizz(g,-E,-E,-E,E);palizz(g,E,-E,E,E);palizz(g,-E,E,-.78,E);palizz(g,.78,E,E,E);for(const[x,z,w,d]of[[0,-1.98,4,.26],[-1.98,0,.26,4],[1.98,0,.26,4]]){g.box(x,.5,z,w,.045,d,'#b38656',3)}for(let i=-3;i<4;i++)for(const s of[-1,1])g.box(s*1.88,0,i*.6,.05,.5,.05,P.wd2,3);
+  const E=2.16;palizz(g,-E,-E,E,-E,1.2);palizz(g,-E,-E,-E,E,1.2);palizz(g,E,-E,E,E,1.2);palizz(g,-E,E,-.78,E,1.2);palizz(g,.78,E,E,E,1.2);for(const[x,z,w,d]of[[0,-1.98,4,.26],[-1.98,0,.26,4],[1.98,0,.26,4]]){g.box(x,.5,z,w,.045,d,'#b38656',3)}for(let i=-3;i<4;i++)for(const s of[-1,1])g.box(s*1.88,0,i*.6,.05,.5,.05,P.wd2,3);
   // contrafforte di terra
   for(const[x,z,w,d]of[[0,-2.3,4.5,.18],[-2.3,0,.18,4.5],[2.3,0,.18,4.5]])g.box(x,-.12,z,w,.3,d,'#7f8f47',0);
   // porta
-  for(const s of[-1,1])torreL(g,s*.62,2.08,1.32,.56);g.box(0,.98,2.08,.78,.1,.5,P.wd2,3);g.box(0,1.08,2.28,.74,.24,.05,'#94703f',3);for(const s of[-1,1]){g.push(s*.33,0,2.24,s*.55);g.box(-s*.17,.03,0,.34,.84,.05,'#7a5532',3);for(const y of[.2,.6])g.box(-s*.17,y,.03,.32,.05,.015,P.iron);g.pop()}g.box(0,1.36,2.3,.34,.36,.03,P.lap,9);g.box(0,-.05,2.42,.72,.06,.5,'#a97a4a',3);
+  for(const s of[-1,1])torreL(g,s*.62,2.08,1.75,.58);g.box(0,.98,2.08,.78,.1,.5,P.wd2,3);g.box(0,1.08,2.28,.74,.24,.05,'#94703f',3);for(const s of[-1,1]){g.push(s*.33,0,2.24,s*.55);g.box(-s*.17,.03,0,.34,.84,.05,'#7a5532',3);for(const y of[.2,.6])g.box(-s*.17,y,.03,.32,.05,.015,P.iron);g.pop()}g.box(0,1.36,2.3,.34,.36,.03,P.lap,9);g.box(0,-.05,2.42,.72,.06,.5,'#a97a4a',3);
   // mastio: zoccolo di pietra, tre piani di legno, ballatoio sporgente e tetto alto
-  g.push(-.22,0,-.62);g.box(0,-.05,0,2.02,.34,1.92,'#8f8778',1);g.box(0,.22,0,1.86,.5,1.76,'#a39a88',1,.97);spigoli(g,1.84,1.74,.66,'#b7ad99');
+  g.box(-.22,-.1,-.62,2.75,.98,2.5,'#7f8f47',11,.86);g.box(-.22,.86,-.62,2.34,.04,2.12,'#a48a60',11);for(let i=0;i<7;i++)g.box(.1,0,1.72-i*.125,.62,.12+i*.115,.14,'#a39a88',1);g.push(-.22,.88,-.62,0,1.06);g.box(0,-.05,0,2.02,.34,1.92,'#8f8778',1);g.box(0,.22,0,1.86,.5,1.76,'#a39a88',1,.97);spigoli(g,1.84,1.74,.66,'#b7ad99');
   g.box(0,.7,0,1.66,1.12,1.56,'#8f6a3e',3);for(let i=0;i<9;i++)for(const s of[-1,1]){g.box(-.74+i*.185,.7,s*.785,.028,1.12,.02,'#6d4f2e',3);if(i<8)g.box(s*.835,.7,-.65+i*.186,.02,1.12,.028,'#6d4f2e',3)}for(const y of[.7,1.24])g.box(0,y,0,1.74,.07,1.64,P.wd2,3);
   for(const x of[-.5,0,.5])for(const s of[-1,1])win(g,x,1.36,s*.79,s>0?0:2,.95);for(const z of[-.4,.4])for(const s of[-1,1])win(g,s*.84,1.36,z,s>0?1:3,.95);
   for(let i=0;i<7;i++)for(const s of[-1,1]){g.seg([-.75+i*.25,1.6,s*.78],[-.75+i*.25,1.82,s*.98],.026,.026,P.tm,3,4);if(i<6)g.seg([s*.83,1.6,-.62+i*.25],[s*1.03,1.82,-.62+i*.25],.026,.026,P.tm,3,4)}
@@ -114,7 +107,7 @@ MODEL.castle=(g,l)=>{if(l){K0(g,l);if(l===1){ // rocca: fossato asciutto, ponte 
   g.push(1.42,0,.42,-Math.PI/2);for(const x of[-.45,.45])for(const z of[-.26,.26])g.box(x,0,z,.06,z<0?.7:.54,.06,P.tm,3);due(g,[-.58,.76,-.36],[.58,.76,-.36],[.58,.52,.36],[-.58,.52,.36],SCA,3);g.box(-.2,0,-.12,.34,.26,.28,PD,1);g.box(-.2,.26,-.12,.24,.03,.18,'#ff8a3a',10);g.cyl(.2,0,.06,.09,.08,.18,8,'#7d5535',3);g.box(.2,.18,.06,.2,.06,.08,P.iron);g.pop();
   g.push(-1.45,0,.75);g.cyl(0,0,0,.2,.19,.24,12,'#a39a88',1);g.cyl(0,.2,0,.15,.15,.012,12,'#4a7f98');for(const s of[-1,1])g.box(s*.19,.1,0,.04,.62,.04,P.wd2,3);g.gable(0,.7,0,.5,.18,.34,SCA,3,LEG[0],3,'x',.05);g.cyl(0,.52,0,.012,.012,.1,4,'#cbb78a');g.pop();
   for(const s of[0,1]){g.push(-1.5+s*.42,0,1.55,.15);g.seg([0,0,-.08],[0,.62,0],.02,.02,P.wd2,3,4);g.push(0,.44,.03,0,1,1.4);g.cyl(0,0,0,.16,.16,.05,12,'#d9c48f',4);g.cyl(0,.05,0,.11,.11,.006,12,'#b8452f');g.cyl(0,.056,0,.05,.05,.006,10,'#f0e4c0');g.pop();g.pop()}
-  logs(g,1.45,1.35,3,1.57);barrel(g,1.0,1.55,1.1);barrel(g,1.2,1.68,1);crate(g,-.95,-1.75,1.2);sack(g,.95,-1.7);pagliaio(g,-1.5,-1.55,.9);banner(g,-2.1,.9,2.1,P.lap,.7);banner(g,2.1,.9,2.1,P.lap,.7)};
+  logs(g,1.45,1.35,3,1.57);barrel(g,1.0,1.55,1.1);barrel(g,1.2,1.68,1);crate(g,-.95,-1.75,1.2);sack(g,.95,-1.7);pagliaio(g,-1.5,-1.55,.9);for(const a of[-1,1])torreL(g,a*2.02,-2.02,2.0,.6);banner(g,-2.1,1.1,2.1,P.lap,.8);banner(g,2.1,1.1,2.1,P.lap,.8)};
 
 // ---- FORTEZZA: presidio di confine in legno, rocca di pietra, forte bastionato con artiglieria
 const cannone=(g,x,y,z,r)=>{g.push(x,y,z,r);g.box(0,0,0,.13,.06,.24,P.tm,3);for(const s of[-1,1]){g.push(s*.08,.05,.04,0,1,0,Math.PI/2);g.cyl(0,-.012,0,.055,.055,.024,8,P.wd2,3);g.pop()}g.seg([0,.1,-.1],[0,.14,.22],.042,.03,'#8a6a34',0,8);g.seg([0,.14,.21],[0,.142,.235],.036,.036,'#6f5428',0,8);g.pop()};
