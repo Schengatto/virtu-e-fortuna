@@ -1,0 +1,40 @@
+{"VER":"0.18.0","LANG":"en","gl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","w":412,"h":866,"dpr":1.75,"apk":1,"ponte":"function","font":false,"sw":false,"ua":"Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36"}
+""
+{"tutorial":0,"PLAY":1,"mappa":"arc","oro":2199.866666666667,"tempo":3.480199999999982}
+-- indietro: chiude la scheda della nave, poi apre il menu, poi lo chiude
+{"scheda":false,"menu":false}
+{"scheda":false,"menu":true}
+{"scheda":false,"menu":false}
+-- esporta
+1
+    topResumedActivity=ActivityRecord{255159764 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t7}
+toccato SAVE
+    topResumedActivity=ActivityRecord{176532641 u0 com.schengatto.virtuefortuna/.MainActivity t7}
+{"nota":"Game exported: keep the file, you can import it on any device."}
+/sdcard/Documents:
+total 0
+
+/sdcard/Download:
+total 12
+-rw-rw---- 1 u0_a206 media_rw 6492 2026-12-29 17:01 Virtù e Fortuna - Florence - year 0.json
+-- importa
+1
+    topResumedActivity=ActivityRecord{199620844 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t7}
+toccato [^"]*Fortuna[^"]*json
+    topResumedActivity=ActivityRecord{176532641 u0 com.schengatto.virtuefortuna/.MainActivity t7}
+{"nota":"“Florence” imported into slot 1.","chiavi":["bc_back","bc_tut","bc_q","bc_save","bc_slot_1"]}
+1
+Starting: Intent { cmp=com.schengatto.virtuefortuna/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.schengatto.virtuefortuna/.MainActivity
+TotalTime: 835
+WaitTime: 837
+Complete
+{"salvataggio":true,"chiavi":["bc_back","bc_tut","bc_q","bc_save","bc_slot_1"]}
+{"PLAY":1,"oro":2199.9,"w":866,"h":412}
+-- dal titolo Indietro lascia l'app
+0
+      topResumedActivity=ActivityRecord{147488505 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+        TOTAL    96506    57012     7168        0   271284    55488    43013     8500
+           TOTAL PSS:    96506            TOTAL RSS:   271284      TOTAL SWAP (KB):        0

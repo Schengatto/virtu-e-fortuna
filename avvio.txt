@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.schengatto.virtuefortuna/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.schengatto.virtuefortuna/.MainActivity
+TotalTime: 3689
+WaitTime: 3691
+Complete
