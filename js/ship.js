@@ -16,8 +16,8 @@ function shipSec(){for(const s of S.fl)W.I.forEach((e,i)=>{if(S.seen[i]||Math.hy
 // commercio di bordo: senza trattato i prezzi sono peggiori, le merci che il regno cerca valgono di più
 const shBuyP=(k,r)=>RES[r].p*(S.pact[k]>1?1.1:S.pact[k]?1.2:1.5), shSellP=(k,r)=>RES[r].p*((REALMS[k].buy.includes(r)?.95:.55)+(S.pact[k]?.1:0))*(1+.15*TK('compag'));
 function shTrade(s,r,n){const k=s.dock;if(k===null)return'la nave non è in un porto';if(k==='own'){if(n>0){n=Math.min(n,Math.floor(S.st[r]||0),shCap()-shLoad(s));if(n<1)return'niente da caricare, o stiva piena';S.st[r]-=n;s.c[r]=(s.c[r]||0)+n}else{const q=addRes(r,Math.min(-n,s.c[r]||0));if(q<.5)return'magazzino pieno';s.c[r]-=q;S.got[r]=(S.got[r]||0)+q}}
-  else if(n>0){n=Math.min(n,shCap()-shLoad(s),Math.floor(S.sto[k][r]??30));if(n<1)return'stiva piena, o scorte finite';const g=Math.ceil(n*shBuyP(k,r));if(S.gold<g)return'monete insufficienti';S.gold-=g;S.sto[k][r]=(S.sto[k][r]??30)-n;s.c[r]=(s.c[r]||0)+n;rel(k,.05*n);S.shT=(S.shT||0)+1}
-  else{n=Math.min(-n,s.c[r]||0);if(n<.5)return'non ne hai a bordo';S.gold+=Math.floor(n*shSellP(k,r));s.c[r]-=n;rel(k,.08*n);S.shT=(S.shT||0)+1}
+  else if(n>0){n=Math.min(n,shCap()-shLoad(s),Math.floor(S.sto[k][r]??30));if(n<1)return'stiva piena, o scorte finite';const g=Math.ceil(n*shBuyP(k,r));if(S.gold<g)return'monete insufficienti';S.gold-=outG('acq',g);S.sto[k][r]=(S.sto[k][r]??30)-n;s.c[r]=(s.c[r]||0)+n;rel(k,.05*n);S.shT=(S.shT||0)+1}
+  else{n=Math.min(-n,s.c[r]||0);if(n<.5)return'non ne hai a bordo';S.gold+=inG('comm',Math.floor(n*shSellP(k,r)));s.c[r]-=n;rel(k,.08*n);S.shT=(S.shT||0)+1}
   if(s.c[r]<.05)delete s.c[r];return''}
 // ---- fondazione
 function foundPort(x,z,r){const i=W.isl[ix(x+1,z+1)];S.founded=1;W.home=S.home=i;terDirty();S.own[i]=1;S.seen[i]=1;const b=place('port',x,z,r);b.grow=.05;setSeat();S.wave.at=S.time+DIFF[S.diff].first;S.peace=S.time+PEACE;S.evAt=S.time+420;depVis();S.net=1;const s=S.fl[0];if(s){goDock(s,'own')}emit('Porto fondato! I coloni sbarcano e si accampano. Ora traccia una strada e costruisci il municipio e le prime case. Per allargare il territorio servono mercati e altri porti.','goal',x,z);sfx('goal');return b}

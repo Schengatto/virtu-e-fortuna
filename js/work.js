@@ -25,7 +25,7 @@ const obSum=b=>{let n=0;for(const r in b.ob)n+=b.ob[r];return n},obMax=b=>5+b.l*
 const cropOf=b=>b.t==='farm'?CROPS[b.v]||CROPS[0]:null, outOf=b=>cropOf(b)?.o||B[b.t].o, soilOf=(b,v=b.v||0)=>W.I[W.isl[ix(b.x+1,b.z+1)]]?.fert?.c?.[v]??1;
 // i tessitori passano alla canapa quando la lana è finita
 const insOf=b=>b.t==='weaver'&&b.hm?{hemp:B.weaver.i.wool}:B[b.t].i;
-function setCrop(b,v){if(b.t!=='farm'||!CROPS[v]||v===(b.v||0))return'';if(!soilOf(b,v))return'su questa terra non cresce';if((CROPS[v].l||0)>b.l)return'serve la fattoria di livello '+(CROPS[v].l+1);if(S.gold<20)return'monete insufficienti';S.gold-=20;b.v=v;b.lg=[];for(const w of b.ws||[]){w.st=0;w.ld='';w.t=12+Math.random()*6}meshOf(b);emit('Nuova semina: '+CROPS[v].n+'.','',bcx(b),bcz(b));return''}
+function setCrop(b,v){if(b.t!=='farm'||!CROPS[v]||v===(b.v||0))return'';if(!soilOf(b,v))return'su questa terra non cresce';if((CROPS[v].l||0)>b.l)return'serve la fattoria di livello '+(CROPS[v].l+1);if(S.gold<20)return'monete insufficienti';S.gold-=outG('altro',20);b.v=v;b.lg=[];for(const w of b.ws||[]){w.st=0;w.ld='';w.t=12+Math.random()*6}meshOf(b);emit('Nuova semina: '+CROPS[v].n+'.','',bcx(b),bcz(b));return''}
 const spd=b=>LVMUL[b.l]/(1+(B[b.t].w>1?b.l/B[b.t].w:0))*(cropOf(b)?cropOf(b).h[season()]*Math.max(.1,soilOf(b)):B[b.t].sea?HARVEST[season()]:1)*(S.frost>0&&(cropOf(b)||B[b.t].sea)?.25:1)*(S.fest>0?1.1:1)*(b.dp&&b.dp.q<=0?.2:1)*prodMul(b.t);
 const REGROW=240;
 
