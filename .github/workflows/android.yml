@@ -40,6 +40,7 @@ jobs:
       - name: Prova nell'emulatore
         uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
+        timeout-minutes: 14
         with:
           api-level: 36
           target: google_apis
