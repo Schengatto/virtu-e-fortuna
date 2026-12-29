@@ -1350,3 +1350,4 @@ Costruisci un porto o un mercato per ricevere i mercanti. => Build a port or a m
 Compra => Buy
 Vendi => Sell
 assi => planks
+Abitanti: => Residents:
