@@ -84,7 +84,7 @@ function combat(dt){trapTick(dt);
     if(p.t>=1){S.pj.splice(i,1);if(p.big){for(let q=0;q<9;q++)puff(p.tx+(Math.random()-.5),ty,p.tz+(Math.random()-.5),2,.9);sfx('boom');scoppio(p);if(p.b)hurtB(p.tg,p.dmg);for(const u of(p.foe?o:f))if(!u.dead&&!(u.ship>0)&&Math.hypot(u.x-p.tx,u.z-p.tz)<1.15)hurtU(u,p.b?p.dmg*.35:p.dmg,p.by,1)}else if(p.b){hurtB(p.tg,p.dmg);pianta(p)}else{if(p.tg.dead||Math.random()<.35)pianta(p);hurtU(p.tg,p.dmg,p.by)}}}
 }
 const SENZA=1e9; // pace a tempo indeterminato: vale finché il castello non è costruito
-function mastioFatto(b){const H=S.b.find(q=>q.t==='hall'&&q.grow>=1);if(H&&H.l>b.l){b.l=H.l;b.hp=maxHp(b);meshOf(b)}terDirty();if(S.demo)return;S.peace=S.time+PEACE;S.wave.at=S.time+DIFF[S.diff].first;S.wave.kind=null;S.raidAt=undefined;emit('Il castello è finito: da oggi hai un anno di pace, fino a '+MONTHS[monthN(S.peace)].toLowerCase()+', anno '+year(S.peace)+'. Poi i nemici verranno per merci e tesoro.','goal',bcx(b),bcz(b));sfx('goal')}
+function mastioFatto(b){const H=S.b.find(q=>q.t==='hall'&&q.grow>=1);if(H&&H.l>b.l){b.l=H.l;b.hp=maxHp(b);meshOf(b)}terDirty();if(S.demo)return;S.peace=S.time+PEACE;S.wave.at=S.time+DIFF[S.diff].first;S.wave.kind=null;S.raidAt=undefined;emit('Il castello è finito: da oggi hai tre anni di pace, fino a '+MONTHS[monthN(S.peace)].toLowerCase()+', anno '+year(S.peace)+'. Poi i nemici verranno per merci e tesoro.','goal',bcx(b),bcz(b));sfx('goal')}
 const keep=()=>S.b.find(b=>b.t==='castle'&&b.grow>=1&&!b.dead); // il castello, dove sta il tesoro
 // chi viene per rubare: qualcuno punta ai magazzini, qualcuno al castello
 const MIRA={bandit:.75,pirate:.65,viking:.6,barb:.5,realm:.3}, magaz=()=>S.b.filter(b=>(b.t==='store'||b.t==='granaio')&&b.grow>=1&&!b.dead);

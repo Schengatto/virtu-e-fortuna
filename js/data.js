@@ -1,5 +1,5 @@
 // Virtù e Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.29.0';
+const VER = '0.30.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -30,7 +30,7 @@ const SOIL_I = [[1,1,1.3,0,1,1.1],[1.2,1.1,.6,0,1.3,0],[1.1,1.2,.6,0,1.4,0],[1,1
 const SOIL_A = [[1.1,1,1,0,1,.8],[1.2,1.1,.6,0,1.3,0],[1,1.2,.8,0,1.3,.6],[1.1,1.1,1.2,1.1,.8,0],[1,1,1.3,1.3,.7,0],[1.2,1,.8,0,1.2,1.2],[.9,1.2,1.2,1.2,.8,0],[1.1,.9,1,0,1,1.4],[1,1,1.5,.9,.8,0],[.9,1.1,1.1,1.5,.7,.8]];
 const SEASONS = ['Primavera','Estate','Autunno','Inverno'];
 const SEASON_LEN = 90;
-const MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'], PEACE = 360; // un anno di pace da quando il castello è finito; prima nessuno attacca
+const MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'], PEACE = 1080; // tre anni di pace da quando il castello è finito; prima nessuno attacca
 const HARVEST = [1,1.35,1.2,.35];
 
 // c=categoria, s=[larghezza,profondità], k=costo (g=monete), w=lavoratori, u=manutenzione/min, i=ingressi, o=uscite, t=secondi per ciclo
@@ -49,7 +49,7 @@ const CATS = [
   ['tra','Trappole','fossa',['stakes','fossa','tagliola','pece','mina','calderone']],
   ['arm','Esercito','barracks',['barracks','archery','siege','bowyer','weaponsmith','armorer','powdermill','stable']]];
 const B = {
-  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca del podestà','Castello signorile','Castello ducale','Fortezza del principe'],d:'Il centro del borgo: il primo edificio da costruire dopo il porto. Il suo livello decide quali edifici puoi costruire e fin dove si evolvono. Custodisce tesoro e merci, addestra la milizia e tira sugli assalitori. Finito il castello hai un anno di pace; se cade, la partita è persa.',s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:200,planks:24,stone:20},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
+  castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca del podestà','Castello signorile','Castello ducale','Fortezza del principe'],d:'Il centro del borgo: il primo edificio da costruire dopo il porto. Il suo livello decide quali edifici puoi costruire e fin dove si evolvono. Custodisce tesoro e merci, addestra la milizia e tira sugli assalitori. Finito il castello hai tre anni di pace; se cade, la partita è persa.',s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:200,planks:24,stone:20},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
     ups:[{g:600,planks:40,stone:40},{g:2000,planks:50,stone:90,bricks:60,tools:20},{g:4800,stone:170,bricks:120,tools:40,glass:16,cloth:15},{g:10000,stone:300,bricks:200,tools:80,glass:40,iron:40,books:6,jewels:6}]},
   hall:{n:'Municipio',c:'casa',uniq:1,lv:['Casa comune','Palazzo del Podestà','Palazzo del Popolo','Palazzo della Signoria','Palazzo Ducale'],d:'L’edificio cardine del borgo: il suo livello decide quali edifici puoi costruire e fino a che livello puoi farli evolvere.',s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
@@ -216,10 +216,10 @@ const FOES = {
 };
 const GAPMIN = 720; // mai più di un attacco ogni due anni di gioco
 const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, ai: velocità dei rivali, up: costi di mantenimento, st: scorte iniziali
-  pace:{n:'Facile',d:'Attacchi rari e deboli, rivali lenti, casse e stive piene. Per imparare o costruire in pace.',first:660,gap:1260,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
-  norm:{n:'Normale',d:'Un equilibrio fra economia e difesa. I rivali crescono al tuo passo.',first:480,gap:1020,k:.8,gold:2200,ai:1,up:1,st:1},
-  hard:{n:'Difficile',d:'Nemici più forti, meno scorte, costi più alti e rivali intraprendenti.',first:420,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
-  epic:{n:'Leggendaria',d:'Finito l’anno di pace gli assalti sono durissimi e i rivali corrono. Ogni moneta conta.',first:385,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
+  pace:{n:'Facile',d:'Attacchi rari e deboli, rivali lenti, casse e stive piene. Per imparare o costruire in pace.',first:1380,gap:1260,k:.55,gold:3000,ai:.75,up:.8,st:1.3},
+  norm:{n:'Normale',d:'Un equilibrio fra economia e difesa. I rivali crescono al tuo passo.',first:1200,gap:1020,k:.8,gold:2200,ai:1,up:1,st:1},
+  hard:{n:'Difficile',d:'Nemici più forti, meno scorte, costi più alti e rivali intraprendenti.',first:1140,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
+  epic:{n:'Leggendaria',d:'Finiti i tre anni di pace gli assalti sono durissimi e i rivali corrono. Ogni moneta conta.',first:1105,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
 };
 const START = {wood:40,planks:80,stone:45,bricks:10,tools:24,fish:60,meat:15,bread:35}; // la stiva della nave
 
@@ -227,7 +227,7 @@ const cnt = (t,l=0) => S.b.filter(b => b.t === t && b.l >= l && !b.dead && b.gro
 const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => S.b.reduce((a,b) => (b.t === 'castle' || b.t === 'hall') && b.grow >= 1 ? Math.max(a, b.l + 1) : a, 0);
 const GOALS = [
   {n:'Terra!',d:'Naviga lungo la costa, scegli l’approdo e fonda il porto commerciale: sarà il cuore del tuo feudo.',f:()=>[S.founded?1:0,1],k:{g:100}},
-  {n:'Il mastio',d:'Traccia una strada dal porto e costruisci il castello: è il centro del borgo e senza di lui non si costruisce altro. Quando è finito hai un anno di pace.',f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
+  {n:'Il mastio',d:'Traccia una strada dal porto e costruisci il castello: è il centro del borgo e senza di lui non si costruisce altro. Quando è finito hai tre anni di pace.',f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
   {n:'Un tetto e un focolare',d:'Costruisci 3 case lungo la strada: i coloni lasciano le tende. I manovali portano i materiali, poi arrivano i costruttori.',f:()=>[cnt('house')-S.h0,3],k:{g:100,planks:10}},
   {n:'Il mare provvede',d:'Costruisci il capanno di un pescatore sulla riva e un mercato vicino alle case.',f:()=>[has('fisher','market'),2],k:{g:150}},
   {n:'Dal bosco alle assi',d:'Costruisci 2 boscaioli: sbloccano la segheria. Poi costruisci anche quella.',f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
@@ -257,5 +257,5 @@ const GOALS = [
 ];
 const GOALS_V1 = ['Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','Cinquanta anime','Pietra e mattoni','Pronti a difendersi','Pane quotidiano','La prima evoluzione','Respingi gli assalitori','Bisogni degli artigiani','Fuoco e ferro','Mura di pietra','L’età dei mercanti','Signori della guerra','La corona'];
 const GOALS_V2 = ['Un tetto e un focolare', 'Il mare provvede', 'Dal bosco alle assi', 'Cinquanta anime', 'Pietra e mattoni', 'Pronti a difendersi', 'La casa del borgomastro', 'Pane quotidiano', 'La prima evoluzione', 'Respingi gli assalitori', 'Oltre il mare', 'La prima colonia', 'Bisogni degli artigiani', 'Il municipio', 'Fuoco e ferro', 'Una mano tesa', 'Mura di pietra', 'L’età dei mercanti', 'Signori della guerra', 'La corona'];
-const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':'base'},m=s=>(s/60).toFixed(1).replace('.0','').replace('.',',')+' min';return`<p>${d.d}</p><dl>${[['Pace','1 anno dal castello'],['Primo attacco','dopo '+(d.first/360).toFixed(1).replace('.0','').replace('.',',')+' anni'],['Attacchi seguenti','ogni '+(d.gap/360).toFixed(1).replace('.0','').replace('.',',')+' anni circa'],['Forza dei nemici',pc(d.k,n.k)],['Crescita dei rivali',pc(d.ai,n.ai)],['Monete iniziali',d.gold],['Merci nella stiva',pc(d.st,n.st)],['Costi di gestione',pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
+const diffH=k=>{const d=DIFF[k],n=DIFF.norm,pc=(a,b)=>{const q=Math.round((a/b-1)*100);return q?(q>0?'+':'−')+Math.abs(q)+'%':'base'},m=s=>(s/60).toFixed(1).replace('.0','').replace('.',',')+' min';return`<p>${d.d}</p><dl>${[['Pace','3 anni dal castello'],['Primo attacco','dopo '+(d.first/360).toFixed(1).replace('.0','').replace('.',',')+' anni'],['Attacchi seguenti','ogni '+(d.gap/360).toFixed(1).replace('.0','').replace('.',',')+' anni circa'],['Forza dei nemici',pc(d.k,n.k)],['Crescita dei rivali',pc(d.ai,n.ai)],['Monete iniziali',d.gold],['Merci nella stiva',pc(d.st,n.st)],['Costi di gestione',pc(d.up,n.up)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`};
 const GID = ['Terra!','La casa comune','Un tetto e un focolare','Il mare provvede','Dal bosco alle assi','La scuola d’abaco','Pietra e mattoni','Il mastio','Cinquanta anime','Pronti a difendersi','La casa del borgomastro','Mercanti di mare','Pane quotidiano','La prima evoluzione','Lume dell’ingegno','Respingi gli assalitori','Oltre il mare','La prima colonia','Bisogni degli artigiani','Il municipio','Fuoco e ferro','Una mano tesa','Vie lastricate','Mura di pietra','L’età dei mercanti','Un genio a corte','Signori della guerra','La corona']; // nomi fissi degli obiettivi per i salvataggi, uguali in ogni lingua
