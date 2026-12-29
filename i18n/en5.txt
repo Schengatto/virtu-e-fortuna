@@ -1807,3 +1807,7 @@ Confermi? Ti aspettano => Are you sure? Waiting for you:
 soldati => soldiers
 monete ogni anno e manda rinforzi se sei attaccato. => coins every year and sends reinforcements if you are attacked.
 Castelli, feudi e vassalli => Castles, fiefs and vassals
+non c’è niente da ricostruire => there is nothing to rebuild
+Tutti i cantieri di ricostruzione sono aperti: => All rebuilding sites are open:
+Per gli altri mancano risorse, premi di nuovo quando le avrai. => The others lack resources, press again when you have them.
+1 edificio => 1 building
