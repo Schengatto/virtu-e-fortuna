@@ -1,5 +1,5 @@
 // ---- bilancio: ogni moneta che entra o esce finisce nel registro dell'anno
-const LIN={case:'Imposte sulle case',esat:'Raccolta degli esattori',banco:'Banco',comm:'Vendita di merci',bott:'Bottino di guerra',dono:'Doni, offerte e tributi ricevuti',obie:'Premi degli obiettivi',rimb:'Rimborsi e demolizioni'},
+const LIN={case:'Affitti e imposte sulle paghe',esat:'Raccolta degli esattori',banco:'Banco',comm:'Vendita di merci',bott:'Bottino di guerra',dono:'Doni, offerte e tributi ricevuti',obie:'Premi degli obiettivi',rimb:'Rimborsi e demolizioni'},
  LOUT={man:'Manutenzione degli edifici',paghe:'Paghe dei soldati',corte:'Corte dei talenti',costr:'Costruzioni, strade e migliorie',ripar:'Riparazioni',recl:'Addestramento delle truppe',merc:'Compagnie di ventura',acq:'Acquisto di merci',dipl:'Diplomazia e tributi versati',saper:'Maestri e ingaggi a corte',spedi:'Spedizioni',furt:'Furti di predoni e pirati',altro:'Feste e altre spese'};
 const led=()=>{const y=year();if(!S.led)S.led={y,i:{},o:{},p:null};if(S.led.y!==y)S.led={y,i:{},o:{},p:S.led.y===y-1?{i:S.led.i,o:S.led.o}:null};return S.led};
 const inG=(c,n)=>{if(n&&!S.demo){const l=led().i;l[c]=(l[c]||0)+n}return n},outG=(c,n)=>{if(n&&!S.demo){const l=led().o;l[c]=(l[c]||0)+n}return n};

@@ -75,7 +75,7 @@ function cart(b,dt){const d=B[b.t],c=b.ct||(b.ct={st:0,t:0});if(c.st===0){c.t+=d
   const tx=n%N+.5,tz=Math.floor(n/N)+.5,D=Math.hypot(tx-c.x,tz-c.z);if(D<.05){c.i++;return}const v=Math.min(D,(W.road[n]===2?1.6:1.12)*cartMul()*dt),r=Math.atan2(tx-c.x,tz-c.z);let q=r-c.ry;while(q>Math.PI)q-=6.283;while(q<-Math.PI)q+=6.283;c.ry+=q*Math.min(1,dt*7);c.x+=(tx-c.x)/D*v;c.z+=(tz-c.z)/D*v;c.ph+=dt*8}
 function produce(dt){deerTick(dt);S.rgt=(S.rgt||0)+dt;if(S.rgt>1){S.rgt=0;regrow()}
   crewTick(dt);
-  for(const b of S.b){if(b.site&&!b.site.up)continue;if(b.grow<1){b.grow=Math.min(1,b.grow+dt/(b.t==='wall'||b.t==='gate'?2.2:4+bw(b)*bd(b)*.9));continue}const d=B[b.t];if(b.q?.length){b.qt=(b.qt||0)+dt*(b.w||!d.w?1:.3)*(1+b.l*.25)*(1+EF('adde'));if(b.qt>=U[b.q[0]].t){b.qt=0;spawnOwn(b.q.shift(),b)}}
+  for(const b of S.b){if(b.site&&!b.site.up)continue;if(b.grow<1){b.grow=Math.min(1,b.grow+dt/(b.t==='wall'||b.t==='gate'?2.2:4+bw(b)*bd(b)*.9));continue}const d=B[b.t];if(b.q?.length){b.qt=(b.qt||0)+dt*(d.w?istr(b):1)*(1+b.l*.25)*(1+EF('adde'));if(b.qt>=U[b.q[0]].t){b.qt=0;spawnOwn(b.q.shift(),b)}}
     if(!d.o)continue;b.ob||(b.ob={});b.ib||(b.ib={});b.why='';if(!b.on){b.why='off';if(b.ws)workers(Object.assign(b,{w:0}),dt);if(b.con>=0)cart(b,dt);continue}if(b.con<0){b.why='road';b.ct=null;if(b.ws?.length){b.w=0;workers(b,dt)}continue}
     cart(b,dt);if(!b.w){b.why='work';if(b.ws?.length)workers(b,dt);continue}
     const full=obSum(b)>=obMax(b)&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r)-1);if(full)b.why='full';

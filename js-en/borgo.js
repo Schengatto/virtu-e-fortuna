@@ -17,7 +17,7 @@ const DEM=()=>S.dmg||(S.dmg=[0,0,0,0,0,0,year()]); // nati, arrivati, uccisi que
 const vacan=()=>S.b.filter(b=>b.t==='house'&&b.grow>=1&&b.con>=0&&b.hap>46&&b.n<TIERS[b.l].cap-.9);
 function demoSec(){const e=DEM(),y=year();if(e[6]!==y){S.dmg=[0,0,0,...e.slice(0,3),y]}
   S.imT=(S.imT??14)-1;if(S.imT>0||S.camp>.5||fighting()||S.plague>0||(S.sat.food??1)<=.5)return;const w=S.trv.filter(t=>t.k==='imm').length,H=vacan(),v=Math.floor(H.reduce((a,b)=>a+TIERS[b.l].cap-b.n,0))-w;S.imT=9+Math.random()*7;if(v<1)return;
-  const n=clamp(Math.ceil(v*(.22+S.hap*.002)),1,12);arrive(H,n)}
+  const ri=richiamo();if(ri<=0||Math.random()>ri)return;const n=clamp(Math.ceil(v*(.22+S.hap*.002)*ri),1,12);arrive(H,n)}
 function arrive(H,n){const h=H[Math.floor(Math.random()*H.length)],d=doorOf(h),p=S.b.filter(b=>b.t==='port'&&b.grow>=1).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0],D=cellF(d[0],d[1],48);let s=null,sea=0;
   if(p&&Math.random()<.55){const q=doorOf(p),g=[q[0]-dirV[p.r][0]*3.2,q[1]-dirV[p.r][1]*3.2];for(let i=0;i<40&&!s;i++){const X=Math.floor(g[0]+(Math.random()-.5)*(3+i*.12)),Z=Math.floor(g[1]+(Math.random()-.5)*(3+i*.12));if(inb(X,Z)&&walk(X,Z)&&!W.occ[ix(X,Z)]&&D.g(X,Z)<90)s=[X,Z]}if(s){sea=1;shipIn(p)}}
   if(!s)s=gateway(D,d[0],d[1]);if(!s){settle(h,n);return}
@@ -40,7 +40,7 @@ function killed(n,x,z){if(n<=0)return;DEM()[2]+=n;S.kl=(S.kl||0)+n;if(S.kl>=1){S
 function raidKill(b,n){if(b.o)return;const x=doorOf(b),f=n/maxHp(b);if(b.t==='house'&&b.n>0){const q=spare(Math.min(b.n,b.n*f*.5+f*2));b.n-=q;killed(q,x[0],x[1])}if(S.camp>0&&(b.t==='port'||b.t==='hall'||b.t==='castle'||!cnt('house'))){const q=spare(Math.min(S.camp,f*14+.05));S.camp-=q;if(S.camp<.05)S.camp=0;killed(q,x[0],x[1])}}
 function razedHouse(b){if(!(b.n>0)||!S.wv)return;const q=spare(b.n*.4);killed(q,bcx(b),bcz(b));S.camp+=b.n-q;b.n=0}
 function streetKill(){const F=S.foe.filter(u=>!u.dead&&!(u.ship>0));if(!F.length)return;for(const L of[FX.walk,S.trv])for(let i=L.length;i--;){const w=L[i];if(w.dl>0||!F.some(u=>Math.abs(u.x-w.x)<1.1&&Math.abs(u.z-w.z)<1.1))continue;if(Math.random()<.75)continue;L.splice(i,1);if(w.k==='car')continue;S.dead.push({k:w.u||'c'+Math.min(8,w.ty),x:w.x,z:w.z,ry:w.ry,t:0});if(w.k==='imm'||w.k==='emi')continue;const h=S.b.filter(b=>b.t==='house'&&b.n>=1).sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z))[0];if(h){h.n-=1;killed(1,w.x,w.z)}}}
-const vivi=()=>S.b.reduce((a,b)=>a+(b.t==='house'?b.n:0),0)+S.camp;
+const vivi=()=>S.b.reduce((a,b)=>a+(b.t==='house'?b.n:0),0)+S.camp+tenN();
 function borgoSec(){hubSec();if(S.founded){navSec();rotSec()}demoSec();disSec();if(S.foe.length){S.klB=Math.min(4,(S.klB??1)+.3+S.foe.length*.05);streetKill()}if(S.founded&&(DEM()[2]>0||DEM()[5]>0)&&(S.wv||S.foe.length)&&vivi()<1){S.wiped=1;lose()}}
 // --- merci nello scheda di porto e mercato
 UI.hubBox=function(b){const G=hubGoods(b),mx=SLOTM[b.l],sea=b.t==='port',cm=v=>v.toFixed(1);
