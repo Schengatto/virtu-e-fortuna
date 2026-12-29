@@ -103,7 +103,7 @@ UI.acts.full=()=>Full.go();$('tfs').onclick=()=>Full.go();for(const e of['fullsc
 
 // ---- app Android: tasto Indietro (1 = gestito dal gioco, 0 = si può uscire) e musica ferma in sottofondo
 window.appBack=()=>{const v=id=>{const e=$(id);return e&&!e.classList.contains('hid')};
- if(v('modal')){const m=$('modal'),b=m.querySelector('[data-v="close"],[data-a="mclose"]');if(b)b.click();else if(UI.menuOpen||UI.techOpen||UI.saveOpen)UI.closeM();return 1}
+ if(v('modal')){const m=$('modal'),b=m.querySelector('[data-v="close"],[data-a="mclose"],[data-v="albero"]');if(b)b.click();else if(UI.menuOpen||UI.techOpen||UI.saveOpen)UI.closeM();return 1}
  if(UI.treeOpen){UI.treeClose();return 1}
  if(!PLAY){if(v('tform')){const b=$('tback')||[...$('tform').querySelectorAll('button')].pop();b?.click();return 1}return 0}
  if(UI.gp>=0){UI.gclose();return 1}if(UI.mode){UI.setMode(null);return 1}if(UI.fltOn){UI.flt();return 1}
