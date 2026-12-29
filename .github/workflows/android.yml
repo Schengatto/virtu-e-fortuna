@@ -1,10 +1,8 @@
+# si avvia solo a mano dalla scheda Actions
 # compila l'app Android (non firmata), la prova in un emulatore e mette il risultato nel ramo android-build
 name: Android
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml', 'js/data.js', 'tools/android-assets.js']
 permissions:
   contents: write
 concurrency: { group: android, cancel-in-progress: true }
