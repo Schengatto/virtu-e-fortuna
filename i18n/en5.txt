@@ -1843,3 +1843,14 @@ Seleziona fanti o tiratori e indica un tratto di mura per farli salire, due per 
 Sulle mura adesso => On the walls now
 Fai salire i tiratori => Send up the shooters
 Falli scendere tutti => Bring them all down
+Oro => Gold
+Rosso => Red
+Pali => Pales
+Croce => Cross
+Bande => Bends
+Nessuna => None
+Leone alato => Winged lion
+Biscione => Serpent
+Stemma storico della fazione => Historical arms of the faction
+Colore del campo => Field colour
+Secondo colore => Second colour
