@@ -1,0 +1,42 @@
+# Pubblica il gioco sulla VPS a ogni push su main. Resta spento finché vps/collega.sh non imposta VEF_DEPLOY=on
+name: Pubblica
+on:
+  workflow_dispatch:
+    inputs:
+      azione: { description: "Cosa fare", type: choice, options: [pubblica, indietro, stato], default: pubblica }
+  push:
+    branches: [main]
+    paths: [index.html, privacy.html, note-legali.html, SECURITY.md, fonts.css, 'fonts/**', 'icons/**', 'js/**', 'js-en/**', 'lib/**', manifest.webmanifest, sw.js, versione.txt]
+permissions:
+  contents: read
+concurrency: { group: pubblica, cancel-in-progress: false }
+jobs:
+  vps:
+    if: vars.VEF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Controlla e prepara il pacchetto
+        id: p
+        run: |
+          set -euo pipefail
+          for f in js/*.js js-en/*.js sw.js; do node --check "$f"; done
+          V=$(sed -nE "s/^const VER = '([0-9]+\.[0-9]+\.[0-9]+)'.*/\1/p" js/data.js | head -1); [ -n "$V" ]
+          tar -czf "$RUNNER_TEMP/p.tar.gz" index.html privacy.html note-legali.html SECURITY.md fonts.css fonts icons js js-en lib manifest.webmanifest sw.js versione.txt
+          echo "v=$V-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"; echo "s=$(sha256sum "$RUNNER_TEMP/p.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Invia alla VPS
+        env:
+          CHIAVE: ${{ secrets.VEF_SSH_KEY }}
+          NOTI: ${{ vars.VEF_KNOWN_HOSTS }}
+          SERVER: ${{ vars.VEF_SSH_HOST }}
+          PORTA: ${{ vars.VEF_SSH_PORT }}
+          AZIONE: ${{ inputs.azione || 'pubblica' }}
+          V: ${{ steps.p.outputs.v }}
+          S: ${{ steps.p.outputs.s }}
+        run: |
+          set -euo pipefail; umask 077
+          printf '%s\n' "$CHIAVE" > "$RUNNER_TEMP/k"; printf '%s\n' "$NOTI" > "$RUNNER_TEMP/kh"; trap 'rm -f "$RUNNER_TEMP/k"' EXIT
+          vai(){ ssh -i "$RUNNER_TEMP/k" -p "$PORTA" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/kh" "vefdeploy@$SERVER" "$@"; }
+          if [ "$AZIONE" = pubblica ]; then vai "pubblica $V $S" < "$RUNNER_TEMP/p.tar.gz"; else vai "$AZIONE" < /dev/null; fi

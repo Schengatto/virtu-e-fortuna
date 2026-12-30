@@ -74,6 +74,8 @@ server {
   add_header Referrer-Policy same-origin always; add_header X-Robots-Tag "noindex, nofollow" always; add_header X-Frame-Options SAMEORIGIN always;
   location = /manifest.webmanifest { auth_basic off; types { } default_type application/manifest+json; }
   location ~ ^/icons/(192|512|favicon|maskable[^/]*)\.png\$ { auth_basic off; }
+  location = /versione.txt { auth_basic off; }
+  location = /robots.txt { auth_basic off; default_type text/plain; return 200 "User-agent: *\\nDisallow:\\n"; }
   # le pagine legali devono restare leggibili da tutti
   location ~ ^/(privacy|note-legali)\.html\$ { auth_basic off; }
   location ~ /\. { deny all; }
@@ -83,8 +85,10 @@ N
 A=$(basename "$(readlink $BASE/current 2>/dev/null || true)"); ln -sfn "releases/$V" $BASE/current; [ -n "$A" ] && [ "$A" != "$V" ] && echo "$A" > $BASE/precedente
 applica
 
+id vefdeploy >/dev/null 2>&1 && chown -hR vefdeploy:vefdeploy $BASE
+
 # --- verifica sul sito vero
-s(){ curl -ks -m 15 -o /dev/null -w '%{http_code}' --resolve "$D:443:127.0.0.1" "https://$D$1"; }
+s(){ curl -ks --noproxy "$D" -m 15 -o /dev/null -w '%{http_code}' --resolve "$D:443:127.0.0.1" "https://$D$1"; }
 [ "$(s /)" = 401 ] || fermo "il sito risponde $(s /) invece di chiedere la password: controlla subito."
 [ "$(s /privacy.html)" = 200 ] && [ "$(s /manifest.webmanifest)" = 200 ] || fermo "alcune pagine non rispondono."
 # conserva le ultime 5 versioni
