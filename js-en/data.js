@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.46.0';
+const VER = '0.47.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -57,7 +57,7 @@ const B = {
   road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle, a warehouse or a granary. Drag to lay it.",s:[1,1],k:{g:1},line:1},
   paved:{n:"Paved road",c:'casa',d:"Carts go about 40% faster. Drag over a dirt road to pave it, or tap an existing road.",s:[1,1],k:{g:3,stone:1},line:1},
   bridge:{n:"Bridge",c:'casa',d:"Crosses rivers. Drag from one bank to the other: you get a bridge over water and a road on land. Pave it and it turns to stone.",s:[1,1],k:{g:8,planks:3},line:1},
-  house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"A roof for your people. Once their needs are met you can upgrade it, all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
+  house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"Gives your people a roof. It must be built near a market. Once needs are met you can evolve it all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified warehouse","Trading house","Grand fondaco"],d:"Stores materials, goods, metals and weapons: it adds capacity for them and shortens cart trips. Place it near quarries, mines and workshops. Food needs a granary.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:"Granary",c:'cibo',lv:["Wooden granary","Town granary","Lord’s granary","Great granary"],d:"Stores all food and pantry goods, from grain to wine: it adds capacity for them and shortens cart trips. Place it near fields, mills and fishermen.",s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
@@ -109,7 +109,7 @@ const B = {
   artshop:{n:"Artist’s workshop",c:'art',lv:["Artist’s workshop","Master’s workshop","School of art"],d:"Marble, canvas and pigments become statues and paintings for the nobles.",s:[2,2],k:{g:450,bricks:14,stone:10,glass:4},w:3,u:11,i:{stone:.6,cloth:.4},o:{art:.8},t:18},
   bank:{n:"Bank",c:'serv',uniq:1,lv:["Money changer","Family bank","Great bank","Bank of Saint George"],d:"Lends and changes money: earns every minute according to your population. Only one allowed.",s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900,1350]},
   academy:{n:"Academy",c:'serv',uniq:1,lv:["Academy","Platonic Academy","Academy of the Lynxes","Universal academy"],d:"Philosophers, physicians and engineers in debate: many knowledge points. Only one allowed.",s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200,1800]},
-  market:{n:"Market",c:'serv',lv:["Market square","Covered market","Merchants’ loggia","Grand loggia"],d:"Every house needs a market nearby. It also extends the land you can build on: place it near your border to expand.",s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
+  market:{n:"Market",c:'serv',max:1,lv:["Market square","Covered market","Merchants’ loggia","Grand loggia"],d:"Houses can only be built around it, inside the golden area. Each level widens it. You can have one per castle level.",s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:11},
   well:{n:"Well",c:'serv',lv:["Well","Fountain","Monumental fountain"],d:"Clean water: puts out nearby fires and makes neighbouring houses happier.",s:[1,1],k:{g:40,stone:4},u:1,sv:'well',r:6},
   chapel:{n:"Chapel",c:'serv',lv:["Chapel",'Basilica',"Domed cathedral"],d:"The faith of the town. Artisans want a chapel, merchants a basilica, nobles a cathedral.",s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
     ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
@@ -175,7 +175,7 @@ function upCost(t, l) { // costo per passare dal livello l a l+1
 }
 // sblocchi: [livello del castello, edifici che devono già esistere]
 const REQ = {
-  hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
+  hall:[0,['port']],house:[1,['market']],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],granaio:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],fortezza:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],cimitero:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[2,['port']],rocca:[2,['outpost']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
@@ -257,8 +257,8 @@ const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => 
 const GOALS = [
   {n:"Land ahoy!",d:"Sail along the coast, choose a landing and found the trading port: it will be the heart of your fief.",f:()=>[S.founded?1:0,1],k:{g:100}},
   {n:"The keep",d:"Lay a road from the port and build the castle: it is the centre of the town and nothing else can be built without it. Once finished, you have three years of peace.",f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
-  {n:"A roof and a hearth",d:"Build 3 houses along the road so the settlers can leave their tents. Labourers bring the materials, then the builders arrive.",f:()=>[cnt('house')-S.h0,3],k:{g:100,planks:10}},
-  {n:"The sea provides",d:"Build a fisherman’s hut on the shore and a market near the houses.",f:()=>[has('fisher','market'),2],k:{g:150}},
+  {n:"A roof and a hearth",d:"Build a market, then 3 houses in the golden area around it: the settlers leave their tents. Labourers bring the materials, then the builders arrive.",f:()=>[has('market')+Math.min(3,cnt('house')-S.h0),4],k:{g:100,planks:10}},
+  {n:"The sea provides",d:"Build a fisherman’s hut on the shore: it feeds the whole town.",f:()=>[has('fisher'),1],k:{g:150}},
   {n:"From forest to planks",d:"Build 2 woodcutters: they unlock the sawmill. Then build that too.",f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
   {n:"The abacus school",d:"Build a school: it produces knowledge points. Then open the Science tab and unlock the first node of the tree.",f:()=>[Math.min(1,cnt('school'))+Math.min(1,Object.keys(S.tech).length),2],k:{g:200,tools:4}},
   {n:"Stone and bricks",d:"Open a stone quarry, a clay pit and a kiln. Deposits show up when you pick the building.",f:()=>[has('quarry','claypit','kiln'),3],k:{g:150,tools:5}},

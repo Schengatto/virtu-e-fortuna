@@ -110,7 +110,7 @@ function drawVita(dt,T){for(const f of S.fir)if(f.st)putU('pomp',f.x,hAt(f.x,f.z
 const FILT={app:{n:'Zona gradita',i:()=>bico('garden'),a:'Sgradita',b:'Gradita',d:'Le industrie abbassano la zona, giardini e servizi la alzano. Serve per evolvere le case.'},
  fuoco:{n:'Incendi',i:()=>rico('coal').u,a:'Alto rischio',b:'Al sicuro',d:'Paglia, forni e fucine bruciano più facilmente. Pozzi, fiumi, mare e pompieri proteggono.'},
  acqua:{n:'Pozzi',i:()=>bico('well'),a:'Scoperto',b:'Coperto',d:'Dove arriva l’acqua di pozzi e fontane.'},
- merc:{n:'Mercato',i:()=>bico('market'),a:'Scoperto',b:'Coperto',d:'Le case hanno bisogno di un mercato nei dintorni.'},
+ merc:{n:'Mercato',i:()=>bico('market'),a:'Scoperto',b:'Coperto',d:'Le case si costruiscono solo nei dintorni di un mercato.'},
  san:{n:'Salute',i:()=>bico('infirmary'),a:'Malati o scoperti',b:'Ben curati',d:'Copertura di medico, cavadenti e infermeria. Le case in rosso vivo hanno malati.'},
  lav:{n:'Casa e lavoro',i:()=>uico('c0'),a:'Troppo lontano',b:'Vicino alle case',d:'Quanta gente accetta di lavorare in quel punto: lontano dalle case i posti restano vuoti.'},
  fel:{n:'Felicità',i:()=>rico('pop').u,a:'Infelici',b:'Felici',d:'L’umore di ogni casa. I disoccupati lo abbassano per tutti. Sotto il 25% in media il popolo può ribellarsi.'},

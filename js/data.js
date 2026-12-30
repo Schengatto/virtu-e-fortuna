@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.46.0';
+const VER = '0.47.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -57,7 +57,7 @@ const B = {
   road:{n:'Strada sterrata',c:'casa',d:'Collega ogni edificio al porto, al castello, a un magazzino o a un granaio. Trascina per tracciarla.',s:[1,1],k:{g:1},line:1},
   paved:{n:'Strada lastricata',c:'casa',d:'I carri vanno più veloci di circa il 40%. Trascinala su una strada sterrata per lastricarla, oppure tocca una strada già fatta.',s:[1,1],k:{g:3,stone:1},line:1},
   bridge:{n:'Ponte',c:'casa',d:'Scavalca i fiumi. Trascina da una riva all’altra: sull’acqua nasce il ponte, sulla terra la strada. Con la strada lastricata diventa di pietra.',s:[1,1],k:{g:8,planks:3},line:1},
-  house:{n:'Casa',c:'casa',lv:['Casa di contadini','Casa di artigiani','Casa di mercanti','Palazzo patrizio'],d:'Dà un tetto agli abitanti. Quando i bisogni sono soddisfatti puoi farla evolvere fino a palazzo.',s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
+  house:{n:'Casa',c:'casa',lv:['Casa di contadini','Casa di artigiani','Casa di mercanti','Palazzo patrizio'],d:'Dà un tetto agli abitanti. Va costruita vicino a un mercato. Quando i bisogni sono soddisfatti puoi farla evolvere fino a palazzo.',s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:'Magazzino',c:'casa',lv:['Magazzino','Magazzino fortificato','Fondaco','Gran fondaco'],d:'Conserva materiali, beni, metalli e armi: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a cave, miniere e botteghe. Per il cibo serve il granaio.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:'Granaio',c:'cibo',lv:['Granaio di legno','Granaio comunale','Granaio della signoria','Gran granaio'],d:'Conserva tutto il cibo e la dispensa, dal grano al vino: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a campi, mulini e pescatori.',s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
@@ -109,7 +109,7 @@ const B = {
   artshop:{n:'Bottega d’arte',c:'art',lv:['Bottega d’arte','Bottega del maestro','Scuola d’arte'],d:'Marmo, tela e pigmenti diventano statue e dipinti per i nobili.',s:[2,2],k:{g:450,bricks:14,stone:10,glass:4},w:3,u:11,i:{stone:.6,cloth:.4},o:{art:.8},t:18},
   bank:{n:'Banco',c:'serv',uniq:1,lv:['Banco dei cambi','Banco di famiglia','Gran banco','Banco di San Giorgio'],d:'Presta e cambia monete: rende ogni minuto in base agli abitanti. Se ne può avere uno solo.',s:[3,2],k:{g:900,bricks:24,stone:16,glass:4,iron:4},w:3,u:6,hp:[400,600,900,1350]},
   academy:{n:'Accademia',c:'serv',uniq:1,lv:['Accademia','Accademia platonica','Accademia dei Lincei','Accademia universale'],d:'Filosofi, medici e ingegneri a confronto: molti punti sapere. Se ne può avere una sola.',s:[3,3],k:{g:1200,bricks:20,stone:36,glass:8,books:4},w:4,u:16,hp:[500,800,1200,1800]},
-  market:{n:'Mercato',c:'serv',lv:['Piazza del mercato','Mercato coperto','Loggia dei mercanti','Gran loggia'],d:'Ogni casa deve avere un mercato nei dintorni. Allarga anche il territorio su cui puoi costruire: mettilo vicino al confine per espanderti.',s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:9},
+  market:{n:'Mercato',c:'serv',max:1,lv:['Piazza del mercato','Mercato coperto','Loggia dei mercanti','Gran loggia'],d:'Le case si possono costruire solo nei suoi dintorni, nella zona dorata. Ogni livello la allarga. Puoi averne uno per ogni livello del castello.',s:[3,3],k:{g:100,planks:8},w:2,u:5,sv:'market',r:11},
   well:{n:'Pozzo',c:'serv',lv:['Pozzo','Fontana','Fontana monumentale'],d:'Acqua pulita: spegne gli incendi nei dintorni e rende più felici le case vicine.',s:[1,1],k:{g:40,stone:4},u:1,sv:'well',r:6},
   chapel:{n:'Cappella',c:'serv',lv:['Cappella','Basilica','Cattedrale con cupola'],d:'La fede del borgo. Gli artigiani vogliono una cappella, i mercanti una basilica, i nobili una cattedrale.',s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
     ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
@@ -175,7 +175,7 @@ function upCost(t, l) { // costo per passare dal livello l a l+1
 }
 // sblocchi: [livello del castello, edifici che devono già esistere]
 const REQ = {
-  hall:[0,['port']],house:[1,[]],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
+  hall:[0,['port']],house:[1,['market']],road:[0,['port']],lumber:[1,[]],fisher:[1,[]],market:[1,[]],well:[1,[]],castle:[0,['port']],paved:[2,['quarry']],
   sawmill:[1,['lumber']],hunter:[1,['lumber']],store:[1,['sawmill']],granaio:[1,['sawmill']],claypit:[1,['sawmill']],quarry:[1,['sawmill']],kiln:[1,['claypit']],barracks:[1,['castle']],wall:[1,['castle']],gate:[1,['wall']],tower:[1,['castle']],fortezza:[1,['castle']],stakes:[1,['castle']],fossa:[1,['castle']],tagliola:[2,['castle','toolmaker']],pece:[2,['tower']],mina:[3,['powdermill']],calderone:[2,['wall']],beacon:[1,['castle']],pompieri:[1,['market']],cimitero:[1,['market']],ballista:[2,['tower']],bastion:[3,['tower','kiln']],battery:[3,['tower']],
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[2,['port']],rocca:[2,['outpost']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
@@ -257,8 +257,8 @@ const has = (...L) => L.reduce((a,t) => a + Math.min(1, cnt(t)), 0), HL = () => 
 const GOALS = [
   {n:'Terra!',d:'Naviga lungo la costa, scegli l’approdo e fonda il porto commerciale: sarà il cuore del tuo feudo.',f:()=>[S.founded?1:0,1],k:{g:100}},
   {n:'Il mastio',d:'Traccia una strada dal porto e costruisci il castello: è il centro del borgo e senza di lui non si costruisce altro. Quando è finito hai tre anni di pace.',f:()=>[HL()?1:0,1],k:{g:150,planks:15}},
-  {n:'Un tetto e un focolare',d:'Costruisci 3 case lungo la strada: i coloni lasciano le tende. I manovali portano i materiali, poi arrivano i costruttori.',f:()=>[cnt('house')-S.h0,3],k:{g:100,planks:10}},
-  {n:'Il mare provvede',d:'Costruisci il capanno di un pescatore sulla riva e un mercato vicino alle case.',f:()=>[has('fisher','market'),2],k:{g:150}},
+  {n:'Un tetto e un focolare',d:'Costruisci un mercato, poi 3 case nella zona dorata che ha intorno: i coloni lasciano le tende. I manovali portano i materiali, poi arrivano i costruttori.',f:()=>[has('market')+Math.min(3,cnt('house')-S.h0),4],k:{g:100,planks:10}},
+  {n:'Il mare provvede',d:'Costruisci il capanno di un pescatore sulla riva: sfama tutto il borgo.',f:()=>[has('fisher'),1],k:{g:150}},
   {n:'Dal bosco alle assi',d:'Costruisci 2 boscaioli: sbloccano la segheria. Poi costruisci anche quella.',f:()=>[Math.min(2,cnt('lumber'))+Math.min(1,cnt('sawmill')),3],k:{tools:6}},
   {n:'La scuola d’abaco',d:'Costruisci una scuola: produce punti sapere. Poi apri la scheda Saperi e sblocca il primo nodo dell’albero.',f:()=>[Math.min(1,cnt('school'))+Math.min(1,Object.keys(S.tech).length),2],k:{g:200,tools:4}},
   {n:'Pietra e mattoni',d:'Apri una cava di pietra, una cava d’argilla e una fornace. I giacimenti appaiono quando scegli l’edificio.',f:()=>[has('quarry','claypit','kiln'),3],k:{g:150,tools:5}},

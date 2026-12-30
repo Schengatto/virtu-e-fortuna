@@ -46,29 +46,41 @@ function rise3(seed){const I=W.I,ox=I[0].ox,oz=I[0].oz,PL=IR3.map(r=>r.p.map(itP
 function bridges3(){const F0=RI3.map(r=>({n:r.n,p:r.p}));layBridges(F0,PT3,itP3)}
 function prev3(c,s,col){const P=(L)=>{c.beginPath();L.map(itP3).forEach((p,k)=>c[k?'lineTo':'moveTo'](p[0]*s,p[1]*s))};P(AL3);c.fillStyle='#b9b4aa';c.fill();IR3.forEach((r,i)=>{P(r.p);c.closePath();c.fillStyle=i===0?col:i===4?REALMS[0].c:i<4?REALMS[i-1].c:'#9fb878';c.strokeStyle='#f1e3b8';c.lineWidth=1.2;c.fill();c.stroke()});c.strokeStyle='#2c6a8c';c.lineCap='round';c.lineWidth=1.6;for(const r of RI3){P(r.p);c.stroke()}}
 
-// ---- territorio: si costruisce solo dove arriva l'influenza di un porto, di un mercato, di una fortezza o di un altro feudo
-const CLR={castle:[22,26,30,34,38],port:[24,28,32,36],market:[20,23,26,29],outpost:[22,26,30],rocca:[20,24,28,32,36],fortezza:[24,29,34]};
+// ---- territorio: si costruisce solo dove arriva l'influenza di un castello, di un porto, di una fortezza o di un altro feudo
+const CLR={castle:[22,26,30,34,38],port:[24,28,32,36],outpost:[22,26,30],rocca:[20,24,28,32,36],fortezza:[24,29,34]};
+const CLM=[20,23,26,29]; // solo per i regni rivali: il mercato del giocatore non allarga il territorio, decide dove vanno le case
 const maxDi=t=>t==='outpost'?Math.max(0,HL()-1):t==='rocca'?quanti('outpost'):B[t].max?B[t].max*Math.max(1,HL())+(t==='fortezza'?EF('fort'):0):0,quanti=t=>S.b.filter(b=>b.t===t&&!b.dead).length;
 const terDirty=()=>{S.td=1};
 function terCalc(){S.td=0;W.tv=(W.tv||0)+1;const T=W.ter&&W.ter.length===N*N?W.ter.fill(0):W.ter=new Uint8Array(N*N);if(!S.ter)return T;const C=[];
   const disc=(x,z,r,o)=>{const x0=Math.max(0,Math.floor(x-r)),x1=Math.min(N-1,Math.ceil(x+r)),z0=Math.max(0,Math.floor(z-r)),z1=Math.min(N-1,Math.ceil(z+r));for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++)if((i+.5-x)**2+(j+.5-z)**2<=r*r){const k=j*N+i;if(!T[k])T[k]=o}};
-  for(const b of S.b)if(CLR[b.t]&&!b.dead&&(!b.site||b.site.up))C.push([b.id,bcx(b),bcz(b),1,CLR[b.t],b.l]);for(const b of S.b)if(b.t==='hall'&&b.grow>=1&&!b.dead)C.push([b.id,bcx(b),bcz(b),1,[11],0]); // un nucleo minimo resta anche se mercati e porti vengono distrutti
+  for(const b of S.b)if(CLR[b.t]&&!b.dead&&(!b.site||b.site.up))C.push([b.id,bcx(b),bcz(b),1,CLR[b.t],b.l]);for(const b of S.b)if(b.t==='hall'&&b.grow>=1&&!b.dead)C.push([b.id,bcx(b),bcz(b),1,[11],0]); // un nucleo minimo resta anche se castello e porti vengono distrutti
   for(const e of S.ex||[])C.push([e[3]||0,e[0],e[1],1,[e[2]],0]);
-  for(const b of rvB()){const r=b.t==='castle'?[20,23,26,26]:CLR[b.t];if(r)C.push([b.id,bcx(b),bcz(b),b.o,r,b.l])}
+  for(const b of rvB()){const r=b.t==='castle'?[20,23,26,26]:b.t==='market'?CLM:CLR[b.t];if(r)C.push([b.id,bcx(b),bcz(b),b.o,r,b.l])}
   C.sort((a,b)=>a[0]-b[0]);for(let l=0;l<5;l++)for(const c of C)if(c[5]>=l&&c[4][l])disc(c[1],c[2],c[4][l],c[3]); // prima i raggi di base, poi le estensioni
-  for(const b of rvB())if(!CLR[b.t]&&b.t!=='castle')disc(bcx(b),bcz(b),3.5+bw(b)/2,b.o);
+  for(const b of rvB())if(!CLR[b.t]&&b.t!=='castle'&&b.t!=='market')disc(bcx(b),bcz(b),3.5+bw(b)/2,b.o);
   const mine=new Set();for(const c of C)if(c[3]===1){const i=isle(c[1],c[2]);if(i<255)mine.add(i)}let ch=0;S.own.forEach((o,i)=>{if(!o&&mine.has(i)){S.own[i]=1;ch=1}else if(o===1&&!mine.has(i)&&i!==W.home)S.own[i]=0;if(mine.has(i)&&!S.seen[i]){S.seen[i]=1;ch=1}});for(const d of W.deps)if(T[ix(d.x,d.z)]===1&&!S.seen[d.i]){S.seen[d.i]=1;ch=1}if(ch)depVis();return T}
 const ter=()=>S.td||!W.ter||W.ter.length!==N*N?terCalc():W.ter;
 const portless=t=>t==='port'&&!S.b.some(b=>b.t==='port'); // senza più porti se ne può rifondare uno su ogni costa libera
 const own1=k=>S.ter?ter()[k]===1:S.own[W.isl[k]]===1, othr=k=>S.ter?ter()[k]>1:S.own[W.isl[k]]>1;
-const NOTER='fuori dal territorio: serve un mercato, un porto o una fortezza vicino';
+const NOTER='fuori dal territorio: serve un castello più grande o una fortezza';
+// ---- le case si costruiscono solo nei dintorni di un mercato: vale dalla posa, anche a lavori in corso
+const merCasa=(x,z)=>S.b.some(b=>b.t==='market'&&!b.dead&&Math.hypot(bcx(b)-x,bcz(b)-z)<=srad(b));
+const casaNo=(x,z)=>merCasa(x+1,z+1)?'':haMer()?'troppo lontano dal mercato':'serve prima un mercato vicino';
+const haMer=()=>S.b.some(b=>b.t==='market'&&!b.dead);
+let merM=null,merK='';
+function drawMer(){const on=S.ter&&S.founded&&PLAY&&(UI.mode==='house'||UI.mode==='market'||!UI.mode&&UI.sel?.t==='market'&&!UI.sel.o),L=on?S.b.filter(b=>b.t==='market'&&!b.dead):[];if(!L.length){if(merM)merM.visible=false;return}
+  const k=W.seed+'_'+W.tv+'_'+L.map(b=>b.id+':'+b.l).join();if(!merM){merM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:new THREE.Color('#ffa412').convertSRGBToLinear(),transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));merM.frustumCulled=false;merM.renderOrder=2;G3.sc.add(merM)}merM.visible=true;if(k===merK)return;merK=k;
+  const T=ter(),Z=new Set(),p=[],Y=(x,z)=>Math.max(.03,hAt(x,z))+.08,quad=(a,b,c,d)=>{const A=[a,Y(a,b),b],B0=[c,Y(c,b),b],C0=[c,Y(c,d),d],D=[a,Y(a,d),d];p.push(...A,...D,...C0,...A,...C0,...B0)};
+  for(const b of L){const r=srad(b)+.6,X=bcx(b),V=bcz(b);for(let z=Math.floor(V-r);z<=V+r;z++)for(let x=Math.floor(X-r);x<=X+r;x++)if(inb(x,z)&&(x+.5-X)**2+(z+.5-V)**2<=r*r){const i=z*N+x;if(T[i]===1&&W.T[i]===1)Z.add(i)}}
+  for(const i of Z){const x=i%N,z=(i-x)/N,w=.24;quad(x,z,x+1,z+1);for(let n=0;n<2;n++){if(!Z.has(i+1))quad(x+1-w,z,x+1,z+1);if(!Z.has(i-1))quad(x,z,x+w,z+1);if(!Z.has(i+N))quad(x,z+1-w,x+1,z+1);if(!Z.has(i-N))quad(x,z,x+1,z+w)}}
+  merM.geometry.dispose();merM.geometry=new THREE.BufferGeometry();merM.geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3))}
 // sulla terraferma continua i lavoratori appartengono a ciò che si raggiunge a piedi, non alla regione
 function zone(x,z){const i=W.isl[ix(Math.floor(x),Math.floor(z))];if(!S.ter||!IT()||i===W.home)return i;const s=seat();if(!s)return i;const c=compB(s),d=comp(x,z);return d&&d===c?W.home:i}
 const compB=b=>{for(const[a,c]of[[0,0],...dirV]){const q=comp(bcx(b)+a*(bw(b)/2+.6),bcz(b)+c*(bd(b)/2+.6));if(q)return q}return 0};
 const zoneB=b=>zone(b.x+(bw(b)>>1),b.z+(bd(b)>>1));
 // confini disegnati sul terreno mentre si costruisce o quando è scelto un edificio che allarga il territorio
 let terM=null,terK='';
-function drawTer(){const on=S.ter&&S.founded&&PLAY&&(UI.mode||CLR[UI.sel?.t]);if(!on){if(terM)terM.visible=false;return}const T=ter(),R=95,qx=Math.round(CAM.sx/24),qz=Math.round(CAM.sz/24),k=W.tv+'_'+W.seed+'_'+qx+'_'+qz+'_'+(S.rc||0);if(!terM){terM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:1,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));terM.frustumCulled=false;terM.renderOrder=3;G3.sc.add(terM)}terM.visible=true;if(k===terK)return;terK=k;
+function drawTer(){drawMer();const on=S.ter&&S.founded&&PLAY&&(UI.mode||CLR[UI.sel?.t]);if(!on){if(terM)terM.visible=false;return}const T=ter(),R=95,qx=Math.round(CAM.sx/24),qz=Math.round(CAM.sz/24),k=W.tv+'_'+W.seed+'_'+qx+'_'+qz+'_'+(S.rc||0);if(!terM){terM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:1,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));terM.frustumCulled=false;terM.renderOrder=3;G3.sc.add(terM)}terM.visible=true;if(k===terK)return;terK=k;
   const p=[],c=[],CO=[null,new THREE.Color(P.lap),...REALMS.map(r=>new THREE.Color(r.c))].map(q=>q&&q.convertSRGBToLinear()),Y=(x,z)=>Math.max(.03,hAt(x,z))+.1,X0=qx*24,Z0=qz*24,W1=new THREE.Color(1,1,1);
   const quad=(x0,z0,x1,z1,C)=>{const A=[x0,Y(x0,z0),z0],B0=[x1,Y(x1,z0),z0],C0=[x1,Y(x1,z1),z1],D=[x0,Y(x0,z1),z1];p.push(...A,...D,...C0,...A,...C0,...B0);for(let i=0;i<6;i++)c.push(C.r,C.g,C.b)};
   for(let z=Math.max(1,Z0-R);z<Math.min(N-1,Z0+R);z++)for(let x=Math.max(1,X0-R);x<Math.min(N-1,X0+R);x++){const i=z*N+x,o=T[i];if(!o||(!W.T[i]&&!W.riv[i]))continue;const C=CO[o],w=.34;if(T[i+1]!==o){quad(x+1-w,z,x+1,z+1,C);quad(x+1-.04,z,x+1,z+1,W1)}if(T[i-1]!==o){quad(x,z,x+w,z+1,C);quad(x,z,x+.04,z+1,W1)}if(T[i+N]!==o){quad(x,z+1-w,x+1,z+1,C);quad(x,z+1-.04,x+1,z+1,W1)}if(T[i-N]!==o){quad(x,z,x+1,z+w,C);quad(x,z,x+1,z+.04,W1)}}

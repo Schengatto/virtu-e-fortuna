@@ -110,7 +110,7 @@ function drawVita(dt,T){for(const f of S.fir)if(f.st)putU('pomp',f.x,hAt(f.x,f.z
 const FILT={app:{n:"Area appeal",i:()=>bico('garden'),a:"Unpleasant",b:"Pleasant",d:"Industry lowers it, gardens and services raise it. Homes need it to evolve."},
  fuoco:{n:"Fires",i:()=>rico('coal').u,a:"High risk",b:"Safe",d:"Thatch, ovens and forges burn more easily. Wells, rivers, the sea and firefighters protect them."},
  acqua:{n:"Wells",i:()=>bico('well'),a:"Not covered",b:"Covered",d:"Where water from wells and fountains reaches."},
- merc:{n:"Market",i:()=>bico('market'),a:"Not covered",b:"Covered",d:"Homes need a market nearby."},
+ merc:{n:"Market",i:()=>bico('market'),a:"Not covered",b:"Covered",d:"Houses can only be built around a market."},
  san:{n:"Health",i:()=>bico('infirmary'),a:"Sick or uncovered",b:"Well cared for",d:"Reach of doctor, tooth-puller and infirmary. Homes in bright red have sick people."},
  lav:{n:"Home and work",i:()=>uico('c0'),a:"Too far",b:"Near homes",d:"How many people will agree to work there: far from homes, jobs stay empty."},
  fel:{n:"Happiness",i:()=>rico('pop').u,a:"Unhappy",b:"Happy",d:"The mood of every house. The jobless lower it for everyone. Below 25% on average the people may revolt."},
