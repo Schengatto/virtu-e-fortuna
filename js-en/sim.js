@@ -123,7 +123,7 @@ function events(){if(S.plague>0){S.plague--;if(!S.plague)emit("The plague has pa
   else if(r<.7){const g=80+Math.round(p*1.2);S.gold+=g;emit("A caravan of pilgrims leaves "+g+" coins in offerings.",'good')}
   else{S.fest=60;emit("A generous harvest: for a minute the town celebrates and works harder.",'good')}}
 function goals(){const g=GOALS[S.goal];if(!g)return;const[a,b]=g.f();if(a>=b){for(const r in g.k)if(r==='g')S.gold+=inG('obie',g.k[r]);else addRes(r,g.k[r]);S.goal++;emit("Goal achieved: "+g.n,'goal');window.sfx&&sfx('goal');if(g.win&&!S.crown){S.crown=1;window.UI&&UI.end(1)}}}
-function lose(){if(S.over)return;S.over=1;window.UI&&UI.end(0)}
+function lose(){if(S.over)return;S.over=1;try{localStorage.setItem('bc_persa',JSON.stringify({g:S.gid||'',t:Date.now()}))}catch(e){}window.UI&&UI.end(0)}
 
 // salvataggio
 const num=v=>+v.toFixed(1),num2=v=>+v.toFixed(2);

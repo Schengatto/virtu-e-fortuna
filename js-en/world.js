@@ -25,6 +25,10 @@ function bigIsland(seed,rnd){
     const lr=Math.hypot(x-lake[0],(z-lake[1])*1.25)+n*2.5;h=lerp(-.7,h,sst(lake[2]*.55,lake[2]+1.6,lr));
     const e=Math.max(x-HB-1,-1-z,rnd?Math.hypot(x-55,z-40)-38+n*34:-9);if(e>0)h=lerp(h,-2.6,sst(0,15,e+n*7));return h};
   return{H,R,ox,oz,cx,cz}}
+// isola del tutorial: piana larga davanti a una baia a sud, monti solo a nord
+function scuolaIsland(seed){const R=rng(seed),ox=R()*500,oz=R()*500,cx=46,cz=54;
+  return{R,ox,oz,cx,cz,H:(x,z)=>{const n=fbm((x+ox)*.12,(z+oz)*.12)-.5,n2=vn((x+ox)*.4,(z+oz)*.4),r=Math.hypot((x-46)*.92,z-40),d=30-r+n*9*sst(4,16,Math.abs(x-cx)+Math.max(0,60-z));let h=d<0?Math.max(-2.6,d*.32):Math.min(d*.26,.62)+(n*.7+n2*.12)*sst(1,9,d)*.6;
+    const cd=Math.hypot(x-cx,z-cz);h=lerp(h,.7+n2*.05,(1-sst(8,15,cd))*sst(1.5,4,d));const m=sst(33,17,z+n*8)*sst(2,9,d);if(m>0)h+=m*(2.4+3.4*n2);return h}}}
 function smallIsland(seed,r){const R=rng(seed),ox=R()*500,oz=R()*500,a=R()*6.28,q=[Math.cos(a)*r*.38,Math.sin(a)*r*.38],sx=.8+R()*.4;
   return{ox,oz,cx:0,cz:0,R,H:(x,z)=>{const n=fbm((x+ox)*.11,(z+oz)*.11)-.5,n2=vn((x+ox)*.4,(z+oz)*.4);const d=r-Math.hypot(x*sx,z/sx)+n*15;let h=d<0?Math.max(-2.6,d*.32):Math.min(d*.26,.62)+(n*.9+n2*.14)*sst(1,9,d)*.7;
     const m=sst(r*.48,r*.1,Math.hypot(x-q[0],z-q[1])+n*4)*sst(1,6,d);if(m>0)h+=m*(2.6+3*n2);return h}}}
@@ -32,13 +36,13 @@ function smallIsland(seed,r){const R=rng(seed),ox=R()*500,oz=R()*500,a=R()*6.28,
 // I passi sono quelli dell'ordinamento di Chrome su liste corte, così le partite già salvate ritrovano le loro isole
 function mescola(a,cmp){const n=a.length;let r=2,o=cmp(a[1],a[0]);const giu=o<0;while(r<n){o=cmp(a[r],a[r-1]);if(giu?o>=0:o<0)break;r++}if(giu)a.splice(0,r,...a.slice(0,r).reverse());for(;r<n;r++){const p=a[r];let l=0,h=r;while(l<h){const m=l+((h-l)>>1);if(cmp(p,a[m])<0)h=m;else l=m+1}a.splice(r,1);a.splice(l,0,p)}return a}
 function genWorld(seed,legacy,map){
-  W.seed=seed;W.lg=legacy?1:0;W.map=['ita','it2','it3','it4'].includes(map)?map:'arc';if(W.map==='it4')setN(EUN,1);else setN(W.map==='it3'?960:W.map==='it2'?480:320);W.dv=(W.dv||0)+1;W.bv=(W.bv||0)+1;W.riv=new Uint8Array(N*N);W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint16Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
-  const Q=rng(seed^0x5bd1e995),pq=Math.floor(Q()*4),I=W.I=[];
+  W.seed=seed;W.tut=map==='tut'?1:0;W.lg=legacy?1:0;W.map=['ita','it2','it3','it4'].includes(map)?map:'arc';if(W.map==='it4')setN(EUN,1);else setN(W.map==='it3'?960:W.map==='it2'?480:320);W.dv=(W.dv||0)+1;W.bv=(W.bv||0)+1;W.riv=new Uint8Array(N*N);W.h=new Float32Array(F*F).fill(-2.6);W.T=new Uint8Array(N*N);W.tree=new Uint8Array(N*N);W.dep=new Uint16Array(N*N);W.occ=new Int32Array(N*N);W.road=new Uint8Array(N*N);W.isl=new Uint8Array(N*N).fill(255);W.deps=[];
+  const Q=rng(seed^0x5bd1e995),p0=Math.floor(Q()*4),I=W.I=[];
   W.rq=null;if(W.map==='it4')return genEu(seed);
   // 4 isole maggiori negli angoli: 0 = giocatore, 1..3 = regni rivali
   if(W.map==='it3')I.push(...italy3(seed));else if(W.map==='it2')I.push(...italy2(seed,Q));else if(W.map==='ita')I.push(...italy(seed,Q));else{
-  const quad=[pq,(pq+1)%4,(pq+2)%4,(pq+3)%4];
-  quad.forEach((k,o)=>{const g=bigIsland(o?Math.floor(Q()*1e9):seed,o||!legacy),ri=k%2,bo=k>1,fx=o?Q()<.5:false,fz=o?Q()<.5:false;const X=ri?(fx?226:208):(fx?28:6),Z=bo?(fz?206:228):(fz?4:24);
+  const pq=W.tut?0:p0,quad=[pq,(pq+1)%4,(pq+2)%4,(pq+3)%4];
+  quad.forEach((k,o)=>{const g=W.tut&&!o?scuolaIsland(seed):bigIsland(o?Math.floor(Q()*1e9):seed,o||!legacy),ri=k%2,bo=k>1,fx=o?Q()<.5:false,fz=o?Q()<.5:false;const X=ri?(fx?226:208):(fx?28:6),Z=bo?(fz?206:228):(fz?4:24);
     I.push({...g,x:X,z:Z,fx,fz,big:1,rad:46,n:o?'':"Homeland",own:o?o+1:1,wx:X+(fx?HB-g.cx:g.cx),wz:Z+(fz?HB-g.cz:g.cz)})});
   const nm=mescola([...INAMES],()=>Q()-.5);
   [[136,136,17],[186,184,17],[160,50,18],[160,272,18],[48,160,17],[272,160,17]].forEach(([x,z,r],i)=>{const g=smallIsland(Math.floor(Q()*1e9),r+Q()*4);I.push({...g,x:Math.round(x+Q()*12-6),z:Math.round(z+Q()*12-6),rad:r+4,n:nm[i],own:0});const e=I[I.length-1];e.wx=e.x;e.wz=e.z})}
@@ -57,7 +61,7 @@ function genWorld(seed,legacy,map){
     place('stone',4,9,24,2);place('clay',4,8,20,0);place('ore',3,11,34,2);place('coal',4,11,34,2);place('salt',3,11,34,2);place('gold',2,18,46,2)}
   const dist=(id,L,at)=>{const e=at?{big:1,wx:at[0],wz:at[1]}:I[id],[x0,z0,x1,z1]=at?[Math.max(2,at[0]-50),Math.max(2,at[1]-50),Math.min(N-2,at[0]+50),Math.min(N-2,at[1]+50)]:I[id].box;for(const[k,r0,r1]of L){const rock=k==='clay'?0:2,sp=at?7:W.map==='it3'?24:e.big?11:6;let best=null,bs=1e9;for(let t=0;t<1500;t++){const x=x0+Math.floor(Q()*(x1-x0)),z=z0+Math.floor(Q()*(z1-z0));if(W.isl[ix(x,z)]!==id||!free(x,z))continue;const d=Math.hypot(x-e.wx,z-e.wz);let s=0;if(e.big){if(d<r0)continue;if(d>r1)s+=(d-r1)}if(!near(x,z,rock,rock?3:5))s+=at?5:W.map==='it3'?9:25;const m=Math.min(99,...W.deps.map(g=>Math.hypot(g.x-x,g.z-z)));if(m<5)continue;if(m<sp)s+=(sp-m)*4;if(s<bs){bs=s;best=[x,z];if(!s)break}}if(best)put(k,...best,id)}};
   if(W.map==='it3'){const y=bayOf(0);dist(0,[['stone',9,20],['clay',8,20],['coal',14,30],['ore',16,34],['stone',22,38]],[y[0],y[1]]);DP3.forEach((L,i)=>dist(i,L.map((k,q)=>[k,i<4?(q<4?10:20):0,i<4?(q<4?32:75):200])))}else{
-  if(!legacy)dist(0,[['stone',10,20],['clay',9,18],['coal',16,30],['ore',18,34],['stone',26,46],['clay',24,44]]);
+  if(W.tut){const e=I[0];for(const[k,a,b]of[['stone',12,-9],['clay',-13,-2],['coal',19,-15],['ore',7,-20],['stone',22,-6],['clay',-16,-12]]){let m=1e9,c=null;for(let z=e.wz+b-8;z<e.wz+b+8;z++)for(let x=e.wx+a-8;x<e.wx+a+8;x++){const d=Math.hypot(x-e.wx-a,z-e.wz-b);if(d<m&&free(x,z)&&!W.deps.some(g=>Math.hypot(g.x-x,g.z-z)<4)){m=d;c=[x,z]}}if(c)put(k,...c,0)}}else if(!legacy)dist(0,[['stone',10,20],['clay',9,18],['coal',16,30],['ore',18,34],['stone',26,46],['clay',24,44]]);
   dist(1,[['stone',9,20],['clay',9,20],['ore',12,28],['coal',12,28],['ore',22,44]]);dist(2,[['stone',9,20],['clay',9,20],['coal',12,30],['clay',22,40]]);dist(3,[['stone',9,20],['clay',9,20],['salt',12,30],['gold',18,40],['coal',14,34]]);
   [['gold','salt','coal'],['gold','ore','stone'],['salt','coal','clay'],['ore','salt','stone'],['coal','gold','ore'],['salt','stone','coal']].forEach((l,i)=>dist(4+i,l.map(k=>[k])))}
   if(W.map==='it2')for(const[i,l]of[[0,['stone','clay','coal']],[1,['stone','clay']],[2,['stone','clay']],[3,['stone','clay']],[4,['stone','clay','ore']],[5,['stone','clay','coal']],[7,['clay','ore']],[8,['stone','clay']],[9,['clay','ore']]])dist(i,l.map(k=>[k,0,60]));
@@ -65,7 +69,7 @@ function genWorld(seed,legacy,map){
   I.forEach((e,i)=>{e.fert=legacy&&!i?{hop:1,vine:1}:{hop:[1,0,1,1,0,1,1,0,1,0][i],vine:[0,0,1,0,1,0,1,1,0,1][i]};e.fert.c=(W.map==='arc'?SOIL_A:SOIL_I)[i]||[1,1,1,0,1,0]});if(W.map!=='arc')I[0].fert.vine=1;if(W.map==='it3')I.forEach((e,i)=>e.fert={hop:FH3[i],vine:FV3[i],c:SL3[i]});
   // boschi
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=ix(x,z);if(W.T[i]!==1)continue;const e=I[W.isl[i]],u=x-e.x,v=z-e.z,f=fbm((u+e.ox)*.16+40,(v+e.oz)*.16+40);if(e.big&&Math.hypot(x-e.wx,z-e.wz)<8)continue;if(W.deps.some(g=>Math.abs(g.x-x)<2&&Math.abs(g.z-z)<2))continue;
-    if(f>.53)W.tree[i]=f>.6?2:1;else if(hsh(u+e.ox,v)>.96)W.tree[i]=1}
+    if(W.tut&&e===I[0]){const a=x-e.wx,b=z-e.wz;if([[-10,-9,5.5],[13,2,4.5],[-3,-19,6],[17,-10,5]].some(q=>Math.hypot(a-q[0],b-q[1])<q[2]+(f-.5)*6))W.tree[i]=f>.5?2:1;continue}if(f>.53)W.tree[i]=f>.6?2:1;else if(hsh(u+e.ox,v)>.96)W.tree[i]=1}
 }
 const isle=(x,z)=>inb(Math.floor(x),Math.floor(z))?W.isl[ix(Math.floor(x),Math.floor(z))]:255;
 const G3={};

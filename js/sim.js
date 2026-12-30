@@ -123,7 +123,7 @@ function events(){if(S.plague>0){S.plague--;if(!S.plague)emit('La pestilenza è 
   else if(r<.7){const g=80+Math.round(p*1.2);S.gold+=g;emit('Una carovana di pellegrini lascia '+g+' monete in offerte.','good')}
   else{S.fest=60;emit('Raccolto generoso: per un minuto il borgo festeggia e lavora con più lena.','good')}}
 function goals(){const g=GOALS[S.goal];if(!g)return;const[a,b]=g.f();if(a>=b){for(const r in g.k)if(r==='g')S.gold+=inG('obie',g.k[r]);else addRes(r,g.k[r]);S.goal++;emit('Obiettivo raggiunto: '+g.n,'goal');window.sfx&&sfx('goal');if(g.win&&!S.crown){S.crown=1;window.UI&&UI.end(1)}}}
-function lose(){if(S.over)return;S.over=1;window.UI&&UI.end(0)}
+function lose(){if(S.over)return;S.over=1;try{localStorage.setItem('bc_persa',JSON.stringify({g:S.gid||'',t:Date.now()}))}catch(e){}window.UI&&UI.end(0)}
 
 // salvataggio
 const num=v=>+v.toFixed(1),num2=v=>+v.toFixed(2);
