@@ -27,13 +27,13 @@ function parseImport(txt){txt=txt.trim();let o;try{o=JSON.parse(txt)}catch(e){o=
 const fromJ=r=>{if(!r?.j)return null;if(r.m)return r;try{return{...parseImport(r.j),t:r.t}}catch(e){return null}};
 const recOf=k=>k==='now'?record(1):k==='auto'?fromJ(autoRec()):fromJ(Store.get(k));
 function loadRec(r){if(!r?.j)return'salvataggio non trovato';if(PLAY&&!S.over)saveGame();try{load(r.j);startPlay();if(['ita','it2','it3'].includes(W.map))emit('Questa partita usa la vecchia mappa. Per la nuova Italia con le terre confinanti inizia una nuova partita.','');return''}catch(e){console.error(e);showTitle();return'questo salvataggio è danneggiato'}}
-const fileName=r=>'Virtù e Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'partita')+' - anno '+r.m.y+'.json';
+const fileName=r=>'Virtus et Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'partita')+' - anno '+r.m.y+'.json';
 const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function exportRec(k){const r=recOf(k);if(!r)return;const note=t=>{UI.svNote=t;UI.saves()};
   if(window.APK&&window.VF?.salva){window.appSalvato=ok=>note(ok?'Partita esportata: conserva il file, potrai reimportarlo da qualsiasi dispositivo.':'Esportazione annullata.');VF.salva(fileName(r),JSON.stringify(r));return}
   if(DL)try{await DL.save({filename:fileName(r),data:JSON.stringify(r)});return note('Partita esportata: conserva il file, potrai reimportarlo da qualsiasi dispositivo.')}catch(e){if(e?.code==='declined')return note('Esportazione annullata.');if(e?.code==='rate_limited')return note('C’è già una richiesta aperta: riprova tra poco.')}
   UI.svCode=b64(JSON.stringify(r));note('Qui non si può scaricare il file: copia il codice qui sotto, vale come un salvataggio.')}
-function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote='File non riconosciuto: serve un salvataggio di Virtù e Fortuna.';sfx('err');return UI.saves()}
+function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote='File non riconosciuto: serve un salvataggio di Virtus et Fortuna.';sfx('err');return UI.saves()}
   const k=SLOTS.find(k=>!Store.get(k));if(!k){UI.svImp=r;UI.svNote='«'+r.m.n+'» è valida ma gli slot sono pieni: scegli dove metterla con «Sostituisci», oppure caricala subito.';return UI.saves()}
   const e=Store.set(k,r);UI.svNote=e?e[0].toUpperCase()+e.slice(1)+'.':'«'+r.m.n+'» importata nello slot '+k+'.';sfx(e?'err':'up');UI.saves()}
 UI.saves=function(){this.saveOpen=1;const play=PLAY&&!S.over&&!S.tut,ask=this.svAsk||'';

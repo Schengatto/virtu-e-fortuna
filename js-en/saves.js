@@ -27,13 +27,13 @@ function parseImport(txt){txt=txt.trim();let o;try{o=JSON.parse(txt)}catch(e){o=
 const fromJ=r=>{if(!r?.j)return null;if(r.m)return r;try{return{...parseImport(r.j),t:r.t}}catch(e){return null}};
 const recOf=k=>k==='now'?record(1):k==='auto'?fromJ(autoRec()):fromJ(Store.get(k));
 function loadRec(r){if(!r?.j)return"save not found";if(PLAY&&!S.over)saveGame();try{load(r.j);startPlay();if(['ita','it2','it3'].includes(W.map))emit("This game uses the old map. Start a new game for the new Italy and its neighbours.",'');return''}catch(e){console.error(e);showTitle();return"this save is damaged"}}
-const fileName=r=>'Virtù e Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||"game")+" - year "+r.m.y+'.json';
+const fileName=r=>'Virtus et Fortuna - '+(r.m.n.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||"game")+" - year "+r.m.y+'.json';
 const b64=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function exportRec(k){const r=recOf(k);if(!r)return;const note=t=>{UI.svNote=t;UI.saves()};
   if(window.APK&&window.VF?.salva){window.appSalvato=ok=>note(ok?"Game exported: keep the file, you can import it on any device.":"Export cancelled.");VF.salva(fileName(r),JSON.stringify(r));return}
   if(DL)try{await DL.save({filename:fileName(r),data:JSON.stringify(r)});return note("Game exported: keep the file, you can import it on any device.")}catch(e){if(e?.code==='declined')return note("Export cancelled.");if(e?.code==='rate_limited')return note("A request is already open: try again shortly.")}
   UI.svCode=b64(JSON.stringify(r));note("The file cannot be downloaded here: copy the code below, it works as a save.")}
-function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote="File not recognised: it must be a Virtù e Fortuna save.";sfx('err');return UI.saves()}
+function importTxt(t){let r;try{r=parseImport(t)}catch(e){UI.svNote="File not recognised: it must be a Virtus et Fortuna save.";sfx('err');return UI.saves()}
   const k=SLOTS.find(k=>!Store.get(k));if(!k){UI.svImp=r;UI.svNote="“"+r.m.n+"” is valid but the slots are full: choose where to put it with “Replace”, or load it right away.";return UI.saves()}
   const e=Store.set(k,r);UI.svNote=e?e[0].toUpperCase()+e.slice(1)+'.':"“"+r.m.n+"” imported into slot "+k+'.';sfx(e?'err':'up');UI.saves()}
 UI.saves=function(){this.saveOpen=1;const play=PLAY&&!S.over&&!S.tut,ask=this.svAsk||'';

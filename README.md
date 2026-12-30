@@ -1,6 +1,6 @@
-# Virtù e Fortuna
+# Virtus et Fortuna
 
-Gioco di strategia 3D nel browser, ambientato nel Rinascimento italiano e ispirato ai classici Anno 1503 e 1404. In italiano e inglese.
+Gioco di strategia 3D nel browser, ambientato nel Rinascimento italiano. In italiano e inglese.
 
 **Gioca:** https://schengatto.github.io/virtu-e-fortuna/
 
@@ -32,8 +32,8 @@ Il codice si modifica in `js/`. La cartella `js-en/` è generata a partire da `j
 
 ## Librerie
 
-[three.js](https://threejs.org) r147, licenza MIT (vedi `lib/three-LICENSE.txt`).
+[three.js](https://threejs.org) r147, licenza MIT (vedi `lib/three-LICENSE.txt`). Caratteri Alegreya Sans, Cinzel e Grenze Gotisch, licenza SIL OFL 1.1 (vedi `fonts/`).
 
 ## Autore
 
-Creato da [Enrico Schintu](https://enricoschintu.com).
+Creato da [Enrico Schintu](https://enricoschintu.com), pubblicato da [CODEPRESS S.R.L.](https://codepress.it). Dati della società, licenze e informativa: [note legali](note-legali.html), [privacy](privacy.html), [sicurezza](SECURITY.md).

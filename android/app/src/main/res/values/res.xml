@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Virtù e Fortuna</string>
+    <string name="app_name">Virtus et Fortuna</string>
     <color name="sfondo">#1D1209</color>
     <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/sfondo</item>

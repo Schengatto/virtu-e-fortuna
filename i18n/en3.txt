@@ -307,7 +307,7 @@ Partita esportata: conserva il file, potrai reimportarlo da qualsiasi dispositiv
 Esportazione annullata. => Export cancelled.
 C’è già una richiesta aperta: riprova tra poco. => A request is already open: try again shortly.
 Qui non si può scaricare il file: copia il codice qui sotto, vale come un salvataggio. => The file cannot be downloaded here: copy the code below, it works as a save.
-File non riconosciuto: serve un salvataggio di Virtù e Fortuna. => File not recognised: it must be a Virtù e Fortuna save.
+File non riconosciuto: serve un salvataggio di Virtus et Fortuna. => File not recognised: it must be a Virtus et Fortuna save.
 « => “
 » è valida ma gli slot sono pieni: scegli dove metterla con «Sostituisci», oppure caricala subito. => ” is valid but the slots are full: choose where to put it with “Replace”, or load it right away.
 » importata nello slot => ” imported into slot
