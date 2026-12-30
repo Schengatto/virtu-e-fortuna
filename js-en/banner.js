@@ -1,7 +1,7 @@
 // Araldica: colore del feudo e stendardo. Le figure sono poligoni usati sia nel disegno 2D sia sugli scudi in 3D.
 const FCOL=[["Blue",'#2a52b0'],["Red",'#b3261e'],["Green",'#3f7a2f'],["Black",'#2e2c33'],["Orange",'#cf6a1f'],["Light blue",'#3a96bf'],['Magenta','#a93a78'],["Brown",'#6e4526'],["White",'#f4f1e8'],["Gold",'#e3ae34']];
 const FMET=[["White",'#f4f1e8'],["Yellow",'#edc04a'],["Red",'#c0281f'],["Black",'#2b2930'],["Blue",'#2a52b0']];
-const FCAMPO=["Plain","Halved","Split","Bend","Quartered","Band","Pales","Cross","Bends"];
+const FCAMPO=["Plain","Halved","Split","Bend","Quartered","Band","Pales","Cross","Bends","Chequered bends","Barry","Cross with chief"]; // le ultime tre servono solo alle città
 const FNO=8,FLEO=9,FBIS=10; // posti di Nessuna, Leone alato e Biscione
 const rc4=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]], mir=L=>L.concat(L.map(p=>p.map(([x,y])=>[-x,y]).reverse()));
 // curva morbida a larghezza variabile, spezzata in quadrilateri: punti [x,y,larghezza]
@@ -48,10 +48,13 @@ const QU=rc4(-1,-1,1,1);
 // parti del campo nel secondo colore, in coordinate -1..1
 const CAMPI=[[],[rc4(0,-1,1,1)],[rc4(-1,-1,1,0)],[[[-1,1],[-1,.44],[.36,-1],[1,-1],[1,-.44],[-.36,1]]],[rc4(0,0,1,1),rc4(-1,-1,0,0)],[rc4(-1,-.36,1,.36)],
  [0,1,2,3].map(i=>rc4(-1+(2*i+1)*2/9,-1,-1+(2*i+2)*2/9,1)),[rc4(-.2,-1,.2,1),rc4(-1,-.13,-.2,.2),rc4(.2,-.13,1,.2)],[0,1,2].map(i=>taglia(taglia(QU,1,1,-2+(2*i+2)*2/3),-1,-1,2-(2*i+1)*2/3))];
-for(const L of CAMPI)for(const p of L){let a=0;p.forEach(([x,y],i)=>{const q=p[(i+1)%p.length];a+=x*q[1]-q[0]*y});if(a<0)p.reverse()}
+{const B3=[0,1,2].map(i=>[-2+(2*i+.75)*2/3,-2+(2*i+2.25)*2/3]),t=(p,a,b,c)=>taglia(p,a,b,c),oro=[],ros=[];for(const[a,b]of B3)for(let r=0;r<3;r++)for(let q=0;q<18;q++){const s0=a+(b-a)*r/3,s1=a+(b-a)*(r+1)/3,d0=-2+q*4/18,d1=d0+4/18;let p=t(t(t(t(QU,1,1,s1),-1,-1,-s0),1,-1,d1),-1,1,-d0);if(p.length>2)((q+r)%2?oro:ros).push(p)}
+ CAMPI.push(ros,[0,1,2,3].map(i=>rc4(-1,-1+(2*i+1)*2/9,1,-1+(2*i+2)*2/9)));CAMPI[9].t=[oro,FMET[1][1]]}
+CAMPI[11]=CAMPI[7].slice();CAMPI[11].t=[[rc4(-1,.52,1,1)],FMET[4][1]];CAMPI[7]=CAMPI[7].slice();
+for(const L of CAMPI)for(const p of L.t?L.concat(L.t[0]):L){let a=0;p.forEach(([x,y],i)=>{const q=p[(i+1)%p.length];a+=x*q[1]-q[0]*y});if(a<0)p.reverse()}
 // disegna lo stendardo in 3D dentro un contorno convesso: V porta le coordinate -1..1 nel modello
 function insegnaB(g,b,out,V,M){const met=FMET[b.m][1],f=(p,c,z)=>{for(let i=1;i<p.length-1;i++)g.tri(V(p[0],z),V(p[i],z),V(p[i+1],z),c,M)};f(out,banCol(b),0);
-  for(const p of CAMPI[b.p]){let q=p;out.forEach((A,i)=>{const B=out[(i+1)%out.length],nx=B[1]-A[1],ny=A[0]-B[0];if(q.length)q=taglia(q,nx,ny,nx*A[0]+ny*A[1])});if(q.length>2)f(q,met,.0016)}}
+  for(const[p,mt]of CAMPI[b.p].map(p=>[p,met]).concat((CAMPI[b.p].t?.[0]||[]).map(p=>[p,CAMPI[b.p].t[1]]))){let q=p;out.forEach((A,i)=>{const B=out[(i+1)%out.length],nx=B[1]-A[1],ny=A[0]-B[0];if(q.length)q=taglia(q,nx,ny,nx*A[0]+ny*A[1])});if(q.length>2)f(q,mt,mt===met?.0016:.0022)}}
 const cleanBan=b=>{const f=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;b=b||{};return{c:f(b.c,FCOL.length),m:f(b.m,FMET.length),p:f(b.p,FCAMPO.length),e:f(b.e,EMB.length)}};
 function charge(g,e,x,y,z,s,col,hole){if(e===FNO)return;const L=EMB[e]||EMB[0],f=(p,c,dz)=>{const star=e===3&&p.length===10,o=star?[0,0]:p[0],V=q=>[x+q[0]*s,y+q[1]*s,z+dz];for(let i=star?0:1;i<(star?10:p.length-1);i++)g.tri(V(o),V(p[i]),V(p[(i+1)%p.length]),c,9)};L[1].forEach(p=>f(p,col,0));if(!g.lo){if(hole)(L[2]||[]).forEach(p=>f(p,hole,.002));(L[3]||[]).forEach(p=>f(p,FMET[2][1],.002))}}
 // disegni degli stemmi: figure in grigio da tingere, drappo con le pieghe e bordo dorato. Finché non sono pronti restano i poligoni
@@ -62,7 +65,10 @@ function figura(e,col,piena){const k=e+col+(piena?1:0),U=figura.u||(figura.u={})
 // campo e figura su un rettangolo, usato dalle bandiere e dagli stendardi
 function drawBan(c,b,w,h,st){const col=banCol(b),met=FMET[b.m][1];c.fillStyle=col;c.fillRect(0,0,w,h);c.fillStyle=met;const p=b.p;
   for(const L of CAMPI[p]){c.beginPath();L.forEach(([x,y],i)=>c[i?'lineTo':'moveTo']((x+1)/2*w,(1-y)/2*h));c.fill()}
-  if(b.e!==FNO&&STM.ok){const S=Math.min(w,h)*.8,X=(w-S)/2,Y=(h-S)/2;c.imageSmoothingQuality='high';if(p){const A=figura(b.e,met,1),r=S*.022;for(let i=0;i<8;i++)c.drawImage(A,X+Math.cos(i*Math.PI/4)*r,Y+Math.sin(i*Math.PI/4)*r,S,S)}c.drawImage(figura(b.e,p||b.m===3?'#57505c':met),X,Y,S,S)}
+  if(CAMPI[p].t){c.fillStyle=CAMPI[p].t[1];for(const L of CAMPI[p].t[0]){c.beginPath();L.forEach(([x,y],i)=>c[i?'lineTo':'moveTo']((x+1)/2*w,(1-y)/2*h));c.fill()}}
+  // sulle bande l'aquila è piccola e sta sulla prima banda d'oro, come nell'arme dei Montefeltro
+  const mf=p===8&&b.e===7;
+  if(b.e!==FNO&&STM.ok){const S=Math.min(w,h)*(mf?.46:.8),X=(w-S)/2+(mf?w*.13:0),Y=(h-S)/2-(mf?h*.23:0);c.imageSmoothingQuality='high';if(p){const A=figura(b.e,met,1),r=S*.022;for(let i=0;i<8;i++)c.drawImage(A,X+Math.cos(i*Math.PI/4)*r,Y+Math.sin(i*Math.PI/4)*r,S,S)}c.drawImage(figura(b.e,p||b.m===3?'#57505c':met),X,Y,S,S)}
   else if(b.e!==FNO){const s=Math.min(w,h)*.33,path=L=>{c.beginPath();for(const q of L){q.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](w/2+x*s,h/2-y*s));c.closePath()}},E=EMB[b.e],dk=p?'#241a12':met;c.lineJoin='round';c.lineWidth=s*(p?.3:.14);c.strokeStyle=p?met:'#0000';path(E[1]);c.stroke();c.fillStyle=dk;c.fill();if(E[2]){c.fillStyle=p?met:col;path(E[2]);c.fill()}if(E[3]){c.fillStyle=FMET[2][1];path(E[3]);c.fill()}}
   if(st)return;c.fillStyle='#0000001c';for(let i=0;i<w;i+=w/3)c.fillRect(i,0,w/9,h);c.strokeStyle='#e0b648';c.lineWidth=Math.max(1.5,w*.035);c.strokeRect(c.lineWidth/2,c.lineWidth/2,w-c.lineWidth,h-c.lineWidth)}
 // stendardo appeso, con il drappo dipinto
@@ -78,4 +84,4 @@ const flagM={};let flagG=null;
 function flagMat(b){const k=banKey(b);return flagM[k]||(flagM[k]=(()=>{const c=document.createElement('canvas');c.width=256;c.height=192;const d=()=>drawBan(c.getContext('2d'),b,256,192);d();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;const m=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide});m.userData.b=()=>{d();t.needsUpdate=true};return m})())}
 function addFlags(m,geo,b){if(!geo.flags?.length)return;if(!flagG){flagG=new THREE.PlaneGeometry(.56,.42,8,1).translate(.28,0,0);const p=flagG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin(x*10)*.045*Math.min(1,x*4));p.setY(i,p.getY(i)-x*.06)}flagG.computeVertexNormals()}
   const mt=flagMat(b.o>1?RBAN[b.o-2]:BAN);for(const f of geo.flags){const q=new THREE.Mesh(flagG,mt);q.position.set(...f);q.castShadow=true;m.add(q)}}
-function setBan(b){b=cleanBan(b);const same=banKey(b)===banKey(BAN);BAN=b;P.lap=livCol(b);if(same&&setBan.d)return;setBan.d=1;for(const k in geoCache){geoCache[k].dispose();delete geoCache[k]}Thumb.clear();for(const k in shC){shC[k].dispose();delete shC[k]}for(const k in IM){sc.remove(IM[k]);IM[k].geometry.dispose();IM[k].dispose();delete IM[k]}if(window.UI){UI.th=0;for(const i of['rail','cards'])if($(i))$(i)._h=''}}
+function setBan(b){b=cleanBan(b);const same=banKey(b)===banKey(BAN);BAN=b;P.lap=livCol(b);if(window.coloriR&&coloriR(b))setBan.d=0;if(same&&setBan.d)return;setBan.d=1;for(const k in geoCache){geoCache[k].dispose();delete geoCache[k]}Thumb.clear();for(const k in shC){shC[k].dispose();delete shC[k]}for(const k in IM){sc.remove(IM[k]);IM[k].geometry.dispose();IM[k].dispose();delete IM[k]}if(window.UI){UI.th=0;for(const i of['rail','cards'])if($(i))$(i)._h=''}}

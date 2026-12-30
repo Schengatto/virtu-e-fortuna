@@ -19,19 +19,31 @@ function makeMat(o={}){
     Object.assign(s.uniforms,u); if(o.tint)s.uniforms.uTint=o.tint;
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       attribute float aM; varying float vM; varying vec3 vP; varying vec3 vN0; varying float vUp; varying vec2 vW; uniform float uT;
-      ${o.anim?'attribute float aL; attribute vec3 aA;':''}${o.terr?'attribute vec4 aS,aT; varying vec4 vS,vT;':''}`)
+      ${o.anim?'attribute float aL; attribute vec3 aA; attribute vec4 aP,aB,aC;':''}${o.terr?'attribute vec4 aS,aT; varying vec4 vS,vT;':''}`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
       ${o.terr?'vS=aS; vT=aT; ':''}vM=aM; vP=position; vN0=normal; vec3 nw=normal; vec4 wq=vec4(position,1.);
       #ifdef USE_INSTANCING
         nw=mat3(instanceMatrix)*nw; wq=instanceMatrix*wq;
       #endif
       nw=normalize(mat3(modelMatrix)*nw); vUp=nw.y; wq=modelMatrix*wq; vW=wq.xz;
-      ${o.anim?`if(abs(aL)>.5&&abs(aL)<1.5) transformed.z+=sin(aA.x)*aA.y*aL*(.2-position.y)*1.1;
-        if(aL>1.5&&aL<2.5){ float k=aA.z; float yy=position.y-.26; float c=cos(k),q=sin(k); transformed.y=.26+yy*c-position.z*q; transformed.z=yy*q+position.z*c; }
-        if(aL>2.5){ float a=clamp(-aA.z/1.5,0.,1.), k=0.; float sw=sin(aA.x)*aA.y*.75;
-          if(aL<3.5) k=sw; else if(aL<4.5) k=a>0.?(a<.25?-a*2.4:mix(-.6,1.05,(a-.25)/.75)):-sw*.25; else if(aL>5.5) k=-sw;
-          if(aL>4.5&&aL<5.5) transformed.z+=a*.14;
-          else { float yy=position.y-.37,c=cos(k),q=sin(k); transformed.y=.37+yy*c-position.z*q; transformed.z=yy*q+position.z*c; } }`:''}
+      ${o.anim?`{ vec3 q=(transformed-aP.xyz)/aP.w; float al=abs(aL);
+        if(al>.5&&al<1.5){ float dn=max(0.,.2-q.y), up=max(0.,cos(aA.x)*aL)*aA.y*smoothstep(.17,.02,q.y);
+          q.z+=sin(aA.x)*aA.y*aL*(.2-q.y)*1.1-up*.05+aL*aC.z*dn*.62; q.x+=aL*aC.z*dn*.2; q.y+=up*.05; }
+        else if(aL>1.5&&aL<2.5){ float k=aA.z, yy=q.y-.26, c=cos(k), s=sin(k), z=q.z; q.y=.26+yy*c-z*s; q.z=yy*s+z*c; }
+        else if(aL>2.5){ float a=clamp(-aA.z/1.5,0.,1.), sw=sin(aA.x)*aA.y*.75, k=0., yw=0., dz=0., dy=0.;
+          if(aL<3.5) k=sw-aC.x*.5;
+          else if(aL<4.5){ k=(a>0.?(a<.25?-a*2.4:mix(-.6,1.05,(a-.25)/.75)):-sw*.25)+aB.x; yw=aC.y; }
+          else if(aL<5.5){ k=aB.x; dz=(a*.14+aB.y)*clamp(length(q-vec3(.098,.362,0.))/.15,0.,1.); yw=aC.y*.4; }
+          else if(aL<6.5) k=-sw;
+          else if(aL>7.5&&aL<8.5){ k=-aC.x*.35; dz=aC.x*.05; dy=aC.x*.05; }
+          if(k!=0.){ float yy=q.y-.362, c=cos(k), s=sin(k), z=q.z; q.y=.362+yy*c-z*s; q.z=yy*s+z*c; }
+          if(yw!=0.){ float xx=q.x-.09, c=cos(yw), s=sin(yw), z=q.z; q.x=.09+xx*c+z*s; q.z=z*c-xx*s; }
+          q.z+=dz; q.y+=dy;
+          if(aL>8.5){ float f=clamp((.375-q.y)/.33,0.,1.); q.z-=f*f*(aA.y*(.11+.03*sin(aA.x*2.))+max(0.,aB.w)*.12+.014*sin(uT*2.1+vW.x*3.+vW.y)); }
+          float tw=(aB.z+sin(aA.x)*aA.y*.16)*(1.-.65*smoothstep(.405,.435,q.y)*step(6.5,aL)*step(aL,7.5)), c=cos(tw), s=sin(tw), x=q.x;
+          q.x=x*c+q.z*s; q.z=q.z*c-x*s;
+          float ln=aB.w+aA.y*.05, h=max(0.,q.y-.2); q.z+=h*sin(ln); q.y-=h*(1.-cos(ln))+aC.z*.02; q.x+=h*sin(aC.w); }
+        transformed=q*aP.w+aP.xyz; }`:''}
       if(aM>7.5&&aM<8.5){ transformed.x+=sin(uT*1.3+vW.x*.7+vW.y*.5)*.02*position.y; }`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       varying float vM; varying vec3 vP; varying vec3 vN0; varying float vUp; varying vec2 vW;
@@ -70,14 +82,14 @@ function makeMat(o={}){
 }
 
 class Geo{
-  constructor(){this.p=[];this.n=[];this.c=[];this.m=[];this.l=[];this.M=new THREE.Matrix4();this.st=[];this.limb=0;this.smoke=null;this.ao=1}
+  constructor(){this.p=[];this.n=[];this.c=[];this.m=[];this.l=[];this.M=new THREE.Matrix4();this.st=[];this.limb=0;this.smoke=null;this.ao=1;this.b=[];this.base=[0,0,0,1]}
   push(x=0,y=0,z=0,ry=0,s=1,rx=0,rz=0){this.st.push(this.M.clone());
     const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(s,s,s));this.M.multiply(m);return this}
   pop(){this.M=this.st.pop();return this}
   tri(a,b,c,col,m=0){const e=this.M.elements,t=v=>[e[0]*v[0]+e[4]*v[1]+e[8]*v[2]+e[12],e[1]*v[0]+e[5]*v[1]+e[9]*v[2]+e[13],e[2]*v[0]+e[6]*v[1]+e[10]*v[2]+e[14]];
     a=t(a);b=t(b);c=t(c);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
     let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;const k=lin(col);
-    for(const v of[a,b,c]){this.p.push(v[0],v[1],v[2]);this.n.push(nx,ny,nz);const s=this.ao?lerp(.62,1,clamp(v[1]/.55,0,1)):1;this.c.push(k[0]*s,k[1]*s,k[2]*s);this.m.push(m);this.l.push(this.limb)}}
+    for(const v of[a,b,c]){this.p.push(v[0],v[1],v[2]);this.n.push(nx,ny,nz);const s=this.ao?lerp(.62,1,clamp(v[1]/.55,0,1)):1;this.c.push(k[0]*s,k[1]*s,k[2]*s);this.m.push(m);this.l.push(this.limb);if(this.an)this.b.push(...this.base)}}
   quad(a,b,c,d,col,m){this.tri(a,b,c,col,m);this.tri(a,c,d,col,m)}
   box(x,y,z,w,h,d,col,m=0,tw=1){if(this.lo&&Math.max(w,h,d)<.03)return this;const a=w/2,b=d/2,A=a*tw,D=b*tw,Y=y+h; // tw: rastremazione in alto
     const p=[[x-a,y,z-b],[x+a,y,z-b],[x+a,y,z+b],[x-a,y,z+b],[x-A,Y,z-D],[x+A,Y,z-D],[x+A,Y,z+D],[x-A,Y,z+D]];
@@ -105,7 +117,7 @@ class Geo{
   seg(a,b,r0,r1,col,m=9,n=6){if(this.lo){if(Math.max(r0,r1)<.006)return this;n=4}const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...d);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(d[0]/L,d[1]/L,d[2]/L));this.st.push(this.M.clone());this.M.multiply(new THREE.Matrix4().compose(new THREE.Vector3(...a),q,new THREE.Vector3(1,1,1)));this.cyl(0,0,0,r0,r1,L,n,col,m,1);return this.pop()}
   smooth(){const M=new Map(),p=this.p,n=this.n,k=i=>Math.round(p[i]*2500)+','+Math.round(p[i+1]*2500)+','+Math.round(p[i+2]*2500);for(let i=0;i<p.length;i+=3){const q=k(i);(M.get(q)||M.set(q,[]).get(q)).push(i)}const o=n.slice();for(const L of M.values())for(const i of L){let x=0,y=0,z=0;for(const j of L)if(n[i]*n[j]+n[i+1]*n[j+1]+n[i+2]*n[j+2]>.35){x+=n[j];y+=n[j+1];z+=n[j+2]}const l=Math.hypot(x,y,z)||1;o[i]=x/l;o[i+1]=y/l;o[i+2]=z/l}this.n=o}
   build(anim){if(this.sm)this.smooth();const g=new THREE.BufferGeometry(),f=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);
-    g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('color',f(this.c,3));g.setAttribute('aM',f(this.m,1));if(anim)g.setAttribute('aL',f(this.l,1));
+    g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('color',f(this.c,3));g.setAttribute('aM',f(this.m,1));if(anim){g.setAttribute('aL',f(this.l,1));g.setAttribute('aP',f(this.b,4))}
     if(this.p.length)g.computeBoundingSphere();g.smoke=this.smoke;return g}
 }
 // miniature 3D per icone di risorse, edifici e truppe
