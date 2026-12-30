@@ -1,6 +1,6 @@
 // Vita del borgo: zona gradita, tragitto casa-lavoro, malattie, esattori, ribellioni, mercanti erranti, visitatori illustri e maltempo.
 // influenza sulla zona: [punti, raggio]; negativo = le case vicine si lamentano
-const INFL={smelter:[-16,9],powdermill:[-14,8],charcoal:[-10,7],coalmine:[-13,9],ironmine:[-13,9],goldmine:[-10,8],quarry:[-10,8],claypit:[-8,7],saltmine:[-7,7],kiln:[-11,7],glassworks:[-9,7],siege:[-11,8],toolmaker:[-7,6],weaponsmith:[-8,6],armorer:[-8,6],sawmill:[-6,6],lumber:[-3,5],brewery:[-4,5],dairy:[-4,6],sheep:[-3,5],stable:[-5,6],fisher:[-4,5],hunter:[-2,4],chandler:[-3,4],bastion:[-4,5],battery:[-6,6],ballista:[-3,4],fortezza:[-4,5],pompieri:[3,7],cimitero:[-6,6],barracks:[-5,6],archery:[-3,5],store:[-3,4],granaio:[-2,4],port:[-3,5],
+const INFL={conceria:[-15,9],norcineria:[-8,7],gelseto:[2,4],vasaio:[-2,4],setificio:[1,4],calzolaio:[1,3],smelter:[-16,9],powdermill:[-14,8],charcoal:[-10,7],coalmine:[-13,9],ironmine:[-13,9],goldmine:[-10,8],quarry:[-10,8],claypit:[-8,7],saltmine:[-7,7],kiln:[-11,7],glassworks:[-9,7],siege:[-11,8],toolmaker:[-7,6],weaponsmith:[-8,6],armorer:[-8,6],sawmill:[-6,6],lumber:[-3,5],brewery:[-4,5],dairy:[-4,6],sheep:[-3,5],stable:[-5,6],fisher:[-4,5],hunter:[-2,4],chandler:[-3,4],bastion:[-4,5],battery:[-6,6],ballista:[-3,4],fortezza:[-4,5],pompieri:[3,7],cimitero:[-6,6],barracks:[-5,6],archery:[-3,5],store:[-3,4],granaio:[-2,4],port:[-3,5],
  garden:[14,8],aiuola:[5,5],statua:[7,6],fontana:[12,8],piazza:[11,8],monumento:[13,9],parco:[18,12],piazzona:[20,13],colosso:[21,14],arco:[17,12],battistero:[21,14],tempio:[21,14],anfiteatro:[25,17],hall:[9,11],market:[5,7],chapel:[10,11],school:[6,9],academy:[10,11],well:[4,6],tavern:[3,6],bath:[7,9],arena:[8,12],artshop:[4,6],scriptorium:[4,6],goldsmith:[3,5],bank:[3,6],infirmary:[4,8],doctor:[3,7],castle:[5,10],tailor:[1,4]};
 const AP_REQ=[36,48,60],AP0=48;
 let infL=[],infT=-9;
@@ -20,7 +20,7 @@ function vtInit(){S.vt={mer:0,vis:0,met:[],wx:0,reb:0};S.wx=null;S.frost=0;S.low
 const vtPack=()=>({mer:Math.round(S.vt.mer),vis:Math.round(S.vt.vis),wx:Math.round(S.vt.wx),reb:Math.round(S.vt.reb),met:S.vt.met});
 function vtLoad(v){if(!v||typeof v!=='object')return;for(const k of['mer','vis','wx','reb'])S.vt[k]=+v[k]||0;S.vt.met=(Array.isArray(v.met)?v.met:[]).filter(k=>VIS[k])}
 // ---- incendi
-const FUOCO={house:1,bakery:2,kiln:2.6,charcoal:3,smelter:3,glassworks:2.6,toolmaker:2.2,weaponsmith:2.4,armorer:2.4,siege:2.6,powdermill:4,tavern:1.6,chandler:2.4,sawmill:1.7,weaver:1.3,store:1.2,granaio:1.7,mill:1.2,lumber:1.2,farm:1.1,scriptorium:1.5,brewery:1.3,stable:1.3,tailor:1.2,bowyer:1.4};
+const FUOCO={vasaio:2.2,setificio:1.4,calzolaio:1.1,house:1,bakery:2,kiln:2.6,charcoal:3,smelter:3,glassworks:2.6,toolmaker:2.2,weaponsmith:2.4,armorer:2.4,siege:2.6,powdermill:4,tavern:1.6,chandler:2.4,sawmill:1.7,weaver:1.3,store:1.2,granaio:1.7,mill:1.2,lumber:1.2,farm:1.1,scriptorium:1.5,brewery:1.3,stable:1.3,tailor:1.2,bowyer:1.4};
 const fireRisk=b=>(FUOCO[b.t]||.5)*(b.t==='house'?[1.6,1,.7,.6][b.l]:1)*(hasWell(b)?.22:acquaV(b)?.4:1);
 const burning=b=>b.fire>0;
 const NOFUOCO={aiuola:1,statua:1,fontana:1,monumento:1,colosso:1,piazza:1,piazzona:1,parco:1,arco:1,battistero:1,tempio:1,anfiteatro:1,castle:1,hall:1,wall:1,gate:1,tower:1,bastion:1,battery:1,well:1,stakes:1,fossa:1,tagliola:1,pece:1,mina:1,road:1,bridge:1,garden:1};

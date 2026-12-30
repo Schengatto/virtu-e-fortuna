@@ -9,7 +9,7 @@ const FAZ={
  siena:{n:'Siena',t:'Repubblica di Siena',s:'Pandolfo Petrucci',casa:0,b:{c:8,m:3,p:2,e:FNO},e:{sci:.1,hap:2},v:'Sapere +10% e felicità +2.',d:'La città del Palio difende con orgoglio la sua libertà, il suo studio e le sue botteghe di pittori.'},
  ferrara:{n:'Ferrara',t:'Ducato di Ferrara',s:'Ercole d’Este',casa:9,b:{c:5,m:0,p:0,e:7},e:{tdm:.1,thp:.1},v:'Torri e mura con il 10% in più di danno e di vita.',d:'Gli Este fondono cannoni celebri in tutta Italia e disegnano una capitale moderna tra il Po e il mare.'},
  urbino:{n:'Urbino',t:'Ducato di Urbino',s:'Federico da Montefeltro',casa:11,terra:1,b:{c:9,m:4,p:8,e:7},e:{adde:.15,paga:.08},v:'Addestramento più veloce del 15% e paghe dei soldati più basse dell’8%.',d:'Un ducato di colline guidato dal condottiero più colto del secolo, che ama i libri quanto le armi.'}};
-const RE_FI={n:'Repubblica di Firenze',r:'Lorenzo de’ Medici',c:'#6f5aa8',ag:.35,base:10,isl:'Firenze',sell:['cloth','wine','art','books'],buy:['iron','grain','salt','hides','spice'],d:'Banchieri e mercanti di panni. Cerca equilibrio tra le potenze e paga bene chi la aiuta.'};
+const RE_FI={n:'Repubblica di Firenze',r:'Lorenzo de’ Medici',c:'#6f5aa8',ag:.35,base:10,isl:'Firenze',sell:['cloth','wine','art','books','silk'],buy:['iron','grain','salt','hides','spice'],d:'Banchieri e mercanti di panni. Cerca equilibrio tra le potenze e paga bene chi la aiuta.'};
 // copie di partenza: ogni partita ricompone da qui regni rivali e ordine delle regioni
 // stendardi dati alle fazioni prima della 0.39: chi li ha ancora in un salvataggio passa a quelli storici
 const FZV={firenze:{c:1,m:0,p:0,e:2},milano:{c:2,m:0,p:0,e:7},venezia:{c:1,m:1,p:0,e:6},napoli:{c:4,m:1,p:3,e:4},genova:{c:1,m:0,p:0,e:0},siena:{c:3,m:0,p:2,e:1},ferrara:{c:5,m:0,p:0,e:7},urbino:{c:0,m:1,p:3,e:7}};
@@ -27,7 +27,7 @@ const FZ0={re:REALMS.slice(),er:ER4.slice(),dp:DP3.slice(),sl:SL3.slice(),fh:FH3
 let FZ='firenze';
 const fzOk=k=>Object.hasOwn(FAZ,k)?k:'firenze';
 // sulla mappa Italia si sceglie solo tra stati con uno sbocco sul mare (terra:1 = senza costa); al posto di Milano, che è una città già fatta, c'è Genova
-const RE_GE={n:'Repubblica di Genova',r:'il doge Pietro Fregoso',c:'#2f6fa8',ag:.45,base:5,isl:'Genova',sell:['oil','salt','planks','coal'],buy:['grain','iron','cloth','wine','cheese'],d:'Armatori e banchieri. Difende i suoi commerci prima dei confini e non perdona chi le toglie una rotta.'};
+const RE_GE={n:'Repubblica di Genova',r:'il doge Pietro Fregoso',c:'#2f6fa8',ag:.45,base:5,isl:'Genova',sell:['oil','salt','planks','coal'],buy:['grain','iron','cloth','wine','cheese','maiolica'],d:'Armatori e banchieri. Difende i suoi commerci prima dei confini e non perdona chi le toglie una rotta.'};
 const fzOkM=(k,m)=>{k=fzOk(k);return m==='ita'&&FAZ[k].terra?'firenze':k};
 // posti delle regioni: 0 al giocatore, 1-3 ai regni rivali; chi cede il posto si scambia con la Toscana
 const fzOrd=(k,mi)=>{const f=FAZ[k],o=FZ0.er.map((_,i)=>i);if(f.casa){const a=f.senza!==undefined?f.senza+1:f.casa;o[0]=f.casa;o[a]=0;if(a!==f.casa)o[f.casa]=a}if(mi&&f.senza!==0)[o[1],o[4]]=[o[4],o[1]];return o};

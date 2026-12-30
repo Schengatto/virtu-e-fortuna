@@ -9,7 +9,7 @@ const FAZ={
  siena:{n:'Siena',t:"Republic of Siena",s:'Pandolfo Petrucci',casa:0,b:{c:8,m:3,p:2,e:FNO},e:{sci:.1,hap:2},v:"Knowledge +10% and happiness +2.",d:"The city of the Palio proudly defends its freedom, its university and its painters’ workshops."},
  ferrara:{n:'Ferrara',t:"Duchy of Ferrara",s:'Ercole d’Este',casa:9,b:{c:5,m:0,p:0,e:7},e:{tdm:.1,thp:.1},v:"Towers and walls have 10% more damage and health.",d:"The Este cast cannons famous all over Italy and are laying out a modern capital between the Po and the sea."},
  urbino:{n:'Urbino',t:"Duchy of Urbino",s:'Federico da Montefeltro',casa:11,terra:1,b:{c:9,m:4,p:8,e:7},e:{adde:.15,paga:.08},v:"Training 15% faster and soldiers’ pay 8% lower.",d:"A duchy of hills led by the most learned condottiere of the century, who loves books as much as arms."}};
-const RE_FI={n:"Republic of Florence",r:'Lorenzo de’ Medici',c:'#6f5aa8',ag:.35,base:10,isl:"Florence",sell:['cloth','wine','art','books'],buy:['iron','grain','salt','hides','spice'],d:"Bankers and cloth merchants. It seeks balance among the powers and pays its helpers well."};
+const RE_FI={n:"Republic of Florence",r:'Lorenzo de’ Medici',c:'#6f5aa8',ag:.35,base:10,isl:"Florence",sell:['cloth','wine','art','books','silk'],buy:['iron','grain','salt','hides','spice'],d:"Bankers and cloth merchants. It seeks balance among the powers and pays its helpers well."};
 // copie di partenza: ogni partita ricompone da qui regni rivali e ordine delle regioni
 // stendardi dati alle fazioni prima della 0.39: chi li ha ancora in un salvataggio passa a quelli storici
 const FZV={firenze:{c:1,m:0,p:0,e:2},milano:{c:2,m:0,p:0,e:7},venezia:{c:1,m:1,p:0,e:6},napoli:{c:4,m:1,p:3,e:4},genova:{c:1,m:0,p:0,e:0},siena:{c:3,m:0,p:2,e:1},ferrara:{c:5,m:0,p:0,e:7},urbino:{c:0,m:1,p:3,e:7}};
@@ -27,7 +27,7 @@ const FZ0={re:REALMS.slice(),er:ER4.slice(),dp:DP3.slice(),sl:SL3.slice(),fh:FH3
 let FZ='firenze';
 const fzOk=k=>Object.hasOwn(FAZ,k)?k:'firenze';
 // sulla mappa Italia si sceglie solo tra stati con uno sbocco sul mare (terra:1 = senza costa); al posto di Milano, che è una città già fatta, c'è Genova
-const RE_GE={n:"Republic of Genoa",r:"Doge Pietro Fregoso",c:'#2f6fa8',ag:.45,base:5,isl:"Genoa",sell:['oil','salt','planks','coal'],buy:['grain','iron','cloth','wine','cheese'],d:"Shipowners and bankers. It defends its trade before its borders and never forgives whoever takes a route from it."};
+const RE_GE={n:"Republic of Genoa",r:"Doge Pietro Fregoso",c:'#2f6fa8',ag:.45,base:5,isl:"Genoa",sell:['oil','salt','planks','coal'],buy:['grain','iron','cloth','wine','cheese','maiolica'],d:"Shipowners and bankers. It defends its trade before its borders and never forgives whoever takes a route from it."};
 const fzOkM=(k,m)=>{k=fzOk(k);return m==='ita'&&FAZ[k].terra?'firenze':k};
 // posti delle regioni: 0 al giocatore, 1-3 ai regni rivali; chi cede il posto si scambia con la Toscana
 const fzOrd=(k,mi)=>{const f=FAZ[k],o=FZ0.er.map((_,i)=>i);if(f.casa){const a=f.senza!==undefined?f.senza+1:f.casa;o[0]=f.casa;o[a]=0;if(a!==f.casa)o[f.casa]=a}if(mi&&f.senza!==0)[o[1],o[4]]=[o[4],o[1]];return o};
