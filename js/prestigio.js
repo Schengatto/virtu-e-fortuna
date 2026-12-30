@@ -27,7 +27,7 @@ const presPross=t=>PREG[t]*PCOPIA**S.b.filter(b=>b.t===t&&!b.dead).length;
 const presDi=b=>{const L=S.b.filter(q=>q.t===b.t&&intatto(q)>0).sort((p,q)=>intatto(q)-intatto(p)||p.id-q.id),k=L.indexOf(b);return k<0?0:PREG[b.t]*PCOPIA**k*intatto(b)};
 const famaN=p=>{let n=0;FAMA.forEach((f,i)=>{if(p>=f[0])n=i});return n}, presK=(i=-1)=>S.founded||i>=0?clamp(prestige(i)/PMAX,0,1):0;
 // le grandi potenze hanno una fama antica; quella delle città dipende da grandezza ed esercito
-const PREP={papa:1900,imp:2200,sar:2050}, citPre=q=>Math.round([0,300,560,900][CITD[q.i].t]+6*Math.sqrt(Math.max(0,q.mil))), famaT=p=>{const f=FAMA[famaN(p)][1];return f[0].toLowerCase()+f.slice(1)};
+const PREP={papa:1900,imp:2200,sar:2050}, citPre=q=>Math.round(60+livQ(q)*92+6*Math.sqrt(Math.max(0,q.mil))), famaT=p=>{const f=FAMA[famaN(p)][1];return f[0].toLowerCase()+f.slice(1)};
 const presHap=()=>12*presK(), presAtt=()=>10*presK(), corG=c=>Math.round(c.g*(1-.4*presK())/10)*10;
 // attacchi: più prestigio, meno tempo fra l'uno e l'altro e più uomini
 const presGap=()=>lerp(1.25,.42,presK()), gapMin=()=>lerp(900,330,presK()), presPow=(i=-1)=>{const p=prestige(i);return 4+Math.min(p,900)/21+Math.max(0,p-900)/40};
