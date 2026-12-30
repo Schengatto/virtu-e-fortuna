@@ -31,8 +31,8 @@ MODEL.mina=(g,l)=>{g.blob(0,.02,0,.42,.1,.42,'#6e5636');g.cyl(0,.06,0,.15+l*.02,
 BT.mina='bomb';
 const RIARMA=22, liberi=(x,z,r)=>!S.foe.some(u=>!u.dead&&Math.abs(u.x-x)<r&&Math.abs(u.z-z)<r);
 const fuoco=(x,z,r,d,t)=>{(S.fuo=S.fuo||[]).push({x,z,r,d,t})};
-function scatta(b,u){const n=B[b.t].tr[b.l],x=b.x+.5,z=b.z+.5;b.rl=RIARMA;if(b.t==='fossa'){for(let i=0;i<5;i++)puff(x+(Math.random()-.5)*.7,b.y+.1,z+(Math.random()-.5)*.7,2,.8);u.fermo=Math.max(u.fermo||0,1.6);hurtU(u,n,null,1);sfx('hit')}
-  else if(b.t==='tagliola'){u.x=lerp(u.x,x,.6);u.z=lerp(u.z,z,.6);u.fermo=B.tagliola.fermo[b.l];hurtU(u,n,null,1);sfx('hit')}
+function scatta(b,u){const n=B[b.t].tr[b.l],x=b.x+.5,z=b.z+.5;b.rl=RIARMA;if(b.t==='fossa'){for(let i=0;i<5;i++)puff(x+(Math.random()-.5)*.7,b.y+.1,z+(Math.random()-.5)*.7,2,.8);u.fermo=Math.max(u.fermo||0,1.6);hurtU(u,n,null,1);sfx('carne',x,z)}
+  else if(b.t==='tagliola'){u.x=lerp(u.x,x,.6);u.z=lerp(u.z,z,.6);u.fermo=B.tagliola.fermo[b.l];hurtU(u,n,null,1);sfx('arma',x,z)}
   else if(b.t==='pece'){fuoco(x,z,1.5+b.l*.15,n,5);sfx('boom')}
   else{scoppio({tx:x,tz:z,y:b.y+.1});scoppio({tx:x,tz:z,y:b.y+.3});sfx('boom');for(const q of S.foe)if(!q.dead&&!(q.ship>0)){const d=Math.hypot(q.x-x,q.z-z);if(d<1.9)hurtU(q,n*(1-d*.25),null,1)}removeB(b)}}
 function trapTick(dt){const F=S.foe;if(F.length)for(const u of F){if(u.dead||u.ship>0||!inb(Math.floor(u.x),Math.floor(u.z)))continue;const b=S.by[W.occ[ix(Math.floor(u.x),Math.floor(u.z))]];if(b&&B[b.t].trap&&!b.o&&!b.dead&&b.grow>=1&&!(b.site&&!b.site.up)&&!(b.rl>0))scatta(b,u)}
