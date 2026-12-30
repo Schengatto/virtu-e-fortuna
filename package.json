@@ -4,7 +4,7 @@
   "private": true,
   "description": "Gioco di strategia 3D nel browser ambientato nel Rinascimento italiano",
   "author": "Enrico Schintu (https://enricoschintu.com)",
-  "homepage": "https://schengatto.github.io/virtu-e-fortuna/",
+  "homepage": "https://virtusetfortuna.codepress.it/",
   "scripts": {
     "build": "node i18n/build.js && node tools/sw.js",
     "check": "node i18n/build.js -v",

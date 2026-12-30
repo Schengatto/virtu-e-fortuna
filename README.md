@@ -2,7 +2,7 @@
 
 Gioco di strategia 3D nel browser, ambientato nel Rinascimento italiano. In italiano e inglese.
 
-**Gioca:** https://schengatto.github.io/virtu-e-fortuna/
+**Gioca:** https://virtusetfortuna.codepress.it/
 
 Si parte nel 1450 con una nave e pochi coloni. Si fonda un porto, si costruisce la città, si governano economia e popolazione, si tratta con Milano, Venezia e Napoli e ci si difende da predoni, lanzichenecchi, corsari e pirati.
 
