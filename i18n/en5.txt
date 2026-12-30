@@ -1945,3 +1945,5 @@ Schermata iniziale => Title screen
 Le vedette: predoni in arrivo! => Lookouts: marauders approaching!
 Sei nel tutorial. Questa partita non viene salvata e le tue restano al sicuro. => You are in the tutorial. This game is not saved, and your own games stay safe.
 Esci dal tutorial => Leave the tutorial
+Grifone => Griffin
+Rosa => Rose

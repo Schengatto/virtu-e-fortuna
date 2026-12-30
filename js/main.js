@@ -180,7 +180,7 @@ function busy(t,f){const b=$('busy');$('busyt').textContent=t;$('busys').textCon
 $('ver').textContent='versione '+VER;
 $('tload').onclick=()=>UI.saves();
 // fondazione del feudo: rivali, colore, campo, figura
-function drawTB(){$('tsto').disabled=banKey(TB)===banKey(FAZ[TF].b);if($('tmpv')&&window.drawMapPrev)setTimeout(()=>mapSel(),0);const c=$('tban'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.save();x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h*.76);x.lineTo(w/2,h);x.lineTo(0,h*.76);x.clip();drawBan(x,TB,w,h);x.restore();
+function drawTB(){$('tsto').disabled=banKey(TB)===banKey(FAZ[TF].b);if($('tmpv')&&window.drawMapPrev)setTimeout(()=>mapSel(),0);const c=$('tban'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);stendardo2D(x,TB,w,h);
   const bt=(k,i,l,inn,on)=>`<button data-k="${k}" data-i="${i}" class="${on?'on':''}" title="${l}" aria-label="${l}" aria-pressed="${!!on}">${inn}</button>`;
   $('tnr').innerHTML=[0,1,2,3].map(i=>bt('n',i,i?i+(i===1?' regno rivale':' regni rivali'):'Nessun rivale',i,tnr===i)).join('');
   $('tcol').innerHTML=FCOL.map((f,i)=>bt('c',i,f[0],`<i style="background:${f[1]}"></i>`,TB.c===i)).join('');

@@ -32,9 +32,11 @@ const cintaK=(g,E,H,c,o={})=>{const{v=.62,t=.42}=o,L=2*E;for(let i=0;i<4;i++){g.
 const portoneK=(g,z,k,h,o={})=>{g.push(0,0,z);g.box(0,-.05,0,k+.18,h+.05,.08,PS,1);fan(g,0,h,.041,k/2+.09,PS,1,9);g.box(0,-.02,.03,k,h+.02,.05,'#1d1611');fan(g,0,h,.057,k/2,'#1d1611',0,9);
   for(let i=0;i<5;i++)g.box(-k/2+k*(i+.5)/5,h*.42,.06,.022,h*.6+k*.34-Math.abs(i-2)*k*.09,.02,P.iron);for(let i=0;i<3;i++)g.box(0,h*(.5+i*.2),.062,k,.02,.02,P.iron);
   g.box(0,-.06,.22,k,.07,.46,P.wd2,3);for(const s of[-1,1])g.seg([s*k*.46,0,.42],[s*k*.46,h+.12,.05],.013,.013,P.iron,0,4);
-  g.box(0,h+k*.5+.14,.03,.34,.4,.05,PS,1);g.box(0,h+k*.5+.18,.06,.26,.32,.03,P.lap);g.blob(0,h+k*.5+.34,.09,.07,.09,.03,P.gd);g.pop()};
+  g.box(0,h+k*.5+.14,.03,.34,.4,.05,PS,1);g.box(0,h+k*.5+.18,.06,.26,.32,.03,P.lap);stemma3(g,QU,([u,v],q)=>[u*.13,h+k*.5+.34+v*.16,.08+q],0,h+k*.5+.34,.087,.115);g.pop()};
+// stemma di chi possiede l'edificio, su un contorno piano rivolto in avanti
+function stemma3(g,out,V,x,y,z,s){const b=P.ban||BAN;insegnaB(g,b,out,V,9);charge(g,b.e,x,y,z,s,b.p?'#241a12':FMET[b.m][1],b.p?FMET[b.m][1]:banCol(b))}
 // drappo lungo appeso alla torre
-const drappo=(g,x,y,z,w,h,c=P.lap)=>{g.box(x,y,z+.02,w+.06,.035,.035,P.gd);g.quad([x-w/2,y-h,z+.02],[x+w/2,y-h,z+.02],[x+w/2,y,z+.02],[x-w/2,y,z+.02],c,9);g.tri([x-w/2,y-h,z+.02],[x,y-h-w*.5,z+.02],[x+w/2,y-h,z+.02],c,9);g.blob(x,y-h*.45,z+.03,w*.24,w*.3,.012,P.gd)};
+const drappo=(g,x,y,z,w,h,c=P.lap)=>{g.box(x,y,z+.02,w+.06,.035,.035,P.gd);const T=h+w*.5,b=2*(T-h)/T-1;stemma3(g,[[-1,1],[-1,b],[0,-1],[1,b],[1,1]],([u,v],q)=>[x+u*w/2,y-T*(1-v)/2,z+.022+q],x,y-h*.47,z+.03,w*.42)};
 const corte=(g)=>{g.box(0,.02,0,3.9,.05,3.9,'#c9bb9b',12);g.cyl(0,.05,.95,.26,.24,.18,10,PS);g.cyl(0,.22,.95,.2,.2,.012,10,'#5b9dbd');g.cyl(0,.06,.95,.05,.04,.44,7,P.wh)};
 {const L0=MODEL.castle;MODEL.castle=(g,l)=>{if(!l)return L0(g,0);corte(g);
   if(l===1){ // rocca del podestà: pietra chiara, quattro torrioni tondi e mastio quadrato
