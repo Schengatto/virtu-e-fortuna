@@ -78,6 +78,8 @@ function produce(dt){deerTick(dt);S.rgt=(S.rgt||0)+dt;if(S.rgt>1){S.rgt=0;regrow
   for(const b of S.b){if(b.site&&!b.site.up)continue;if(b.grow<1){b.grow=Math.min(1,b.grow+dt/(b.t==='wall'||b.t==='gate'?2.2:4+bw(b)*bd(b)*.9));continue}const d=B[b.t];if(b.q?.length){b.qt=(b.qt||0)+dt*(d.w?istr(b):1)*(1+b.l*.25)*(1+EF('adde'));if(b.qt>=U[b.q[0]].t){b.qt=0;spawnOwn(b.q.shift(),b)}}
     if(!d.o)continue;b.ob||(b.ob={});b.ib||(b.ib={});b.why='';if(!b.on){b.why='off';if(b.ws)workers(Object.assign(b,{w:0}),dt);if(b.con>=0)cart(b,dt);continue}if(b.con<0){b.why='road';b.ct=null;if(b.ws?.length){b.w=0;workers(b,dt)}continue}
     cart(b,dt);if(!b.w){b.why='work';if(b.ws?.length)workers(b,dt);continue}
+    // più prodotti: se per uno non c'è più posto in magazzino l'eccesso si scarta, così gli altri non si fermano
+    {const O=Object.keys(outOf(b)),pieno=r=>S.st[r]>=capR(r)-1;if(O.length>1&&!O.every(pieno))for(const r of O)if(b.ob[r]>1&&pieno(r))b.ob[r]=1}
     const full=obSum(b)>=obMax(b)&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r)-1);if(full)b.why='full';
     if(GATHER(b.t)){workers(b,dt);if(b.no&&!b.why)b.why=b.no;continue}
     if(!b.run){if(obSum(b)>=obMax(b))continue;let ok=1;const I2=insOf(b);for(const r in I2)if((b.ib[r]||0)<I2[r]-.001){ok=0;if((S.st[r]||0)<I2[r]&&b.ct?.st!==3)b.why='in:'+r}if(!ok)continue;for(const r in I2)b.ib[r]-=I2[r];b.run=1;b.p=0}
