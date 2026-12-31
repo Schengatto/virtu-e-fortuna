@@ -11,7 +11,7 @@ const bw=b=>dims(b.t,b.r)[0],bd=b=>dims(b.t,b.r)[1],bcx=b=>b.x+bw(b)/2,bcz=b=>b.
 // spese correnti di un edificio e paga dei soldati, al minuto
 const upOf=b=>B[b.t].u*.75*DIFF[S.diff].up*(1+b.l*.5)*(b.on||B[b.t].sv?1:.4), pagaMul=()=>1-.25*TK('condotta')-EF('paga');
 const maxHp=b=>B[b.t].hp[Math.min(b.l,B[b.t].hp.length-1)]*(b.o&&b.t==='castle'?1.8:1)*(b.o?1:hpMul(b.t));
-const srad=b=>B[b.t].r?B[b.t].r+(B[b.t].sv?b.l*1.5:0):0;
+const srad=b=>B[b.t].r?B[b.t].r+(B[b.t].sv?b.l*1.5:0)+(b.t==='market'&&!b.o&&TK('piazze')?4:0):0;
 const CASC=[40,80,150,240,340]; // capienza data dal castello
 const CAPM=[40,90,160,260], capOf=r=>{const cb=CIBO.has(r)?'granaio':'store';let c=60;for(const b of S.b)if(!b.dead&&b.grow>=1){if(b.t==='castle')c+=CASC[b.l];if(b.t==='rocca')c+=CASC[b.l]/2;if(b.t===cb)c+=CAPM[b.l];if(b.t==='port')c+=[50,80,120,180][b.l]}return c+EF('cap')};
 const reqs=t=>{if(!S.founded)return t==='port'?[]:['il porto commerciale'];if(t==='port'&&!HL()&&!S.unl?.house)return['il castello'];const r=REQ[t];if(!r||S.unl?.[t])return[];const o=[];if(HL()<r[0])o.push(r[0]===1?'il castello':'castello di livello '+r[0]);for(const b of r[1])if(!cnt(b)&&!(b==='coalmine'&&cnt('charcoal')))o.push(B[b].n.toLowerCase());if(BT[t]&&!TK(BT[t]))o.push('il sapere '+TECH[BT[t]].n);return o};

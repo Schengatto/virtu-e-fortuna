@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.50.0';
+const VER = '0.51.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -72,7 +72,7 @@ const B = {
   mill:{n:"Mill",c:'cibo',lv:["Windmill","Great mill","Master millers’ mill","Twin-wheel mills"],d:"Grinds grain into flour.",s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
   bakery:{n:"Bakery",c:'cibo',lv:["Bakery","Bakehouse","Court bakery","Public ovens"],d:"Fresh bread: the most efficient food for a growing town.",s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
   dairy:{n:"Dairy",c:'cibo',lv:["Pasture","Dairy","Farmstead","Grand dairy farm"],d:"Grazing cows: cheese and a few hides.",s:[4,3],k:{g:160,planks:8,tools:3},w:3,u:6,o:{cheese:1,hides:.35},t:11,},
-  norcineria:{n:"Pork butcher",c:'cibo',lv:["Pigsty","Pork butcher","Great pork butchery"],d:"Raises pigs on grain and preserves the meat in salt. Cured meats add one more food to everyone’s table, and the hides also yield a little leather.",s:[3,3],k:{g:140,planks:8,stone:4},w:2,u:5,i:{grain:1,salt:.25},o:{ham:1.6,leather:.2},t:12,},
+  norcineria:{n:"Pork butcher",c:'cibo',lv:["Pigsty","Pork butcher","Great pork butchery"],d:"Raises pigs on grain and preserves the meat in salt. Cured meats add one more food to everyone’s table, and every 4 of them also yield a hide.",s:[3,3],k:{g:140,planks:8,stone:4},w:2,u:5,i:{grain:1,salt:.25},o:{ham:1.6,hides:.4},t:12,},
   saltmine:{n:"Saltworks",c:'cibo',lv:["Salt quarry","Saltworks","Royal saltworks"],d:"Salt preserves the artisans’ food. Goes on a salt deposit.",s:[3,3],k:{g:140,planks:8,tools:4},w:3,u:6,o:{salt:1},t:10,site:'salt',},
   hopfarm:{n:"Hop garden",c:'cibo',lv:["Hop garden","Rowed hop garden","Great hop garden"],d:"Hops for the brewers.",s:[3,3],k:{g:100,planks:5,tools:2},w:2,u:4,o:{hops:1},t:11,sea:1,},
   brewery:{n:"Brewery",c:'cibo',lv:["Brewery","Beer house","Court brewery","Grand brewery"],d:"Turns hops and grain into beer.",s:[2,2],k:{g:140,planks:6,bricks:6,tools:2},w:2,u:6,i:{hops:1,grain:.5},o:{beer:1.5},t:11,},

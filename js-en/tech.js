@@ -1,4 +1,4 @@
-// Saperi: albero tecnologico (5 rami, 9 stadi, 82 saperi) e corte di personaggi storici
+// Saperi: albero tecnologico (5 rami, 9 stadi, 83 saperi) e corte di personaggi storici
 const TK=id=>S&&S.tech&&S.tech[id]?1:0, PG=id=>S&&S.court&&S.court.includes(id)?1:0;
 // rami dell'albero: r = ramo, l = altezza, x = lato (-1 sinistra, 0 centro, 1 destra), k = punti sapere, q = dipendenze
 const AREE=[{n:"Economy",c:'#a8741a'},{n:"Arts",c:'#8f3b6e'},{n:"Trade",c:'#2b6f86'},{n:"Diplomacy",c:'#5b4a9c'},{n:"War",c:'#a32d1c'}];
@@ -42,6 +42,7 @@ const TECH={
  dazi:{r:2,l:2,x:1,n:"Customs houses",i:'b:gate:1',k:12,q:['lettera'],d:"Taxes +6%, goods bought for 4% less.",h:"Duties fill the coffers of the Tuscan communes.",e:{tax:.06,compra:.04}},
  assic:{r:2,l:3,x:-1,n:"Marine insurance",i:'r:cloth',k:18,q:['caracca'],d:"Pirate boardings cost half as much.",h:"Genoa and Florence sign policies as early as the 14th century."},
  fiere:{r:2,l:3,x:1,n:"Fairs and free markets",i:'b:market:1',k:18,q:['dazi'],d:"You sell goods for 10% more.",h:"Italian merchants enliven the fairs of Geneva and Lyon."},
+ piazze:{r:2,l:3,x:0,n:"New squares",i:'b:market:2',k:18,q:['dazi'],d:"The housing area grows by 4 tiles.",h:"In 1492 Ludovico il Moro has a great square ringed by arcades opened in Vigevano."},
  carovane:{r:2,l:4,x:0,n:"Caravan routes",i:'r:horses',k:26,q:['fiere'],d:"Travelling merchants come twice as often.",h:"In the thirteenth century Tuscan merchants travel up the Via Francigena to the fairs of Champagne."},
  fari:{r:2,l:4,x:-1,n:"Lighthouses",i:'b:beacon:1',k:26,q:['portol'],d:"Ships 10% faster, hold +10.",h:"Genoa’s Lanterna takes its present form in 1543.",e:{nav:.1,stiva:10}},
  pesi:{r:2,l:4,x:1,n:"Weights and measures",i:'r:gold',k:26,q:['lettera'],d:"Sell goods for 6% more.",h:"Pegolotti compares the coins and weights of half of Europe around 1340.",e:{vendi:.06}},

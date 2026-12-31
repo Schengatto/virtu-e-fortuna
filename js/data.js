@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.50.0';
+const VER = '0.51.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -72,7 +72,7 @@ const B = {
   mill:{n:'Mulino',c:'cibo',lv:['Mulino a vento','Mulino grande','Mulino dei maestri','Mulini a doppia ruota'],d:'Macina il grano in farina.',s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
   bakery:{n:'Forno',c:'cibo',lv:['Forno','Panetteria','Forno di corte','Forni pubblici'],d:'Pane fresco: il cibo più efficiente per un borgo che cresce.',s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
   dairy:{n:'Caseificio',c:'cibo',lv:['Pascolo','Caseificio','Cascina','Gran cascina'],d:'Mucche al pascolo: formaggio e un po’ di pelli.',s:[4,3],k:{g:160,planks:8,tools:3},w:3,u:6,o:{cheese:1,hides:.35},t:11,},
-  norcineria:{n:'Norcineria',c:'cibo',lv:['Porcile','Norcineria','Gran norcineria'],d:'Alleva i maiali con il grano e ne conserva la carne sotto sale. I salumi sono un cibo in più sulla tavola di tutti, e dalle cotenne esce anche un po’ di cuoio.',s:[3,3],k:{g:140,planks:8,stone:4},w:2,u:5,i:{grain:1,salt:.25},o:{ham:1.6,leather:.2},t:12,},
+  norcineria:{n:'Norcineria',c:'cibo',lv:['Porcile','Norcineria','Gran norcineria'],d:'Alleva i maiali con il grano e ne conserva la carne sotto sale. I salumi sono un cibo in più sulla tavola di tutti, e ogni 4 salumi si ricava anche una pelle.',s:[3,3],k:{g:140,planks:8,stone:4},w:2,u:5,i:{grain:1,salt:.25},o:{ham:1.6,hides:.4},t:12,},
   saltmine:{n:'Salina',c:'cibo',lv:['Cava di sale','Salina','Salina reale'],d:'Il sale conserva i cibi degli artigiani. Va su un giacimento di sale.',s:[3,3],k:{g:140,planks:8,tools:4},w:3,u:6,o:{salt:1},t:10,site:'salt',},
   hopfarm:{n:'Luppoleto',c:'cibo',lv:['Luppoleto','Luppoleto a filari','Grande luppoleto'],d:'Luppolo per i birrai.',s:[3,3],k:{g:100,planks:5,tools:2},w:2,u:4,o:{hops:1},t:11,sea:1,},
   brewery:{n:'Birrificio',c:'cibo',lv:['Birrificio','Casa della birra','Birrificio di corte','Gran birrificio'],d:'Luppolo e grano diventano birra.',s:[2,2],k:{g:140,planks:6,bricks:6,tools:2},w:2,u:6,i:{hops:1,grain:.5},o:{beer:1.5},t:11,},

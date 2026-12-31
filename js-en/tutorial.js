@@ -39,7 +39,7 @@ const Tut={i:-1,m:0,passi:[
  {n:"Fish for everyone",d:atte('fisher',"A fisherman’s hut on the shore, next to a fishing ground, feeds the whole town."),q:perB('fisher'),f:()=>haB('fisher')},
  {n:"Timber and planks",d:atte('lumber',"The woodcutter goes near a forest: timber unlocks the sawmill, and planks build almost everything."),q:perB('lumber'),f:()=>haB('lumber')},
  {n:"Watch your budget",d:"Income is green, expenses are red. Tap the coins to open the budget.",q:'.bilb',f:()=>UI.panel==='bil'},
- {n:"A school to grow",d:"The school produces knowledge points: with them you unlock 82 kinds of knowledge from the Knowledge tab. A red dot tells you when you can spend them and how many you have.",q:()=>vedi($('rail').querySelector('[data-p=sap]'))?'#rail [data-p=sap]':'#quick [data-p=sap]',b:"Next"},
+ {n:"A school to grow",d:"The school produces knowledge points: with them you unlock 83 kinds of knowledge from the Knowledge tab. A red dot tells you when you can spend them and how many you have.",q:()=>vedi($('rail').querySelector('[data-p=sap]'))?'#rail [data-p=sap]':'#quick [data-p=sap]',b:"Next"},
  {n:"Prepare your defences",d:"You have three years of peace from the day the castle is finished. Prepare towers and soldiers: enemies go for warehouses and granaries, for goods, and for the castle, for its treasure. If the castle falls, the game is lost.",b:"Next"},
  {n:"Good luck",d:"From here the missions at the top left guide you. If the building bar feels crowded, turn on “Available only”.",q:'#tabs .dsp',b:"Done"}],
  st(v){try{if(v===undefined)return localStorage.getItem('bc_tut');localStorage.setItem('bc_tut',v)}catch(e){return null}},
