@@ -2231,3 +2231,7 @@ La zona delle case si allarga di 4 caselle. => The housing area grows by 4 tiles
 Nel 1492 Ludovico il Moro fa aprire a Vigevano una grande piazza circondata dai portici. => In 1492 Ludovico il Moro has a great square ringed by arcades opened in Vigevano.
 Il sapere «Nuove piazze» la allarga di 4 caselle. => The “New squares” discovery widens it by 4 tiles.
 Alleva i maiali con il grano e ne conserva la carne sotto sale. I salumi sono un cibo in più sulla tavola di tutti, e ogni 4 salumi si ricava anche una pelle. => Raises pigs on grain and preserves the meat in salt. Cured meats add one more food to everyone’s table, and every 4 of them also yield a hide.
+Passamezzo del palazzo => Passamezzo of the palace
+Romanesca della villa => Romanesca of the villa
+La follia => La Folia
+Bergamasca della fiera => Bergamasca of the fair
