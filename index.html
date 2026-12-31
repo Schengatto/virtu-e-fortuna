@@ -357,6 +357,26 @@ body:not(.mob):not(.land) #bot{padding-top:9px}body:not(.mob) #army{bottom:calc(
 .land #tabs button{flex-direction:row;gap:5px;min-height:32px;padding:0 10px 0 7px}.land #tabs button img,.land #tabs button svg{width:22px;height:22px}.land #cards{padding:4px 5px 3px}
 
 .sqk{display:flex;align-items:center;gap:5px}.sqk span{font-size:15px;color:var(--sub);margin-right:3px}#army .sqk button{min-width:34px;min-height:30px;padding:0;font-size:16px;font-weight:700}#army .sqk button.on{background:var(--pap);color:var(--txt)}
+
+/* schede degli edifici: larghezza giusta per il testo, senza allungarsi su schermi grandi */
+#tabs button,body:not(.mob):not(.land) #tabs button{flex:0 0 auto;min-width:0;max-width:136px;white-space:nowrap}.land #tabs button{min-width:0}
+.prs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.prs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 10px;min-height:0}.prs button b{font-size:20px}.prs button small{font-size:14px;line-height:1.25;color:inherit;opacity:.95}.prs .i,.prs img{width:34px;height:34px}@media(max-width:520px){.prs{grid-template-columns:1fr}}
+.deb{border-color:#a5341d!important}
+
+#tut .tuf{display:flex;gap:7px;margin-top:10px}#tut .tuf button{flex:1;min-height:38px}
+/* tutorial: finestra al centro che si riduce in alto a sinistra, e manina */
+#tut{transition:left .28s ease,top .28s ease,transform .28s ease,width .28s ease}
+body #tut.tgr{left:50%;top:44%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 28px));padding:16px 24px 20px;z-index:29;text-align:center;box-shadow:0 0 0 2000px #0000004d,0 12px 40px #000c}
+body #tut.tgr h3{font-size:29px;margin:6px 0 8px}body #tut.tgr p{font-size:18px;line-height:1.42;margin:0 0 14px}#tut .tim{display:block;width:104px;height:104px;object-fit:contain;margin:2px auto -4px}
+body #tut.tgr .tuf{justify-content:center}body #tut.tgr .tuf button{flex:0 1 220px;min-height:46px;font-size:18px}
+#tut .th1{gap:7px}#tut .th1 small{margin-right:auto}#tut .th1 .tz{padding:0;width:34px;display:grid;place-items:center}#tut .tz svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#tut .tuf.hid{display:none}
+body.land #tut.tgr{top:50%;width:min(560px,70vw);padding:6px 18px 10px}body.land #tut.tgr h3{font-size:22px;margin:0 0 3px}body.land #tut.tgr p{font-size:15.5px;margin-bottom:8px;line-height:1.3}body.land #tut .tim{float:left;width:72px;height:72px;margin:0 12px 0 0}body.land #tut.tgr .tuf button{min-height:38px}
+#tutm{position:fixed;left:0;top:0;z-index:31;pointer-events:none}#tutm.hid{display:none}#tutm svg{position:absolute;width:58px;height:84px;left:-22px;top:0;transform-origin:22px 2px;filter:drop-shadow(0 4px 5px #0009);animation:mano 1.05s ease-in-out infinite}
+#tutm.su svg{top:-84px;transform-origin:22px 84px;animation-name:manos}
+@keyframes mano{0%,100%{transform:rotate(-14deg) translate(0,15px)}45%{transform:rotate(-14deg) translate(0,1px) scale(.96)}}@keyframes manos{0%,100%{transform:rotate(14deg) translate(0,-99px) scaleY(-1)}45%{transform:rotate(14deg) translate(0,-85px) scaleY(-1)}}
+@media(prefers-reduced-motion:reduce){#tutm svg{animation:none;transform:rotate(-14deg)}#tutm.su svg{transform:rotate(14deg) translate(0,-85px) scaleY(-1)}#tut{transition:none}}
+#cards .tno,#tabs .tno{opacity:.38;filter:grayscale(.7)}.tp0 [data-v="found"]{display:none!important}
+.mob:not(.land) #tut.tgr{width:min(460px,calc(100vw - 24px))}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
@@ -374,6 +394,6 @@ if(LANG==='en')document.getElementById('tname').value='Florence';
 for(const b of document.querySelectorAll('[data-lsel]'))b.value=LANG;
 function setLang(l){if(l===LANG)return;try{window.saveGame&&saveGame()}catch(e){}try{localStorage.setItem('bc_lang',l)}catch(e){}window.name='bc_'+l;location.reload()}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-lsel]'))setLang(e.target.value)});
-for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "castelli", "natura", "world", "suolo", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "regni", "scultura", "decori", "prestigio", "feudi", "giacimenti", "muraglia", "recluta", "pesca", "fazioni", "aiuto", "music", "main", "soldati", "livelli", "covi", "pesci","botteghe", "saves", "scuola", "medaglie", "suoni", "aggiorna"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
+for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "castelli", "natura", "world", "suolo", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "regni", "scultura", "decori", "prestigio", "feudi", "giacimenti", "muraglia", "recluta", "pesca", "fazioni", "aiuto", "music", "main", "soldati", "livelli", "covi", "pesci","botteghe", "saves", "scuola", "medaglie", "suoni", "prestito", "aggiorna"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
 </script>
 </body></html>

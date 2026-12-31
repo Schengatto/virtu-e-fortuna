@@ -63,6 +63,10 @@ const ter=()=>S.td||!W.ter||W.ter.length!==N*N?terCalc():W.ter;
 const portless=t=>t==='port'&&!S.b.some(b=>b.t==='port'); // senza più porti se ne può rifondare uno su ogni costa libera
 const own1=k=>S.ter?ter()[k]===1:S.own[W.isl[k]]===1, othr=k=>S.ter?ter()[k]>1:S.own[W.isl[k]]>1;
 const NOTER='fuori dal territorio: serve un castello più grande o una fortezza';
+const FORIN='la fortezza va fuori dal tuo territorio, appena oltre il confine';
+// la fortezza sta oltre il confine, ma la sua zona deve toccare il territorio; e ci si deve arrivare a piedi
+function fortNo(x,z){const T=ter(),R=CLR.fortezza[0],X=x+.5,Z=z+.5;let ok=0;for(let j=-R;j<=R&&!ok;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=R*R&&inb(x+i,z+j)&&T[ix(x+i,z+j)]===1&&W.T[ix(x+i,z+j)]===1){ok=1;break}if(!ok)return'troppo lontana: la zona della fortezza deve toccare il tuo territorio';
+  const h=S.b.filter(b=>CLR[b.t]&&!(b.site&&!b.site.up)).sort((p,q)=>Math.hypot(bcx(p)-X,bcz(p)-Z)-Math.hypot(bcx(q)-X,bcz(q)-Z))[0],a=h&&compB(h),c=comp(X,Z);return a&&c&&a!==c?'non ci si arriva a piedi dal tuo territorio':''}
 // ---- le case si costruiscono solo nei dintorni di un mercato: vale dalla posa, anche a lavori in corso
 const merCasa=(x,z)=>S.b.some(b=>b.t==='market'&&!b.dead&&Math.hypot(bcx(b)-x,bcz(b)-z)<=srad(b));
 const casaNo=(x,z)=>merCasa(x+1,z+1)?'':haMer()?'troppo lontano dal mercato':'serve prima un mercato vicino';

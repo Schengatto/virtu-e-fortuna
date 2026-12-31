@@ -1,0 +1,17 @@
+'use strict';
+// PRESTITO: a casse vuote i banchieri offrono un solo prestito per partita. Chi le svuota di nuovo con il debito aperto perde il borgo
+const PREST=[{n:1000,r:.2},{n:5000,r:.15}],perc=r=>Math.round(r*100)+'%';
+const lnPack=()=>S.ln?[S.ln.n,num2(S.ln.d),S.ln.r,Math.round(S.ln.t)]:S.lnU?[0]:0;
+function lnLoad(a){S.ln=null;S.lnU=0;if(!Array.isArray(a))return;S.lnU=1;if(a.length===4&&a.every(Number.isFinite)&&a[1]>0)S.ln={n:a[0],d:a[1],r:clamp(a[2],0,1),t:a[3]}}
+// chiamata quando le uscite portano le casse sotto zero: 1 se la partita finisce, 2 se si aspetta la scelta del giocatore
+function cassaVuota(){if(S.demo||S.tut||S.over||!S.founded)return 0;if(S.ln){S.fall=1;lose();return 1}if(S.lnU)return 0;
+  if(PLAY&&$('modal').classList.contains('hid')&&!UI.treeOpen&&S.time>=(S.lnA||0))prestAsk();return 2}
+function prestAsk(){S.lnA=S.time+12;SPD=0;UI.top();UI.arr=0;UI.modal(`<h2>Le casse sono vuote</h2><div class="row" style="align-items:flex-start">${portrait({r:'x_mercante'})}<p class="f">Non puoi più pagare soldati, operai e manutenzione. I banchieri fiorentini ti offrono un prestito, <b>uno solo per tutta la partita</b>. Se le casse si svuotano di nuovo prima che tu l’abbia rimborsato, il borgo è loro.</p></div>
+  <div class="prs">${PREST.map((p,i)=>`<button class="pri" data-a="prs" data-i="${i}">${ic('coin')}<b>${fm(p.n)} monete</b><small>Interessi del ${perc(p.r)} l’anno, ${fm(p.n*p.r)} monete il primo anno</small></button>`).join('')}</div><p><small>Lo rimborsi quando vuoi, anche a rate, dal bilancio.</small></p><div class="act"><button data-a="prr" id="prr">Arrenditi e termina la partita</button></div>`)}
+function lnSec(){const l=S.ln;if(!l||S.over)return;l.d+=l.d*Math.log(1+l.r)/YEAR;const net=S.inc||0;if(S.gold<250&&net<0&&S.time>(l.av||0)){l.av=S.time+60;emit('Attento: le casse si stanno svuotando e hai un prestito aperto. Se arrivano a zero perdi il borgo.','bad')}}
+{const S0=second;second=function(){S0();if(S.ln)lnSec()}}
+Object.assign(UI.acts,{prs(d){const p=PREST[+d.i];if(!p||S.lnU)return;S.lnU=1;S.ln={n:p.n,d:p.n,r:p.r,t:S.time};S.gold+=inG('prest',p.n);UI.closeM();SPD=1;UI.top();sfx('coin');emit('Prestito di '+fm(p.n)+' monete. Lo rimborsi dal bilancio.','good');UI.open('bil')},
+ prr(){if(!UI.arr){UI.arr=1;$('prr').textContent='Confermi? La partita finisce qui';return}UI.closeM();S.resa=1;lose()},
+ rata(d){const l=S.ln;if(!l)return;const q=Math.min(d.v==='t'?l.d:+d.v,l.d,Math.max(0,S.gold-1));if(q<1)return say('monete insufficienti');S.gold-=outG('rata',q);l.d-=q;sfx('coin');if(l.d<.5){S.ln=null;emit('Prestito rimborsato: il borgo non ha più debiti.','goal');sfx('goal')}}});
+UI.debito=()=>{const l=S.ln;if(!l)return'';const b=(v,t,q)=>`<button data-a="rata" data-v="${v}" class="${v==='t'?'pri':''}" ${S.gold-1<Math.min(q,l.d)?'disabled':''}>${t}</button>`;return`<div class="box deb"><b>Prestito dei banchieri</b><div class="row"><span class="f">Debito da rimborsare</span><b class="neg">${fm(Math.ceil(l.d))}</b></div><div class="row"><span class="f">Interessi, ${perc(l.r)} l’anno</span><b class="neg">−${c1(l.d*l.r/YEAR*60)}/min</b></div><div class="act">${b(100,'Rimborsa 100',100)}${b(500,'Rimborsa 500',500)}${b('t','Salda tutto',l.d)}</div><small>Se le casse arrivano a zero prima di averlo saldato, perdi la partita.</small></div>`};
+{const B0=UI.p_bil;UI.p_bil=function(){const h=B0.call(this);if(!S.ln)return h;const i=h.indexOf('<div class="bbar">');return i<0?this.debito()+h:h.slice(0,i)+this.debito()+h.slice(i)}}

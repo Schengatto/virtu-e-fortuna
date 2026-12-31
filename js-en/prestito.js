@@ -1,0 +1,17 @@
+'use strict';
+// PRESTITO: a casse vuote i banchieri offrono un solo prestito per partita. Chi le svuota di nuovo con il debito aperto perde il borgo
+const PREST=[{n:1000,r:.2},{n:5000,r:.15}],perc=r=>Math.round(r*100)+'%';
+const lnPack=()=>S.ln?[S.ln.n,num2(S.ln.d),S.ln.r,Math.round(S.ln.t)]:S.lnU?[0]:0;
+function lnLoad(a){S.ln=null;S.lnU=0;if(!Array.isArray(a))return;S.lnU=1;if(a.length===4&&a.every(Number.isFinite)&&a[1]>0)S.ln={n:a[0],d:a[1],r:clamp(a[2],0,1),t:a[3]}}
+// chiamata quando le uscite portano le casse sotto zero: 1 se la partita finisce, 2 se si aspetta la scelta del giocatore
+function cassaVuota(){if(S.demo||S.tut||S.over||!S.founded)return 0;if(S.ln){S.fall=1;lose();return 1}if(S.lnU)return 0;
+  if(PLAY&&$('modal').classList.contains('hid')&&!UI.treeOpen&&S.time>=(S.lnA||0))prestAsk();return 2}
+function prestAsk(){S.lnA=S.time+12;SPD=0;UI.top();UI.arr=0;UI.modal(`<h2>The coffers are empty</h2><div class="row" style="align-items:flex-start">${portrait({r:'x_mercante'})}<p class="f">You can no longer pay soldiers, workers and upkeep. The Florentine bankers offer you a loan, <b>only one for the whole game</b>. If the coffers run dry again before you have repaid it, the town is theirs.</p></div>
+  <div class="prs">${PREST.map((p,i)=>`<button class="pri" data-a="prs" data-i="${i}">${ic('coin')}<b>${fm(p.n)} coins</b><small>Interest of ${perc(p.r)} a year, ${fm(p.n*p.r)} coins in the first year</small></button>`).join('')}</div><p><small>Repay it whenever you like, even in instalments, from the balance sheet.</small></p><div class="act"><button data-a="prr" id="prr">Surrender and end the game</button></div>`)}
+function lnSec(){const l=S.ln;if(!l||S.over)return;l.d+=l.d*Math.log(1+l.r)/YEAR;const net=S.inc||0;if(S.gold<250&&net<0&&S.time>(l.av||0)){l.av=S.time+60;emit("Careful: the coffers are running dry and you have an open loan. If they reach zero you lose the town.",'bad')}}
+{const S0=second;second=function(){S0();if(S.ln)lnSec()}}
+Object.assign(UI.acts,{prs(d){const p=PREST[+d.i];if(!p||S.lnU)return;S.lnU=1;S.ln={n:p.n,d:p.n,r:p.r,t:S.time};S.gold+=inG('prest',p.n);UI.closeM();SPD=1;UI.top();sfx('coin');emit("Loan of "+fm(p.n)+" coins. Repay it from the balance sheet.",'good');UI.open('bil')},
+ prr(){if(!UI.arr){UI.arr=1;$('prr').textContent="Confirm? The game ends here";return}UI.closeM();S.resa=1;lose()},
+ rata(d){const l=S.ln;if(!l)return;const q=Math.min(d.v==='t'?l.d:+d.v,l.d,Math.max(0,S.gold-1));if(q<1)return say("not enough coins");S.gold-=outG('rata',q);l.d-=q;sfx('coin');if(l.d<.5){S.ln=null;emit("Loan repaid: the town is free of debt.",'goal');sfx('goal')}}});
+UI.debito=()=>{const l=S.ln;if(!l)return'';const b=(v,t,q)=>`<button data-a="rata" data-v="${v}" class="${v==='t'?'pri':''}" ${S.gold-1<Math.min(q,l.d)?'disabled':''}>${t}</button>`;return`<div class="box deb"><b>Bankers’ loan</b><div class="row"><span class="f">Debt to repay</span><b class="neg">${fm(Math.ceil(l.d))}</b></div><div class="row"><span class="f">Interest, ${perc(l.r)} a year</span><b class="neg">−${c1(l.d*l.r/YEAR*60)}/min</b></div><div class="act">${b(100,"Repay 100",100)}${b(500,"Repay 500",500)}${b('t',"Pay it all off",l.d)}</div><small>If the coffers reach zero before you have paid it off, you lose the game.</small></div>`};
+{const B0=UI.p_bil;UI.p_bil=function(){const h=B0.call(this);if(!S.ln)return h;const i=h.indexOf('<div class="bbar">');return i<0?this.debito()+h:h.slice(0,i)+this.debito()+h.slice(i)}}

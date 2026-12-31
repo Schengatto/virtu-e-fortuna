@@ -3,7 +3,7 @@ const LIBRI=[{t:'Libro dei campi e delle officine',m:'Omnia vincit labor'},{t:'L
 // posizione dei saperi sulla tavola: colonna da 0 a 10, ramo da 0 (radice) a 6 (cima)
 const TPOS={rotaz:[5,0],irrig:[1,1],ingr:[5,1],partita:[9,1],chiuse:[1,2],carbon:[3.7,2],orol:[6.3,2],catasto:[9,2],conserv:[1,3],forni:[3.7,3],gualch:[6.3,3],zecca:[9,3],argani:[3.7,4],pubbl:[9,4],manif:[5,5],macchine:[7,6],
  uman:[5,0],stampa:[2.5,1],prosp:[7.5,1],abaco:[1,2],accad:[3.7,2],fresco:[6.3,2],scult:[9,2],bibl:[1,3],anat:[3.7,3],olio:[6.3,3],cupola:[9,3],lazz:[3.7,4],teatro:[6.3,4],citta:[9,4],studium:[2.4,5],mecen:[5.4,6],
- bussola:[5,0],caracca:[2.2,1],portol:[5,1],lettera:[7.9,1],assic:[1,2],fari:[4,2],dazi:[6.6,2],pesi:[9.1,2],convog:[2.6,3],fiere:[6.6,3],corrieri:[9.1,3],rotte:[1.2,4],catena:[4,4],corpor:[7.9,4],empor:[7.9,5],compag:[4.6,6],
+ bussola:[5,0],caracca:[2.2,1],portol:[5,1],lettera:[7.9,1],assic:[1,2],fari:[4,2],dazi:[6.6,2],pesi:[9.1,2],convog:[2.6,3],fiere:[6.6,3],corrieri:[9.1,3],rotte:[1.2,4],catena:[4,4],corpor:[8.2,4],carovane:[6.1,4],empor:[7.9,5],compag:[4.6,6],
  orat:[5,0],doni:[2.4,1],cifr:[7.6,1],ceri:[1,2],matrim:[3.7,2],staff:[6.3,2],spie:[9,2],nunzi:[1,3],privil:[3.7,3],condotta:[6.3,3],equil:[2.4,4],capit:[6.3,4],censo:[9,4],lega:[2.4,5],tesoro:[7.7,5],ragion:[5,6],
  picche:[5,0],polv:[2,1],disc:[5,1],fabbri:[8,1],archib:[1,2],bomb:[3.4,2],chirur:[5.9,2],scarpa:[8.6,2],colub:[3.4,3],maneggio:[5.9,3],bast:[8.6,3],tattica:[1,4],veter:[5.9,4],stella:[8.6,5],armerie:[8.6,4],artig:[2.4,6],presidi:[7.4,6]};
 const lbM=()=>innerWidth<=700, lbG=()=>lbM()?{w:640,x:h=>56+h*52.8,y:v=>1010-v*146,h:1100,f:23,n:12}:{w:640,x:h=>58+h*52.4,y:v=>716-v*104,h:796,f:16.5,n:16};

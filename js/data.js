@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.47.1';
+const VER = '0.48.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -61,7 +61,7 @@ const B = {
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:'Magazzino',c:'casa',lv:['Magazzino','Magazzino fortificato','Fondaco','Gran fondaco'],d:'Conserva materiali, beni, metalli e armi: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a cave, miniere e botteghe. Per il cibo serve il granaio.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:'Granaio',c:'cibo',lv:['Granaio di legno','Granaio comunale','Granaio della signoria','Gran granaio'],d:'Conserva tutto il cibo e la dispensa, dal grano al vino: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a campi, mulini e pescatori.',s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
-  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco','Porto dell’arsenale'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno. Ogni feudo ha un solo porto.',s:[3,3],uniq:1,k:{g:600,planks:40,stone:20,tools:10},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
+  port:{n:'Porto',c:'casa',lv:['Porto commerciale','Porto grande','Porto franco','Porto dell’arsenale'],d:'Il punto di partenza del feudo: raccoglie le merci, accoglie le navi e migliora i prezzi. Va costruito sulla riva e rende edificabile la terra intorno. Ogni feudo ha un solo porto.',s:[3,3],uniq:1,k:{g:600,planks:60,stone:20,tools:20},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
 
   outpost:{n:'Porto di un nuovo feudo',c:'casa',max:1,lv:['Porto del feudo','Porto grande del feudo','Porto franco del feudo'],d:'Fonda un altro feudo su una costa libera. Una tua nave deve avere a bordo i materiali e salpa per costruirlo; poi un cargo riporta a casa le merci raccolte.',s:[3,3],k:{g:1800,planks:45,stone:30,tools:15},u:10,site:'coast',hp:[450,700,1000]},
 
@@ -144,7 +144,7 @@ const B = {
   pece:{n:'Pozza di pece',c:'mil',trap:1,lv:['Pozza di pece','Pece e zolfo','Fuoco greco'],d:'Al primo passo prende fuoco e brucia per alcuni secondi chiunque la attraversi. Ottima dove il nemico passa in gruppo.',s:[1,1],k:{g:30,wood:6,coal:2},hp:[120,180,260],line:1,ups:[{g:40,coal:3},{g:80,coal:4,powder:1}],tr:[10,15,22]},
   mina:{n:'Mina a polvere',c:'mil',trap:1,lv:['Mina a polvere','Mina pesante','Fornello di mina'],d:'Un barile di polvere sotto terra: esplode sotto il primo nemico e travolge chi gli sta vicino. Vale per una volta sola.',s:[1,1],k:{g:60,planks:2,powder:2},hp:[100,140,180],line:1,ups:[{g:60,powder:1},{g:110,powder:2}],tr:[95,145,215]},
   calderone:{n:'Calderone d’olio',c:'mil',d:'Si monta sopra un tratto di mura di pietra o una porta: rovescia olio bollente su chi assalta. Tocca le mura dove lo vuoi.',s:[1,1],k:{g:70,stone:4,iron:2},hp:[100],line:1},
-  fortezza:{n:'Fortezza',c:'mil',max:1,lv:['Avamposto fortificato','Rocca di confine','Forte bastionato'],d:'Presidio di confine: allarga il territorio su cui puoi costruire e tira sui nemici che si avvicinano. Puoi averne una per ogni livello del castello, e altre due con il sapere Rete di fortezze.',s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
+  fortezza:{n:'Fortezza',c:'mil',max:1,lv:['Avamposto fortificato','Rocca di confine','Forte bastionato'],d:'Presidio di confine. Va costruita fuori dal tuo territorio, ma abbastanza vicina da toccarlo con la sua zona. Una volta finita, lì intorno puoi costruire, e tira sui nemici che si avvicinano. Puoi averne una per ogni livello del castello, e altre due con il sapere Rete di fortezze.',s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
   beacon:{n:'Torre di vedetta',c:'mil',lv:['Torre di vedetta','Torre dei segnali','Faro di guardia'],d:'Dall’alto si avvista il nemico molto prima: 60 secondi di anticipo in più, 20 per ogni livello. Si può costruire anche sopra le mura.',s:[1,1],k:{g:90,planks:12,stone:2},w:1,u:3,hp:[300,600,1000],act:'mil'},
   ballista:{n:'Balista',c:'mil',lv:['Balista','Balista pesante','Scorpione doppio'],d:'Un grande dardo ogni pochi secondi: lenta, ma trafigge i nemici più grossi da lontano. Mettila sopra le mura, prende il posto dei tratti che copre.',s:[2,2],k:{g:220,planks:16,wood:10,iron:2},w:2,u:6,hp:[420,800,1300],rng:[9,10,11],dmg:[38,58,84],rate:2.8,act:'mil'},
   bastion:{n:'Bastione',c:'mil',lv:['Bastione','Bastione a punta','Fortezza a stella','Cittadella'],d:'Tozzo, larghissimo e pieno di archibugieri: spara di continuo e regge a lungo. Mettilo sopra le mura o su un angolo della cinta, prende il posto dei tratti che copre.',s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600,8400],rng:[6.5,7.5,8.5,9.5],dmg:[11,16,23,32],rate:.5,act:'mil'},
@@ -248,8 +248,8 @@ const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, 
   hard:{n:'Difficile',d:'Nemici più forti, meno scorte, costi più alti e rivali intraprendenti.',first:1140,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
   epic:{n:'Leggendaria',d:'Finiti i tre anni di pace gli assalti sono durissimi e i rivali corrono. Ogni moneta conta.',first:1105,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
 };
-const PRIMI = {port:1,castle:1,house:6,lumber:2,sawmill:1,quarry:1,claypit:1,kiln:1,barracks:1}; // ciò che la stiva deve permettere di costruire
-const START = {wood:30,planks:35,stone:20,bricks:10,tools:10,fish:60,meat:15,bread:35};
+const PRIMI = {port:1,castle:1,lumber:2,sawmill:1,house:4,market:1,pompieri:1,quarry:1,gabella:1}; // ciò che la stiva deve permettere di costruire
+const START = {wood:40,planks:40,stone:25,bricks:10,tools:30,fish:90,meat:30,bread:70};
 const primiK = () => {const o={};for(const t in PRIMI)for(const r in B[t].k)o[r]=(o[r]||0)+B[t].k[r]*PRIMI[t];return o}; // la stiva della nave
 
 const cnt = (t,l=0) => S.b.filter(b => b.t === t && b.l >= l && !b.dead && b.grow >= 1).length;

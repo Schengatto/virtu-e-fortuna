@@ -1,4 +1,4 @@
-// Saperi: albero tecnologico (5 rami, 9 stadi, 81 saperi) e corte di personaggi storici
+// Saperi: albero tecnologico (5 rami, 9 stadi, 82 saperi) e corte di personaggi storici
 const TK=id=>S&&S.tech&&S.tech[id]?1:0, PG=id=>S&&S.court&&S.court.includes(id)?1:0;
 // rami dell'albero: r = ramo, l = altezza, x = lato (-1 sinistra, 0 centro, 1 destra), k = punti sapere, q = dipendenze
 const AREE=[{n:'Economia',c:'#a8741a'},{n:'Arti',c:'#8f3b6e'},{n:'Commercio',c:'#2b6f86'},{n:'Diplomazia',c:'#5b4a9c'},{n:'Guerra',c:'#a32d1c'}];
@@ -42,6 +42,7 @@ const TECH={
  dazi:{r:2,l:2,x:1,n:'Dogane',i:'b:gate:1',k:12,q:['lettera'],d:'Tasse +6%, merci comprate al 4% in meno.',h:'Le gabelle riempiono le casse dei comuni toscani.',e:{tax:.06,compra:.04}},
  assic:{r:2,l:3,x:-1,n:'Assicurazione marittima',i:'r:cloth',k:18,q:['caracca'],d:'Gli abbordaggi dei pirati costano la metà.',h:'Genova e Firenze stipulano polizze già nel Trecento.'},
  fiere:{r:2,l:3,x:1,n:'Fiere e mercati franchi',i:'b:market:1',k:18,q:['dazi'],d:'Vendi le merci al 10% in più.',h:'I mercanti italiani animano le fiere di Ginevra e Lione.'},
+ carovane:{r:2,l:4,x:0,n:'Vie delle carovane',i:'r:horses',k:26,q:['fiere'],d:'I mercanti erranti arrivano il doppio delle volte.',h:'Nel Duecento i mercanti toscani risalgono la Via Francigena verso le fiere di Champagne.'},
  fari:{r:2,l:4,x:-1,n:'Fari e lanterne',i:'b:beacon:1',k:26,q:['portol'],d:'Navi più veloci del 10%, stiva +10.',h:'La Lanterna di Genova prende la forma attuale nel 1543.',e:{nav:.1,stiva:10}},
  pesi:{r:2,l:4,x:1,n:'Pesi e misure',i:'r:gold',k:26,q:['lettera'],d:'Vendi le merci al 6% in più.',h:'Pegolotti confronta monete e pesi di mezza Europa verso il 1340.',e:{vendi:.06}},
  convog:{r:2,l:5,x:-1,n:'Convogli di galee',i:'b:port:1',k:35,q:['assic','fari'],d:'Stiva delle navi +30.',h:'Venezia manda ogni anno le mude verso Alessandria e le Fiandre.',e:{stiva:30}},

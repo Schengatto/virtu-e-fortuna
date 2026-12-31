@@ -13,7 +13,7 @@ const feuNave=()=>{const L=S.fl.filter(s=>!s.fnd&&haPorto(s));return L.includes(
 const feuTot=()=>1+feuP().length+S.fl.filter(s=>s.fnd).length;
 {const C0=canPlace;canPlace=function(t,x,z,r,own=1){if(own===1&&!S.demo&&S.founded){
     if(t==='rocca'){const p=feuDi(x+2.5,z+2.5);if(!p||p.t!=='outpost')return feuP().length?'va costruito vicino al porto di un altro feudo':'serve il porto di un altro feudo';if(feuK(p,1))return'questo feudo ha già il suo castello'}
-    if(t==='outpost'){if(feuTot()>=Math.max(1,HL()))return'puoi avere '+Math.max(1,HL())+' feudi con il castello di livello '+Math.max(1,HL());if(!feuNave())return'serve una nave con a bordo '+merciP().map(r=>B.outpost.k[r]+' '+RES[r].n.toLowerCase()).join(', ')}}
+    if(t==='outpost'){if(feuTot()>=Math.max(1,HL()))return HL()<2?'per un secondo porto serve il castello di livello 2':'con il castello di livello '+HL()+' puoi avere '+HL()+' porti in tutto';if(!feuNave())return'serve una nave con a bordo '+merciP().map(r=>B.outpost.k[r]+' '+RES[r].n.toLowerCase()).join(', ')}}
   return C0(t,x,z,r,own)}}
 // la nave salpa verso la costa scelta; all'arrivo scarica i materiali e nasce il porto
 function feuFonda(x,z,r){const s=feuNave();if(!s)return'serve una nave con i materiali a bordo';if(S.gold<B.outpost.k.g)return'monete insufficienti';if(s.rot)rotSgancia(s);s.caccia=0;const[a,c]=dirV[r];sailTo(s,x+1.5+a*6,z+1.5+c*6);s.fnd=[x,z,r];emit('La nave salpa per fondare un nuovo feudo.','good');sfx('horn');return''}

@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.47.1';
+const VER = '0.48.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -61,7 +61,7 @@ const B = {
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified warehouse","Trading house","Grand fondaco"],d:"Stores materials, goods, metals and weapons: it adds capacity for them and shortens cart trips. Place it near quarries, mines and workshops. Food needs a granary.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:"Granary",c:'cibo',lv:["Wooden granary","Town granary","Lord’s granary","Great granary"],d:"Stores all food and pantry goods, from grain to wine: it adds capacity for them and shortens cart trips. Place it near fields, mills and fishermen.",s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
-  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port","Arsenal port"],d:"The starting point of the fief: it gathers goods, welcomes ships and improves prices. It must be built on the shore and opens the land around it to building. Each fief has only one port.",s:[3,3],uniq:1,k:{g:600,planks:40,stone:20,tools:10},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
+  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port","Arsenal port"],d:"The starting point of the fief: it gathers goods, welcomes ships and improves prices. It must be built on the shore and opens the land around it to building. Each fief has only one port.",s:[3,3],uniq:1,k:{g:600,planks:60,stone:20,tools:20},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
 
   outpost:{n:"Port of a new fief",c:'casa',max:1,lv:["Fief port","Great fief port","Free fief port"],d:"Founds another fief on a free coast. One of your ships must carry the materials and sails off to build it; then a freighter brings the gathered goods home.",s:[3,3],k:{g:1800,planks:45,stone:30,tools:15},u:10,site:'coast',hp:[450,700,1000]},
 
@@ -144,7 +144,7 @@ const B = {
   pece:{n:"Pitch pool",c:'mil',trap:1,lv:["Pitch pool","Pitch and sulphur","Greek fire"],d:"It catches fire at the first step and burns anyone crossing it for a few seconds. Best where enemies pass in groups.",s:[1,1],k:{g:30,wood:6,coal:2},hp:[120,180,260],line:1,ups:[{g:40,coal:3},{g:80,coal:4,powder:1}],tr:[10,15,22]},
   mina:{n:"Powder mine",c:'mil',trap:1,lv:["Powder mine","Heavy mine","Mine chamber"],d:"A buried powder keg: it explodes under the first enemy and catches those nearby. It works only once.",s:[1,1],k:{g:60,planks:2,powder:2},hp:[100,140,180],line:1,ups:[{g:60,powder:1},{g:110,powder:2}],tr:[95,145,215]},
   calderone:{n:"Oil cauldron",c:'mil',d:"Mounted on a stone wall section or a gate: it pours boiling oil on attackers. Tap the wall where you want it.",s:[1,1],k:{g:70,stone:4,iron:2},hp:[100],line:1},
-  fortezza:{n:"Fortress",c:'mil',max:1,lv:["Fortified outpost","Border stronghold","Bastion fort"],d:"Border garrison: widens the land you can build on and shoots at approaching enemies. You may have one for each castle level, plus two more with the Fortress network discovery.",s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
+  fortezza:{n:"Fortress",c:'mil',max:1,lv:["Fortified outpost","Border stronghold","Bastion fort"],d:"Border garrison. It must be built outside your territory, but close enough for its zone to touch it. Once finished, you can build around it, and it shoots at approaching enemies. You may have one for each castle level, plus two more with the Fortress network discovery.",s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
   beacon:{n:"Lookout tower",c:'mil',lv:["Lookout tower","Signal tower","Watch beacon"],d:"Spots the enemy much sooner: 60 seconds of extra warning, plus 20 per level. It can also be built on top of walls.",s:[1,1],k:{g:90,planks:12,stone:2},w:1,u:3,hp:[300,600,1000],act:'mil'},
   ballista:{n:"Ballista",c:'mil',lv:["Ballista","Heavy ballista","Twin scorpion"],d:"One great bolt every few seconds: slow, but it skewers the biggest enemies from afar. Place it on top of walls and it takes the place of the sections it covers.",s:[2,2],k:{g:220,planks:16,wood:10,iron:2},w:2,u:6,hp:[420,800,1300],rng:[9,10,11],dmg:[38,58,84],rate:2.8,act:'mil'},
   bastion:{n:"Bastion",c:'mil',lv:["Bastion","Angled bastion","Star fort","Citadel"],d:"Squat, broad and packed with arquebusiers: it fires constantly and holds for a long time. Place it on top of walls or on a corner, it takes the place of the sections it covers.",s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600,8400],rng:[6.5,7.5,8.5,9.5],dmg:[11,16,23,32],rate:.5,act:'mil'},
@@ -248,8 +248,8 @@ const DIFF = { // first/gap: secondi prima e fra gli attacchi, k: forza nemica, 
   hard:{n:"Hard",d:"Stronger enemies, fewer supplies, higher costs and enterprising rivals.",first:1140,gap:840,k:1.15,gold:1600,ai:1.3,up:1.15,st:.8},
   epic:{n:"Legendary",d:"Once the three years of peace are over the assaults are brutal and rivals race ahead. Every coin counts.",first:1105,gap:740,k:1.6,gold:1100,ai:1.7,up:1.3,st:.65}
 };
-const PRIMI = {port:1,castle:1,house:6,lumber:2,sawmill:1,quarry:1,claypit:1,kiln:1,barracks:1}; // ciò che la stiva deve permettere di costruire
-const START = {wood:30,planks:35,stone:20,bricks:10,tools:10,fish:60,meat:15,bread:35};
+const PRIMI = {port:1,castle:1,lumber:2,sawmill:1,house:4,market:1,pompieri:1,quarry:1,gabella:1}; // ciò che la stiva deve permettere di costruire
+const START = {wood:40,planks:40,stone:25,bricks:10,tools:30,fish:90,meat:30,bread:70};
 const primiK = () => {const o={};for(const t in PRIMI)for(const r in B[t].k)o[r]=(o[r]||0)+B[t].k[r]*PRIMI[t];return o}; // la stiva della nave
 
 const cnt = (t,l=0) => S.b.filter(b => b.t === t && b.l >= l && !b.dead && b.grow >= 1).length;
