@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.48.0';
+const VER = '0.49.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -114,7 +114,7 @@ const B = {
   chapel:{n:'Cappella',c:'serv',lv:['Cappella','Basilica','Cattedrale con cupola'],d:'La fede del borgo. Gli artigiani vogliono una cappella, i mercanti una basilica, i nobili una cattedrale.',s:[3,4],k:{g:200,planks:8,stone:14},w:1,u:8,sv:'chapel',r:11,hp:[500,900,1800],
     ups:[{g:700,stone:40,bricks:30,tools:12},{g:3000,stone:140,glass:40,tools:40,gold:10}]},
   tavern:{n:'Taverna',c:'serv',lv:['Taverna','Locanda','Gran locanda'],d:'Birra, musica e pettegolezzi per gli artigiani.',s:[2,2],k:{g:140,planks:8,bricks:4},w:2,u:6,sv:'tavern',r:9,},
-  infirmary:{n:'Infermeria',c:'serv',lv:['Erborista','Infermeria','Ospedale','Ospedale maggiore'],d:'Limita le pestilenze e cura i soldati feriti nei dintorni.',s:[2,2],k:{g:180,planks:6,bricks:8},w:2,u:7,sv:'infirmary',r:11,},
+  infirmary:{n:'Infermeria',c:'serv',lv:['Erborista','Infermeria','Ospedale','Ospedale maggiore'],d:'Limita le pestilenze. I soldati feriti guariscono in fretta se li porti nella sua zona, e a ogni livello la cura è più rapida.',s:[2,2],k:{g:180,planks:6,bricks:8},w:2,u:7,sv:'infirmary',r:11,},
   school:{n:'Scuola',c:'serv',lv:['Scuola d’abaco','Collegio','Studio universitario','Università'],d:'Produce i punti sapere da spendere nell’albero dei saperi. I mercanti la vogliono vicino a casa.',s:[3,2],k:{g:180,planks:12,stone:8,tools:2},w:2,u:6,sv:'school',r:10,},
   bath:{n:'Bagno pubblico',c:'serv',lv:['Bagno pubblico','Terme','Terme ducali'],d:'Acqua calda e buona compagnia per i mercanti.',s:[2,2],k:{g:300,bricks:14,stone:10,tools:4},w:2,u:9,sv:'bath',r:9,},
   garden:{n:'Giardino',c:'serv',lv:['Giardino','Giardino all’italiana','Giardino delle fontane'],d:'Verde, siepi e statue: rende più gradita la zona, così le case possono evolvere anche vicino alle botteghe.',s:[2,2],k:{g:60,planks:2,stone:2},u:2,r:8},

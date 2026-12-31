@@ -48,13 +48,13 @@ function crewTick(dt){S.crT=(S.crT||0)-dt;if(S.crT<=0){S.crT=.5;crewSync();S.st_
       if(c.role==='b'&&siteReady(s))c.t=0;continue}
     if(c.st===2){const d=c.d;if(!d||d.dead){c.st=5;continue}const h=doorOf(d);if(trek(c,h[0],h[1],fieldTo(d),dt,1.2)){c.st=0;c.t=.2}continue}
     if(c.st===3){if(trek(c,c.sp[0],c.sp[1],fieldTo(c.b),dt,1.1))c.st=4;continue}
-    if(c.st===4){const b=c.b,s=b.site;c.ry=Math.atan2(bcx(b)-c.x,bcz(b)-c.z);if(!siteReady(s)){c.b=null;c.st=5;continue}c.hit=1;s.work+=dt*(S.fest>0?1.25:1)*buildMul()*(S.nopay?.5:1);if(!s.up)b.grow=Math.min(.99,s.work/s.tot);if(Math.random()<dt*1.2)puff(c.x+Math.sin(c.ry)*.2,b.y+.3,c.z+Math.cos(c.ry)*.2,2,.35);if(s.work>=s.tot){closeSite(b);c.b=null;c.st=5}}}}
+    if(c.st===4){const b=c.b,s=b.site;c.ry=Math.atan2(bcx(b)-c.x,bcz(b)-c.z);if(!siteReady(s)){c.b=null;c.st=5;continue}c.hit=1;s.work+=dt*(S.fest>0?1.25:1)*buildMul()*(S.nopay?.5:1);if(!s.up)b.grow=s.smo?spGrow(s):Math.min(.99,s.work/s.tot);if(Math.random()<dt*1.2)puff(c.x+Math.sin(c.ry)*.2,b.y+.3,c.z+Math.cos(c.ry)*.2,2,.35);if(s.work>=s.tot){closeSite(b);c.b=null;c.st=5}}}}
 function out(c,d){if(!d)return;const h=doorOf(d);c.x=h[0]+(Math.random()-.5)*.3;c.z=h[1]}
 function drawCrew(T){const run=SPD?1:0;for(const c of S.crew||[]){if(!c.st)continue;const n=c.ld?sumO(c.ld):0,k=c.ld?(n>6?'hcart':'h_'+Object.keys(c.ld).sort((a,b)=>c.ld[b]-c.ld[a])[0]):c.role==='b'?'w_ham':'w_por';putU(k,c.x,hAt(c.x,c.z)+.03,c.z,c.ry,c.ph,c.mv?.75*run:0,c.hit?-Math.abs(Math.sin(T*5+c.x*4))*1.5*run:0,1)}
   for(const b of S.b){const s=b.site;if(!s||Math.abs(b.x-CAM.sx)>60)continue;let i=0;for(const r in s.need){const f=(s.got[r]||0)/s.need[r]*(1-s.work/s.tot*.8);if(f>.02&&MATC[r]){const w=bw(b),x=b.x+w*(.15+i*.3),z=b.z+bd(b)+.32;putU('m_'+r,x,hAt(x,z)+.02,z,i*1.3,0,0,0,.5+.6*f)}i++}}}
 // stato di un cantiere, in parole
 function siteWhy(b){const s=b.site;if(s.hold)return'Cantiere sospeso: riprendilo dalla coda.';const home=zoneB(b)===W.home;if(home){const B0=S.jw?.b||0,P0=S.jw?.p||0;if(!siteReady(s)){if(!B0&&!P0)return'Nessuno porta i materiali: assegna manovali o costruttori.'}else if(!B0)return'Materiali pronti, ma non ci sono costruttori assegnati.'}else if(!depotsOn(zoneB(b)).length)return'Serve il porto del feudo su questa terra.';return''}
-const siteStage=b=>siteReady(b.site)?'In costruzione, '+Math.round(b.site.work/b.site.tot*100)+'%':'Materiali '+Math.floor(sumO(b.site.got))+' su '+b.site.m;
+let siteStage=b=>siteReady(b.site)?'In costruzione, '+Math.round(b.site.work/b.site.tot*100)+'%':'Materiali '+Math.floor(sumO(b.site.got))+' su '+b.site.m;
 
 // ---- assegnazione dei mestieri per tipo di edificio
 const jobTypes=a=>Object.keys(B).filter(t=>B[t].w&&B[t].act===a&&S.b.some(b=>b.t===t&&b.grow>=1));
