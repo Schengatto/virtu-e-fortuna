@@ -1,6 +1,6 @@
 // Età della popolazione: i bambini crescono, gli adulti lavorano, gli anziani riposano e muoiono di vecchiaia.
 // Il cimitero dà sepoltura e la confraternita accompagna i defunti con la bara a spalla o con il carro.
-const ETA_B=3,ETA_A=15,ETA_V=1.6,TOMBE=[30,80,180],TOMBA_A=10,FUN_R=30; // anni di gioco; un anno dura 360 secondi
+const ETA_B=3,ETA_A=15,ETA_V=1.6,TOMBE=[100,200,300],TOMBA_A=10,FUN_R=30; // anni di gioco; un anno dura 360 secondi
 const etaS=()=>S.eta||(S.eta={k:0,v:0,m:0,p:POP()-tenN(),lut:0,mo:0,y:year()}),defS=()=>S.def||(S.def=[]),tombS=()=>S.tb||(S.tb={});
 const etaP=()=>Math.max(1,POP()-tenN()),quotaA=()=>S.eta?clamp(1-(S.eta.k+S.eta.v)/etaP(),.2,1):1;
 const partW=l=>Math.min(1,TIERS[l].wf/.76); // chi ha rendite lavora meno: conta solo per gli adulti

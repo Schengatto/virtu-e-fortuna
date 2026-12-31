@@ -17,8 +17,8 @@ const potQ=q=>{const V=livQ(q),m=q.mil+(q.gar?S.foe.filter(u=>u.g===q.gar&&!u.de
 function potMia(){let p=0;for(const u of S.u)if(!u.dead&&!u.ally)p+=potK(u.k,Math.sqrt(attU(u.k)))*Math.sqrt(u.max/U[u.k].hp)*(u.mz&&u.vet?Math.sqrt(u.vet):1)*Math.sqrt(gradoM(u))*clamp(u.hp/u.max,0,1);return Math.round(p)}
 function livBox(v,p){const m=potMia(),r=p/Math.max(1,m);return`<div class="livb"><i>${v}</i><span><b>Level ${v} of 10</b><span class="lt">${Array.from({length:10},(_,i)=>`<u class="${i<v?'s':''}"></u>`).join('')}</span><small>Strength <b>${p}</b>, your army <b class="${r<.85?'pos':r<1.25?'':'neg'}">${m}</b></small></span></div>`}
 // un covo nuovo nasce più forte con gli anni e con il prestigio del borgo
-// i covi dei predoni non superano mai di due livelli il castello del borgo
-const covoMax=()=>clamp(Math.max(1,HL())+2,3,10);
+// i covi dei predoni arrivano al massimo al doppio del livello del castello, e in dieci anni il tetto sale un po' alla volta fino al triplo
+const covoK=()=>2+Math.min(1,yearsIn()/10),covoMax=()=>clamp(Math.round(Math.max(1,HL())*covoK()),1,10);
 function livNuovo(){return clamp(1+yearsIn()*.8+presK()*3+Math.random()*2-.7,1,10)}
 const livMax=()=>clamp(Math.floor(3+yearsIn()*1.2+presK()*4),3,10);
 function livCampo(c,v){v=clamp(v,1,c.t?10:covoMax());if(v===c.v)return 0;c.v=v;const l=fasciaL(v);if(l!==c.l){c.l=l;if(c.m){sc.remove(c.m);c.m=null}}if(UI.camp===c&&UI.panel==='camp')UI.side(1);return 1}

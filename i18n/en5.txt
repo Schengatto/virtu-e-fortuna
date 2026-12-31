@@ -2235,3 +2235,5 @@ Passamezzo del palazzo => Passamezzo of the palace
 Romanesca della villa => Romanesca of the villa
 La follia => La Folia
 Bergamasca della fiera => Bergamasca of the fair
+Da qui partono le scorrerie contro i tuoi magazzini, e la loro forza dipende dal livello. Il covo cresce se lo lasci in pace o se porta a casa bottino, e cala se respingi l’assalto. Oggi può arrivare al massimo al livello => Raids on your storehouses start here, and their strength depends on the level. The den grows if you leave it alone or if it brings home loot, and shrinks if you repel the assault. Today it can reach at most level
+, un tetto che cresce con il tuo castello e con gli anni. Se lo distruggi prendi monete e merci rubate. => , a ceiling that grows with your castle and with the years. Destroy it to take coins and stolen goods.
