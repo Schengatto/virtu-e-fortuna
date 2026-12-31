@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.49.1';
+const VER = '0.50.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -61,7 +61,7 @@ const B = {
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified warehouse","Trading house","Grand fondaco"],d:"Stores materials, goods, metals and weapons: it adds capacity for them and shortens cart trips. Place it near quarries, mines and workshops. Food needs a granary.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:"Granary",c:'cibo',lv:["Wooden granary","Town granary","Lord’s granary","Great granary"],d:"Stores all food and pantry goods, from grain to wine: it adds capacity for them and shortens cart trips. Place it near fields, mills and fishermen.",s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
-  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port","Arsenal port"],d:"The starting point of the fief: it gathers goods, welcomes ships and improves prices. It must be built on the shore and opens the land around it to building. Each fief has only one port.",s:[3,3],uniq:1,k:{g:600,planks:60,stone:20,tools:20},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
+  port:{n:"Port",c:'casa',lv:["Trading port","Great port","Free port","Arsenal port"],d:"The starting point of the fief: it gathers goods, welcomes ships and improves prices. It must be built on the shore. Each fief has only one port.",s:[3,3],uniq:1,k:{g:600,planks:60,stone:20,tools:20},w:2,u:6,site:'coast',act:'serv',hp:[450,700,1000,1500]},
 
   outpost:{n:"Port of a new fief",c:'casa',max:1,lv:["Fief port","Great fief port","Free fief port"],d:"Founds another fief on a free coast. One of your ships must carry the materials and sails off to build it; then a freighter brings the gathered goods home.",s:[3,3],k:{g:1800,planks:45,stone:30,tools:15},u:10,site:'coast',hp:[450,700,1000]},
 
@@ -144,7 +144,7 @@ const B = {
   pece:{n:"Pitch pool",c:'mil',trap:1,lv:["Pitch pool","Pitch and sulphur","Greek fire"],d:"It catches fire at the first step and burns anyone crossing it for a few seconds. Best where enemies pass in groups.",s:[1,1],k:{g:30,wood:6,coal:2},hp:[120,180,260],line:1,ups:[{g:40,coal:3},{g:80,coal:4,powder:1}],tr:[10,15,22]},
   mina:{n:"Powder mine",c:'mil',trap:1,lv:["Powder mine","Heavy mine","Mine chamber"],d:"A buried powder keg: it explodes under the first enemy and catches those nearby. It works only once.",s:[1,1],k:{g:60,planks:2,powder:2},hp:[100,140,180],line:1,ups:[{g:60,powder:1},{g:110,powder:2}],tr:[95,145,215]},
   calderone:{n:"Oil cauldron",c:'mil',d:"Mounted on a stone wall section or a gate: it pours boiling oil on attackers. Tap the wall where you want it.",s:[1,1],k:{g:70,stone:4,iron:2},hp:[100],line:1},
-  fortezza:{n:"Fortress",c:'mil',max:1,lv:["Fortified outpost","Border stronghold","Bastion fort"],d:"Border garrison. It must be built outside your territory, but close enough for its zone to touch it. Once finished, you can build around it, and it shoots at approaching enemies. You may have one for each castle level, plus two more with the Fortress network discovery.",s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
+  fortezza:{n:"Fortress",c:'mil',max:1,lv:["Fortified outpost","Border stronghold","Bastion fort"],d:"Garrison you can place wherever you like. It shoots at approaching enemies and keeps marauder camps and rival settlers out of its zone. You may have one for each castle level, plus two more with the Fortress network discovery.",s:[3,3],k:{g:260,planks:18,stone:18},w:2,u:8,hp:[1100,2100,3400],rng:[7,8,9.5],dmg:[10,17,30],rate:1.2,act:'mil'},
   beacon:{n:"Lookout tower",c:'mil',lv:["Lookout tower","Signal tower","Watch beacon"],d:"Spots the enemy much sooner: 60 seconds of extra warning, plus 20 per level. It can also be built on top of walls.",s:[1,1],k:{g:90,planks:12,stone:2},w:1,u:3,hp:[300,600,1000],act:'mil'},
   ballista:{n:"Ballista",c:'mil',lv:["Ballista","Heavy ballista","Twin scorpion"],d:"One great bolt every few seconds: slow, but it skewers the biggest enemies from afar. Place it on top of walls and it takes the place of the sections it covers.",s:[2,2],k:{g:220,planks:16,wood:10,iron:2},w:2,u:6,hp:[420,800,1300],rng:[9,10,11],dmg:[38,58,84],rate:2.8,act:'mil'},
   bastion:{n:"Bastion",c:'mil',lv:["Bastion","Angled bastion","Star fort","Citadel"],d:"Squat, broad and packed with arquebusiers: it fires constantly and holds for a long time. Place it on top of walls or on a corner, it takes the place of the sections it covers.",s:[3,3],k:{g:480,stone:40,bricks:24,tools:6},w:3,u:12,hp:[2200,3600,5600,8400],rng:[6.5,7.5,8.5,9.5],dmg:[11,16,23,32],rate:.5,act:'mil'},
@@ -162,7 +162,7 @@ const B = {
 };
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
 // il castello degli altri feudi
-B.rocca={...B.castle,n:"Fief castle",uniq:0,max:1,c:'mil',d:"The castle of another fief, only one for each port. It widens the territory a lot, defends the area and stores goods. Together with its port it doubles the hold and the cargo sent home, and makes the fief’s workshops and quarries yield more.",lv:["Fief keep","Fief stronghold","Fief castle","Marquis’s castle","Fief fortress"],hp:[2200,3600,5600,8200,12000],k:{g:2500,planks:110,stone:140,bricks:60,tools:20},
+B.rocca={...B.castle,n:"Fief castle",uniq:0,max:1,c:'mil',d:"The castle of another fief, only one for each port. It defends the area and stores goods. Together with its port it doubles the hold and the cargo sent home, and makes the fief’s workshops and quarries yield more.",lv:["Fief keep","Fief stronghold","Fief castle","Marquis’s castle","Fief fortress"],hp:[2200,3600,5600,8200,12000],k:{g:2500,planks:110,stone:140,bricks:60,tools:20},
   ups:[{g:1800,planks:60,stone:90,bricks:40},{g:4000,planks:80,stone:160,bricks:100,tools:30},{g:7500,stone:240,bricks:160,tools:50,glass:20},{g:13000,stone:380,bricks:240,tools:90,glass:40,iron:40}]};
 for (const [c,,,L] of CATS) for (const t of L) B[t].c = c;
 // edifici con il quarto livello: si apre con il castello al quinto

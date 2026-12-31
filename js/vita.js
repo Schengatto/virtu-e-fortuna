@@ -9,12 +9,14 @@ function appeal(x,z){let v=AP0+presAtt();for(const[a,c,p,r]of infList()){const d
 const apOf=b=>{if(b.ap===undefined||!(S.time-b.apT<3)){b.ap=appeal(bcx(b),bcz(b));b.apT=S.time}return b.ap};
 const lifeHap=b=>clamp((apOf(b)-AP0)*.16,-7,7)-(b.ill||0)*26+((b.cov?.dentist||b.cov?.doctor)?2:0);
 // tragitto: oltre una certa distanza sempre meno persone accettano il posto
-const VIA0=15,VIA1=38,propens=d=>d<=VIA0?1:d>=VIA1?.25:lerp(1,.25,(d-VIA0)/(VIA1-VIA0));
+const VIA0=15,VIA1=38,VIA2=60,propens=d=>d<=VIA0?1:d>=VIA2?0:d>=VIA1?lerp(.25,0,(d-VIA1)/(VIA2-VIA1)):lerp(1,.25,(d-VIA0)/(VIA1-VIA0));
+// quanti accettano un posto a quella distanza: molto lontano dalle case non va più nessuno
+const limVia=(n,d)=>d>=VIA2?0:Math.max(1,Math.round(n*propens(d)));
 const homes=()=>{const L=[];for(const b of S.b)if((b.t==='house'&&b.n>=1&&b.grow>=1)||b.t==='outpost'||(b.t==='port'&&S.camp>.5))L.push([bcx(b),bcz(b)]);return L};
 const nearHome=(x,z,H=homes())=>{let m=1e9;for(const h of H){const d=Math.hypot(h[0]-x,h[1]-z);if(d<m)m=d}return m};
 const NOFAR={fortezza:1,tower:1,bastion:1,battery:1,ballista:1,beacon:1,stakes:1,fossa:1,tagliola:1,pece:1,mina:1,wall:1,gate:1,port:1,castle:1,rocca:1,outpost:1};
 const wantOf=b=>S.demo||b.lim===undefined?b.want:Math.min(b.want,b.lim);
-function commute(){const H=homes();for(const b of S.b){if(!B[b.t].w||NOFAR[b.t]){b.lim=undefined;continue}if(!H.length){b.far=0;b.lim=undefined;continue}b.far=nearHome(bcx(b),bcz(b),H);b.lim=Math.max(1,Math.round(lvW(b)*propens(b.far)))}}
+function commute(){const H=homes();for(const b of S.b){if(!B[b.t].w||NOFAR[b.t]){b.lim=undefined;continue}if(!H.length){b.far=0;b.lim=undefined;continue}b.far=nearHome(bcx(b),bcz(b),H);b.lim=limVia(lvW(b),b.far)}}
 // ---- stato, salvataggio
 function vtInit(){S.vt={mer:0,vis:0,met:[],wx:0,reb:0};S.wx=null;S.frost=0;S.low=0;S.txR=0;S.txA=0;S.txc=[];S.fir=[];S.goc=[];S.merO=null;S.visO=null;S.bolt=[];infT=-9}
 const vtPack=()=>({mer:Math.round(S.vt.mer),vis:Math.round(S.vt.vis),wx:Math.round(S.vt.wx),reb:Math.round(S.vt.reb),met:S.vt.met});
@@ -124,7 +126,7 @@ function filtFn(k){const C=(L)=>{const Q=S.b.filter(b=>L.includes(b.t)&&b.grow>=
   if(k==='acqua')return C(['well']);if(k==='merc')return C(['market']);if(k==='tas'){const Q=S.b.filter(b=>b.t==='gabella'&&b.w>0).map(b=>[bcx(b),bcz(b),srad(b)]);return(x,z)=>Q.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2])?1:0}
   if(k==='cult'){const a=C(['chapel']),b=C(['school']);return(x,z)=>(a(x,z)>0?.5:0)+(b(x,z)>0?.5:0)}
   if(k==='san'){const a=C(['doctor']),b=C(['dentist']),c=C(['infirmary']),I=S.b.filter(b=>b.ill>.03).map(b=>[bcx(b),bcz(b)]);return(x,z)=>I.some(q=>Math.hypot(q[0]-x,q[1]-z)<2.2)?0:.12+(a(x,z)>0?.33:0)+(b(x,z)>0?.2:0)+(c(x,z)>0?.38:0)}
-  if(k==='lav'){const H=homes();return(x,z)=>(propens(nearHome(x,z,H))-.25)/.75}
+  if(k==='lav'){const H=homes();return(x,z)=>propens(nearHome(x,z,H))}
   if(k==='fel'){const H=S.b.filter(b=>b.t==='house'&&b.grow>=1).map(b=>[bcx(b),bcz(b),b.hap]);return(x,z)=>{let m=3.2,v=null;for(const h of H){const d=Math.hypot(h[0]-x,h[1]-z);if(d<m){m=d;v=h[2]/90}}return v}}}
 let fiM=null,fiK='';
 function drawFilt(){const k=UI.filt;if(!k||!PLAY||!S.founded){if(fiM)fiM.visible=false;fiK='';return}const R=CAM.sd>34?46:34,qx=Math.round(CAM.sx/9),qz=Math.round(CAM.sz/9),key=[k,qx,qz,R,Math.floor(S.time/3),S.b.length,S.rc].join();if(!fiM){fiM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.78,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));fiM.frustumCulled=false;fiM.renderOrder=4;sc.add(fiM)}fiM.visible=true;if(key===fiK)return;fiK=key;
@@ -143,7 +145,7 @@ addEventListener('resize',()=>setTimeout(frecce,80));{const T0=UI.tick;UI.tick=f
 UI.zonaBox=function(b){const a=Math.round(apOf(b)),q=AP_REQ[b.l],L=[];for(const o of S.b){const f=INFL[o.t];if(!f||o.grow<1||o.con<0)continue;const d=Math.hypot(bcx(o)-bcx(b),bcz(o)-bcz(b)),r=f[1]+(f[0]>0?o.l:0);if(d<r)L.push([o.t,f[0]*Math.min(1,1.35*(1-d/r)),o.id])}L.sort((x,y)=>x[1]-y[1]);const T={};for(const[t,v]of L)T[t]=(T[t]||0)+v;const E=Object.entries(T).sort((x,y)=>x[1]-y[1]),bad=E.filter(e=>e[1]<-1).slice(0,3),good=E.filter(e=>e[1]>1).slice(-3).reverse();
   return`<div class="row"><span class="f">Zona gradita</span><b>${a}${q?' su '+q:''}</b></div>${pc(a/100,q&&a<q?'r':'g')}${bad.length?`<small class="zn">Disturbano: ${bad.map(e=>B[e[0]].n.toLowerCase()).join(', ')}</small>`:''}${good.length?`<small class="zn">Piacciono: ${good.map(e=>B[e[0]].n.toLowerCase()).join(', ')}</small>`:''}${b.ill>.03?`<p class="warn">Malati: ${Math.max(1,Math.round(b.n*b.ill))} abitanti. ${care(b)?'I medici li stanno curando.':'Nessun medico arriva fin qui.'}</p>`:''}`};
 UI.disturbo=function(b){const f=INFL[b.t];let h=f&&f[0]<-2?`<p><small>Rumore e fumo: abbassa la zona delle case entro ${f[1]} caselle.</small></p>`:f&&f[0]>2?`<p><small>Rende più gradita la zona entro ${f[1]+b.l} caselle.</small></p>`:'';if(b.t==='market'&&S.merO)h+='<div class="act"><button class="pri" data-a="mero">Parla con i mercanti erranti</button></div>';if(b===sala()&&S.visO)h+=`<div class="act"><button class="pri" data-a="viso">Ricevi ${VIS[S.visO.k][0]}</button></div>`;if(b.t==='gabella')h+=`<div class="tiles"><div>Riscosso dagli esattori<b>${fm(S.txR||0)} al minuto</b></div><div>Esattori<b>${1+b.l}</b></div></div>`;return h};
-UI.lontano=function(b){if(b.lim===undefined||b.far<=VIA0)return'';return`<p class="${propens(b.far)<.7?'warn':''}">La casa più vicina è a ${Math.round(b.far)} caselle: accettano il posto al massimo ${b.lim} lavoratori su ${lvW(b)}. Costruisci case più vicine.</p>`};
+UI.lontano=function(b){if(b.lim===undefined||b.far<=VIA0)return'';return`<p class="${propens(b.far)<.7?'warn':''}">La casa più vicina è a ${Math.round(b.far)} caselle${b.lim?', al massimo '+b.lim+(b.lim===1?' lavoratore':' lavoratori')+' su '+lvW(b)+' accetta il posto. Costruisci case più vicine.':', nessuno accetta un posto così lontano. Costruisci case più vicine.'}</p>`};
 UM.deer=cervo;
 
 UI.acts.gopom=function(){if(!unlocked('pompieri'))return say('prima serve: '+reqs('pompieri').join(', '));UI.tab='casa';UI.sel=null;UI.panel=null;UI.side(1);UI.tabs();UI.cards();UI.setMode('pompieri')};
@@ -157,3 +159,6 @@ const febbreIm=()=>{if(febbreIm.c)return febbreIm.c;const k=document.createEleme
   // termometro
   c.lineWidth=15;c.strokeStyle='#2e3614';c.beginPath();c.moveTo(66,92);c.lineTo(108,110);c.stroke();c.lineWidth=9;c.strokeStyle='#fffdf4';c.beginPath();c.moveTo(66,92);c.lineTo(108,110);c.stroke();c.lineWidth=5;c.strokeStyle='#d2301c';c.beginPath();c.moveTo(80,98);c.lineTo(109,110.5);c.stroke();return febbreIm.c=k};
 function febbreT(c,s,b,bub){const cura=care(b)>0;bub(s,febbreIm(),cura?'#5f8f2a':'#b5301c');if(CAM.sd>34)return;const n=Math.max(1,Math.round(b.n*b.ill)),t=(n===1?'1 malato':n+' malati')+(cura?', in cura':', senza medico');c.font='700 13px "Alegreya Sans",sans-serif';const w=c.measureText(t).width;c.fillStyle='#2b1c10e0';c.fillRect(s[0]-w/2-6,s[1]+3,w+12,19);c.fillStyle=cura?'#c9f09a':'#ffb9a6';c.fillText(t,s[0]-w/2,s[1]+17)}
+
+// mentre si posa un'attività: quanti lavoratori accetteranno di andarci
+const viaTxt=(t,p)=>{if(S.demo||!S.founded||!B[t].w||NOFAR[t]||gwhy)return'';const H=homes();if(!H.length)return'';const[w,h]=dims(t,p[2]),d=nearHome(p[0]+w/2,p[1]+h/2,H),n=UI.mv?lvW(UI.mv):B[t].w,l=limVia(n,d);return d<=VIA0||l>=n?'':l?', case a '+Math.round(d)+' caselle, al massimo '+l+(l===1?' lavoratore':' lavoratori')+' su '+n:', troppo lontano dalle case, nessuno ci lavorerà'};
