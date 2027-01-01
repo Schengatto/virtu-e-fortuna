@@ -8,6 +8,7 @@ const TECH={
  partita:{r:0,l:1,x:1,n:"Double-entry bookkeeping",i:'r:coin',k:7,q:['rotaz'],d:"Debit and credit in order: taxes +10%.",h:"Luca Pacioli describes it in print in 1494."},
  carbon:{r:0,l:2,x:-1,n:"Charcoal burning",i:'b:charcoal',k:12,q:['ingr'],d:"Unlocks the charcoal kiln: burns timber to make coal.",h:"Apennine charcoal burners cover their stacks with earth and leaves."},
  catasto:{r:0,l:2,x:1,n:"Land registry",i:'b:gabella',k:12,q:['partita'],d:"Goods and families listed one by one: taxes +8%.",h:"Florence introduces it in 1427.",e:{tax:.08}},
+ selv:{r:0,l:1,x:0,n:"Silviculture",i:'b:lumber:1',k:7,q:['rotaz'],d:"Woodcutters plant trees on the free tiles across their whole area.",h:"The monks of Camaldoli tend and replant their fir woods."},
  forni:{r:0,l:3,x:-1,n:"Blast furnace",i:'b:smelter',k:18,q:['carbon'],d:"Smelters, forges, kilns and glassworks work 30% faster.",h:"In the Lombard valleys iron furnaces run without a pause."},
  irrig:{r:0,l:3,x:1,n:"Water meadows and canals",i:'b:farm:1',k:18,q:['rotaz'],d:"Fields, vineyards, hop gardens and pastures yield 15% more.",h:"Lombardy’s irrigated meadows give hay even in winter.",e:{agr:.15}},
  argani:{r:0,l:4,x:-1,n:"Mine winches",i:'b:ironmine:1',k:26,q:['forni'],d:"Quarries and mines 30% faster.",h:"Agricola describes the machines in De re metallica, 1556.",e:{min:.3}},

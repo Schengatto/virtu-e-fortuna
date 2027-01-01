@@ -9,7 +9,9 @@ const disHap=()=>-disPc()*DIS_H;
 // quanti lavorano fra chi abita nelle case, e la paga media secondo il mestiere e il livello delle botteghe
 function lavoro(){const casa=Math.max(1,S.wf-tenN()),occ=clamp((S.wf-(S.free||0))/casa,0,1);let n=S.jw.b+S.jw.p+S.army,p=(S.jw.b+S.jw.p)*.8+S.army*1.1;for(const b of S.b)if(b.w>0&&!b.o){n+=b.w;p+=b.w*(PAGHE[B[b.t].act]||1)*(1+.12*b.l)}return{occ,paga:n>0?p/n:1}}
 // quota al minuto di una casa: affitto secondo il tipo di casa, imposta secondo le paghe
-const affittoDi=(b,tm)=>b.n*TIERS[b.l].tax*.486*(.35+b.sat*.65)*tm,impostaDi=(b,tm,L)=>b.n*TIERS[b.l].tax*.632*(.35+b.sat*.65)*tm*L.occ*L.paga*quotaA()/.77;
+// le case migliori rendono di più a testa, ma meno che in proporzione al rango di chi ci abita
+const AFF_K=[1,.6,.45,.35],IMP_K=[1,.85,.75,.65];
+const affittoDi=(b,tm)=>b.n*TIERS[b.l].tax*.486*AFF_K[b.l]*(.35+b.sat*.65)*tm,impostaDi=(b,tm,L)=>b.n*TIERS[b.l].tax*.632*IMP_K[b.l]*(.35+b.sat*.65)*tm*L.occ*L.paga*quotaA()/.77;
 const casePiene=()=>S.b.filter(b=>b.t==='house'&&b.grow>=1&&b.con>=0&&b.n<TIERS[b.l].cap-.99);
 function rientra(k){let r=k;const T=tende();for(let i=T.length;i--&&r>0;){const q=Math.min(r,T[i][0]);T[i][0]-=q;r-=q;if(T[i][0]<=0)T.splice(i,1)}let n=k-r;for(const b of casePiene()){if(n<=0)break;const q=Math.min(n,Math.floor(TIERS[b.l].cap-b.n));if(q>0){b.n+=q;n-=q}}if(n>0)S.camp+=n}
 const avvisa=(k,m,f,x,z)=>{const o=avvisa.t||(avvisa.t={});if(S.time-(o[k]??-999)<75&&S.time>=(o[k]??0))return;o[k]=S.time;emit(m,f,x,z)};

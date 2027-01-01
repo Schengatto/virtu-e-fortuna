@@ -8,6 +8,7 @@ const TECH={
  partita:{r:0,l:1,x:1,n:'Partita doppia',i:'r:coin',k:7,q:['rotaz'],d:'Dare e avere in ordine: tasse +10%.',h:'Luca Pacioli la descrive a stampa nel 1494.'},
  carbon:{r:0,l:2,x:-1,n:'Carbonaie',i:'b:charcoal',k:12,q:['ingr'],d:'Sblocca la carbonaia: brucia legname e ne ricava carbone.',h:'I carbonai dell’Appennino coprono le cataste di terra e foglie.'},
  catasto:{r:0,l:2,x:1,n:'Catasto',i:'b:gabella',k:12,q:['partita'],d:'Beni e famiglie censiti uno a uno: tasse +8%.',h:'Firenze lo introduce nel 1427.',e:{tax:.08}},
+ selv:{r:0,l:1,x:0,n:'Selvicoltura',i:'b:lumber:1',k:7,q:['rotaz'],d:'I boscaioli piantano alberi nelle caselle libere di tutta la loro area.',h:'I monaci di Camaldoli curano e ripiantano le loro abetaie.'},
  forni:{r:0,l:3,x:-1,n:'Altoforno',i:'b:smelter',k:18,q:['carbon'],d:'Fonderie, fucine, fornaci e vetrerie più veloci del 30%.',h:'Nelle valli lombarde i forni da ferro lavorano senza sosta.'},
  irrig:{r:0,l:3,x:1,n:'Marcite e canali',i:'b:farm:1',k:18,q:['rotaz'],d:'Campi, vigne, luppoleti e pascoli rendono il 15% in più.',h:'I prati irrigui lombardi danno fieno anche d’inverno.',e:{agr:.15}},
  argani:{r:0,l:4,x:-1,n:'Argani da miniera',i:'b:ironmine:1',k:26,q:['forni'],d:'Cave e miniere più veloci del 30%.',h:'Agricola ne descrive le macchine nel De re metallica, 1556.',e:{min:.3}},

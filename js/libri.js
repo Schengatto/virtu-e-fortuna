@@ -1,7 +1,7 @@
 // La biblioteca dei saperi: cinque libri, ognuno con il suo albero. A sinistra la tavola con i rami, a destra la pagina da studiare
 const LIBRI=[{t:'Libro dei campi e delle officine',m:'Omnia vincit labor'},{t:'Libro delle arti belle',m:'Ut pictura poesis'},{t:'Libro delle rotte e dei mercati',m:'Navigare necesse est'},{t:'Libro degli ambasciatori',m:'Pacta sunt servanda'},{t:'Libro delle armi e delle fortezze',m:'Si vis pacem, para bellum'}];
 // posizione dei saperi sulla tavola: colonna da 0 a 10, ramo da 0 (radice) a 6 (cima)
-const TPOS={rotaz:[5,0],irrig:[1,1],ingr:[5,1],partita:[9,1],chiuse:[1,2],carbon:[3.7,2],orol:[6.3,2],catasto:[9,2],conserv:[1,3],forni:[3.7,3],gualch:[6.3,3],zecca:[9,3],argani:[3.7,4],pubbl:[9,4],manif:[5,5],macchine:[7,6],
+const TPOS={rotaz:[5,0],irrig:[1,1],selv:[7,1],ingr:[4.5,1],partita:[9.4,1],chiuse:[1,2],carbon:[3.7,2],orol:[6.3,2],catasto:[9,2],conserv:[1,3],forni:[3.7,3],gualch:[6.3,3],zecca:[9,3],argani:[3.7,4],pubbl:[9,4],manif:[5,5],macchine:[7,6],
  uman:[5,0],stampa:[2.5,1],prosp:[7.5,1],abaco:[1,2],accad:[3.7,2],fresco:[6.3,2],scult:[9,2],bibl:[1,3],anat:[3.7,3],olio:[6.3,3],cupola:[9,3],lazz:[3.7,4],teatro:[6.3,4],citta:[9,4],studium:[2.4,5],mecen:[5.4,6],
  bussola:[5,0],caracca:[2.2,1],portol:[5,1],lettera:[7.9,1],assic:[1,2],fari:[4,2],dazi:[6.6,2],pesi:[9.1,2],convog:[2.3,3],fiere:[6.8,3],piazze:[4.5,3],corrieri:[9.2,3],rotte:[1.2,4],catena:[3.5,4],corpor:[8.5,4],carovane:[5.9,4],empor:[7.9,5],compag:[4.6,6],
  orat:[5,0],doni:[2.4,1],cifr:[7.6,1],ceri:[1,2],matrim:[3.7,2],staff:[6.3,2],spie:[9,2],nunzi:[1,3],privil:[3.7,3],condotta:[6.3,3],equil:[2.4,4],capit:[6.3,4],censo:[9,4],lega:[2.4,5],tesoro:[7.7,5],ragion:[5,6],
