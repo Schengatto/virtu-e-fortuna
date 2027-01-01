@@ -35,3 +35,11 @@ const csG={};const csGeo=k=>csG[k]||(csG[k]=(()=>{const g=new Geo();g.ao=0;if(k=
 // ---- salvataggio
 const csPack=()=>({cas:(S.cas||[]).map(c=>[Math.round(c.x*10)/10,Math.round(c.z*10)/10,c.r,Math.round(c.q),Math.round(S.time-c.t)])});
 {const L0=gloLoad;gloLoad=function(d){L0(d);if(d.cvT>0)S.cvT=+d.cvT;S.cas=[];for(const a of Array.isArray(d.cas)?d.cas.slice(0,60):[])if(Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&(a[2]==='g'||Object.hasOwn(RES,a[2]))&&a[3]>0)S.cas.push({id:++S.uid,x:a[0],z:a[1],r:a[2],q:+a[3],t:S.time-clamp(+a[4]||0,3,CSVITA),a:Math.random()*6.283})}}
+// ---- svuotare la stiva: subito se la nave è in un tuo porto, altrimenti ci torna e scarica da sola
+function svuota(s){const L=[];let resto=0;for(const r in s.c){const q=addRes(r,s.c[r]);if(q>0){s.c[r]-=q;S.got[r]=(S.got[r]||0)+q;if(q>=.5)L.push(Math.round(q)+' '+RES[r].n.toLowerCase())}if(s.c[r]<.05)delete s.c[r];else resto+=s.c[r]}s.pre=null;s.svu=0;return[L,resto]}
+const svPiene=L=>L.filter(s=>shLoad(s)>=.5), svFuori=s=>!casaD(s.dock)||s.p;
+function svB(L){const P=svPiene(L);if(!P.length)return'';const f=P.some(svFuori),v=P.every(s=>s.svu&&svFuori(s));return f&&!portB()?'':`<div class="act"><button class="pri" data-a="svu" ${v?'disabled':''}>${v?'Torna in porto per scaricare':f?'Torna in porto e svuota la stiva':'Svuota la stiva in magazzino'}</button></div>`}
+function svDici(s,[L,resto]){if(L.length)emit(naveN(s)+' scarica in magazzino: '+L.join(', ')+'.','good',s.x,s.z);if(resto>=.5)emit('Il magazzino è pieno, a bordo di '+naveN(s)+' restano '+Math.round(resto)+' merci.','bad',s.x,s.z);if(L.length)sfx('coin')}
+UI.acts.svu=function(){for(const s of svPiene(sqnG())){if(!svFuori(s)){svDici(s,svuota(s));continue}if(s.rot)rotSgancia(s);s.caccia=s.sco=s.tgt=s.rac=s.bom=0;const e=goDock(s,'own');if(e){say(e);continue}s.svu=1;sfx('click')}UI.side(1)};
+{const N0=navSec;navSec=function(){for(const s of S.fl)if(s.svu){if(casaD(s.dock)&&!s.p){svDici(s,svuota(s));if(UI.ship===s)UI.side(1)}else if(s.go===null||!casaD(s.go))s.svu=0}N0()};
+ const M0=UI.shipMini;UI.shipMini=function(s,...a){const h=M0.call(this,s,...a),b=S.founded?svB([s]).replace(/^<div class="act">|<\/div>$/g,''):'';return b?h.replace('<div class="sr">','<div class="sr">'+b):h}}
