@@ -9,7 +9,7 @@ function nemAdd(){S.nem=S.nem||[];const P=potenze();if(!P.length)return;const G=
   const c={};if(!g){const L=rotI(k).sell;for(let i=0;i<2;i++){const r=L[Math.floor(Math.random()*L.length)];c[r]=(c[r]||0)+Math.ceil((120+Math.random()*110)/RES[r].p)}}else{c.powder=5;c.iron=10}
   const mx=g?Math.round((250*DIFF[S.diff].k+60)*annoK(.06)):150,n={id:++S.uid,own:k,g,mx,hp:mx,x:a[0],z:a[1],ry:0,p:null,i:0,c,t:0,fc:0,vk:g?1:[0,3,5][Math.floor(Math.random()*3)]};n.p=seaPath(...a,...b);S.nem.push(n)}
 const vicP=k=>{const p=dockPort(k);return p?Math.hypot(p.x-W.cx,p.z-W.cz):1e9};
-function nemMove(s,dt){const v=(s.g?s.tg?2.3:1.7:1.55)*SPK(),n=s.p?.[s.i+1];if(!n){s.p=null;return}const d=Math.hypot(n[0]-s.x,n[1]-s.z);if(d<.2){s.i++;return}const q=Math.min(d,v*dt);let a=Math.atan2(n[0]-s.x,n[1]-s.z)-s.ry;while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;s.ry+=a*Math.min(1,dt*2);s.x+=(n[0]-s.x)/d*q;s.z+=(n[1]-s.z)/d*q}
+function nemMove(s,dt){const v=(s.g?s.tg?2.3:1.7:1.55)*SPK(),n=s.p?.[s.i+1];if(!n){s.p=null;return}const d=Math.hypot(n[0]-s.x,n[1]-s.z);if(d<.2){s.i++;return}const q=Math.min(d,v*dt);let a=Math.atan2(n[0]-s.x,n[1]-s.z)-s.ry;while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;s.ry+=a*Math.min(1,dt*2);{const k=q*clamp(Math.cos(a)*1.25,0,1);s.x+=(n[0]-s.x)/d*k;s.z+=(n[1]-s.z)/d*k}}
 {const T0=pirTick;pirTick=function(dt){T0(dt);for(const s of S.nem||[])nemMove(s,dt)}}
 function nemSec(){S.nem=S.nem||[];if(!S.founded||S.tut)return;if(S.time>(S.nemT||0)&&S.nem.filter(n=>!n.pat).length<4+Math.min(2,potenze().filter(k=>warD(k)).length)){nemAdd();S.nemT=S.time+55+Math.random()*50}
   for(const n of[...S.nem]){const via=()=>S.nem.splice(S.nem.indexOf(n),1);if(n.own<100?!S.rv[n.own]?.alive:!citQ(n.own)){via();continue}const w=warD(n.own);

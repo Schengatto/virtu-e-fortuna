@@ -8,12 +8,13 @@ const nbMx=s=>s.t in NAVI?NAVI[s.t].hp:s.mx||260, nbAcqua=(x,z)=>inb(Math.floor(
 function nbPosto(s,t,l,q){const lat=NBL[nbVk(s)]+NBL[nbVk(t)]+.8,a=Math.sin(t.ry),c=Math.cos(t.ry),x=t.x+c*lat*l-a*q,z=t.z-a*lat*l-c*q;for(const k of[-1.5,0,1.5])if(!nbAcqua(x+a*k,z+c*k))return null;return[x,z]}
 function nbManovra(s,t,v,dt,L){
   if(s.lt!==t.id||S.time>(s.ltT||0)){const l0=(s.x-t.x)*Math.cos(t.ry)-(s.z-t.z)*Math.sin(t.ry)>=0?1:-1,via=L.filter(o=>o!==s&&o.lt===t.id&&o.nbT>S.time-1),ok=(l,q)=>!via.some(o=>o.lato===l&&Math.abs((o.lq||0)-q)<3)&&nbPosto(s,t,l,q);s.lt=t.id;s.ltT=S.time+4;const o=[[l0,0],[-l0,0],[l0,3.9],[-l0,3.9],[l0,-3.9]].find(q=>ok(...q));s.lato=o?o[0]:0;s.lq=o?o[1]:0}
-  s.nbT=S.time;const g=s.lato&&nbPosto(s,t,s.lato,s.lq),h=Math.abs(nbG(t.ry-s.ry))<1.6?t.ry:t.ry+Math.PI;let w=h;
-  if(g){const dx=g[0]-s.x,dz=g[1]-s.z,d=Math.hypot(dx,dz);if(d>1.9)w=Math.atan2(dx,dz);const k=d>1.9?Math.max(.25,Math.cos(nbG(w-s.ry))):1,q=Math.min(d,v*dt*clamp(d/1.8,.1,1)*k);let x=s.x+(d?dx/d*q:0),z=s.z+(d?dz/d*q:0);
-    if(d<3&&t.nbx!==undefined){const a=t.x-t.nbx,b=t.z-t.nbz;if(Math.hypot(a,b)<.5){x+=a;z+=b}}
-    const e=Math.hypot(x-t.x,z-t.z)||1,m=NBL[nbVk(s)]+NBL[nbVk(t)]+.35;if(e<m){x+=(x-t.x)/e*Math.min(m-e,dt*1.5);z+=(z-t.z)/e*Math.min(m-e,dt*1.5)}
-    if(nbAcqua(x,z)){s.v=Math.min(v,Math.hypot(x-s.x,z-s.z)/Math.max(dt,.001));s.x=x;s.z=z}else s.v=0;s.fia=d<1&&Math.abs(nbG(h-s.ry))<.35}
-  else s.fia=0;
+  // si avanza solo di prua, al più con un lieve scarroccio: chi deve tornare indietro vira, chi è avanti rallenta e aspetta
+  s.nbT=S.time;const g=s.lato&&nbPosto(s,t,s.lato,s.lq);let tx=0,tz=0;if(t.nbx!==undefined&&dt>0){tx=(t.x-t.nbx)/dt;tz=(t.z-t.nbz)/dt;if(Math.hypot(tx,tz)>9)tx=tz=0}const tv=Math.hypot(tx,tz),h=tv>.35||Math.abs(nbG(t.ry-s.ry))<1.6?t.ry:t.ry+Math.PI;let w=h;
+  if(g){const dx=g[0]-s.x,dz=g[1]-s.z,d=Math.hypot(dx,dz),e=Math.sin(s.ry),c=Math.cos(s.ry),av=dx*e+dz*c,la=dx*c-dz*e,an=Math.abs(nbG(Math.atan2(dx,dz)-s.ry));if(d>2.6||d>1.1&&an<1.15)w=Math.atan2(dx,dz);
+    const ve=clamp((tx*e+tz*c)+(d>2.6&&an>1.2?v*.45:av*.95),0,v)*(d>2.6?clamp(Math.cos(nbG(w-s.ry))+.35,.28,1):1);s.v=lerp(s.v||0,ve,Math.min(1,dt*2.2));const sc=d<3.2?clamp(la*.6,-.5,.5):0;let x=s.x+(e*s.v+c*sc)*dt,z=s.z+(c*s.v-e*sc)*dt;
+    const q=Math.hypot(x-t.x,z-t.z)||1,m=NBL[nbVk(s)]+NBL[nbVk(t)]+.35;if(q<m){x+=(x-t.x)/q*Math.min(m-q,dt*1.2);z+=(z-t.z)/q*Math.min(m-q,dt*1.2)}
+    if(nbAcqua(x,z)){s.x=x;s.z=z}else s.v=0;s.fia=Math.abs(la)<.9&&Math.abs(av)<2.3&&Math.abs(nbG(h-s.ry))<.4}
+  else{s.fia=0;s.v=(s.v||0)*Math.max(0,1-dt)}
   const q=nbG(w-s.ry),gi=clamp(q*1.8,-1,1);s.ry+=gi*Math.min(1,dt*1.25);s.inc=lerp(s.inc||0,-gi*.13,Math.min(1,dt*1.5))}
 function nbTick(dt){const L=S.fl.concat(S.pir,S.nem||[],S.sb||[]),di=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   for(const s of S.fl){s.aff=0;const v=NAVI[s.t];if(s.dock!==null||!v.gun)continue;let t=s.tgt?bers(s.tgt):null;if(!t&&s.caccia&&s.go===null&&s.hp>v.hp*.35)t=bersagli().filter(p=>(!p.sb||p.st==='mare')&&di(p,s)<7.5).sort((a,b)=>di(a,s)-di(b,s))[0];if(!t||di(s,t)>8.5)continue;s.p=null;s.go=null;s.aff=t.id;nbManovra(s,t,shV(s)*1.05,dt,L)}
@@ -22,7 +23,7 @@ function nbTick(dt){const L=S.fl.concat(S.pir,S.nem||[],S.sb||[]),di=(a,b)=>Math
     if(p.st==='chase'){const m=S.fl.find(f=>f.id===p.tg);if(m&&m.dock===null&&di(m,p)<4.5){p.p=null;nbManovra(p,m,2.9*SPK(),dt,L);if(p.fia&&di(m,p)>=2.4)boardShip(p,m)}continue}
     if(p.ira>S.time&&S.fl.some(f=>f.aff===p.id))p.p=null}
   for(const s of L){s.nbx=s.x;s.nbz=s.z}}
-{const P0=pirTick;pirTick=function(dt){P0(dt);nbTick(dt)};const I0=insegui;insegui=function(s){const t=bers(s.tgt);if(t&&Math.hypot(t.x-s.x,t.z-s.z)<8){s.p=null;s.go=null;return}I0(s)};
+{const P0=pirTick;pirTick=function(dt){P0(dt);nbTick(dt)};const S0=shipTick;shipTick=function(dt){const V=S.fl.filter(s=>s.aff&&!s.p).map(s=>[s,s.v,s.inc]);S0(dt);for(const[s,v,i]of V){s.v=v;s.inc=i}};const I0=insegui;insegui=function(s){const t=bers(s.tgt);if(t&&Math.hypot(t.x-s.x,t.z-s.z)<8){s.p=null;s.go=null;return}I0(s)};
  const B0=boardShip;boardShip=function(s,m){s.abb=S.time+6;s.abT=m.id;bordata(s,m,4);if(NAVI[m.t]?.gun)bordata(m,s,5,.5);B0(s,m)}}
 // ---- la bordata: i pezzi sparano uno dopo l'altro dalla fiancata rivolta al nemico
 function bordata(a,b,n=3,at=0){if(!PLAY&&!S.demo||!vicino(a.x,a.z,90))return;const nave=a.ry!==undefined&&a.hp!==undefined,k=nave?nbVk(a):0,c=Math.cos(a.ry||0),e=Math.sin(a.ry||0),l=(b.x-a.x)*c-(b.z-a.z)*e>=0?1:-1,bn=b.ry!==undefined&&b.hp!==undefined&&!b.hx,lu=[1,1.1,1,.7,1.45,.8,1.25][k];
