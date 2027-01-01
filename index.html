@@ -381,6 +381,10 @@ body.land #tut.tgr{top:50%;width:min(560px,70vw);padding:6px 18px 10px}body.land
 .mob #side.pk .act{flex-wrap:wrap}.mob #side.pk .act button{flex:1 1 auto;min-width:28%;white-space:nowrap}
 .land #tut:not(.tgr){max-height:calc(100dvh - var(--th,46px) - 146px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .land #tut:not(.tgr) .tuf:not(.hid){position:sticky;bottom:-6px;margin:4px -10px -5px;padding:5px 10px 6px;background:#efdcb4;border-top:1px solid #b89a63}
+#tut{transition:none}
+body #tut.tgr{animation:tgin .2s ease-out}
+@keyframes tgin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){body #tut.tgr{animation:none}}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
