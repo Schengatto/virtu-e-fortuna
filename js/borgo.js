@@ -37,9 +37,9 @@ function travel(dt){for(let i=S.trv.length;i--;){const c=S.trv[i];if(c.dl>0){c.d
   if(c.st===0){const l=c.tr[c.tr.length-1];if(!l||Math.hypot(l[0]-c.x,l[1]-c.z)>.8)c.tr.push([c.x,c.z]);if(trek(c,c.gx,c.gz,c.D,dt,1.25)||c.t>80){if(c.t>80){c.x=c.gx;c.z=c.gz}c.st=1;c.w=c.w0||4;const b=S.by[c.deal];if(b&&!b.dead)merArriva(b,Math.round(c.w));if(c.on){const f=c.on;c.on=0;f()}}}
   else if(c.st===1){if((c.w-=dt)<0)c.st=2}
   else{const l=c.tr[c.tr.length-1];if(!l)S.trv.splice(i,1);else if(goTo(c,l[0],l[1],dt,1.35))c.tr.pop()}}}
-function drawTrav(T){for(const c of S.trv){if(c.dl>0)continue;const y=hAt(c.x,c.z);if(c.k==='imm'||c.k==='emi'){const a=c.o||0;putU('c'+c.ty,c.x+Math.cos(c.ry)*a,y+.03,c.z-Math.sin(c.ry)*a,c.ry,c.ph,.7,0,.95);if(c.ty<2)putU('fagotto',c.x+Math.cos(c.ry)*a,y+.03,c.z-Math.sin(c.ry)*a,c.ry,0,0,0,1)}
-  else if(c.k==='vis'){const m=c.mv?.7:0;putU(c.u,c.x,y+.03,c.z,c.ry,c.ph,m,0,1.02);for(const s of[-1,1])putU('m_hall',c.x+Math.cos(c.ry)*.3*s-Math.sin(c.ry)*.4,y+.03,c.z-Math.sin(c.ry)*.3*s-Math.cos(c.ry)*.4,c.ry,c.ph+s,m,0,.95)}
-  else{const m=c.mv?.6:0;for(let i=0;i<2;i++){const f=c.st===2?1:-1,l=i?c.tr[c.tr.length-3]:null,x=l?l[0]:c.x,z=l?l[1]:c.z;if(i&&!l)continue;putU('cart',x,hAt(x,z)+.04,z,c.ry,c.ph+i,m,0,1.12)}putU(c.k==='mer'?'merc':'c3',c.x+Math.cos(c.ry)*.42,y+.03,c.z-Math.sin(c.ry)*.42,c.ry,c.ph,m,0,.95)}}}
+function drawTrav(T){for(const c of S.trv){if(c.dl>0)continue;const y=hAt(c.x,c.z);if(c.k==='imm'||c.k==='emi'){const p=mosso(c,c.x,c.z,{t:.2,A:.7,lato:-(c.o||0)});putU('c'+c.ty,p.X,y+.03,p.Z,p.ry,p.ph,.7*p.m,0,.95,0,andatura(p,0));if(c.ty<2)putU('fagotto',p.X,y+.03,p.Z,p.ry,0,0,0,1)}
+  else if(c.k==='vis'){const p=mosso(c,c.x,c.z,{t:.2,A:.7}),m=.7*p.m;putU(c.u,p.x,y+.03,p.z,p.ry,p.ph,m,0,1.02);for(const s of[-1,1])putU('m_hall',p.x+Math.cos(p.ry)*.3*s-Math.sin(p.ry)*.4,y+.03,p.z-Math.sin(p.ry)*.3*s-Math.cos(p.ry)*.4,p.ry,p.ph+s,m,0,.95)}
+  else carovana(c,c.k==='mer'?'merc':'c3',1.12)}}
 UM.fagotto=g=>{g.blob(0,.3,-.13,.1,.11,.08,'#b98f5a');g.seg([.1,.24,.05],[-.08,.42,-.18],.012,.012,P.wd2,3,4);g.box(0,.34,-.13,.13,.025,.1,'#7a4a2a')};
 // --- vittime: un tetto al secondo, secondo quanti nemici ci sono; gli altri scappano nelle tende
 const spare=q=>{const n=Math.min(q,Math.max(0,S.klB??1));S.klB=(S.klB??1)-n;return n};

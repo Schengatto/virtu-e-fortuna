@@ -30,11 +30,12 @@ function makeMat(o={}){
         if(al>.5&&al<1.5){ float dn=max(0.,.2-q.y), up=max(0.,cos(aA.x)*aL)*aA.y*smoothstep(.17,.02,q.y);
           q.z+=sin(aA.x)*aA.y*aL*(.2-q.y)*1.1-up*.05+aL*aC.z*dn*.62; q.x+=aL*aC.z*dn*.2; q.y+=up*.05; }
         else if(aL>1.5&&aL<2.5){ float k=aA.z, yy=q.y-.26, c=cos(k), s=sin(k), z=q.z; q.y=.26+yy*c-z*s; q.z=yy*s+z*c; }
+        else if(aL>9.5){ float k=aA.x*.084/aP.w, c=cos(k), s=sin(k), z=q.z; q.z=q.y*s+z*c; q.y=q.y*c-z*s; }
         else if(aL>2.5){ float a=clamp(-aA.z/1.5,0.,1.), sw=sin(aA.x)*aA.y*.75, k=0., yw=0., dz=0., dy=0.;
           if(aL<3.5) k=sw-aC.x*.5;
           else if(aL<4.5){ k=(a>0.?(a<.25?-a*2.4:mix(-.6,1.05,(a-.25)/.75)):-sw*.25)+aB.x; yw=aC.y; }
           else if(aL<5.5){ k=aB.x; dz=(a*.14+aB.y)*clamp(length(q-vec3(.098,.362,0.))/.15,0.,1.); yw=aC.y*.4; }
-          else if(aL<6.5) k=-sw;
+          else if(aL<6.5) k=-sw*step(-1.,aB.x)+aB.x;
           else if(aL>7.5&&aL<8.5){ k=-aC.x*.35; dz=aC.x*.05; dy=aC.x*.05; }
           if(k!=0.){ float yy=q.y-.362, c=cos(k), s=sin(k), z=q.z; q.y=.362+yy*c-z*s; q.z=yy*s+z*c; }
           if(yw!=0.){ float xx=q.x-.09, c=cos(yw), s=sin(yw), z=q.z; q.x=.09+xx*c+z*s; q.z=z*c-xx*s; }

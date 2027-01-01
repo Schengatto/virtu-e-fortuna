@@ -105,14 +105,14 @@ function drawMini(){const t=performance.now();if(t-mT>2500||miniBase.k!==W.seed+
 
 const SEA=[{sky:'#bfd9ea',sun:'#fff0d2',crop:'#8fb544',g:1},{sky:'#b4d5ee',sun:'#fff3cf',crop:'#e6b53c',g:1},{sky:'#d8cfc0',sun:'#ffd9a0',crop:'#b58a45',g:1},{sky:'#ccd6e2',sun:'#e4ecff',crop:'#7a6345',g:1}].map(s=>({sky:new THREE.Color(s.sky),sun:new THREE.Color(s.sun),crop:new THREE.Color(s.crop).convertSRGBToLinear()}));
 let last=0,secA=0,uiA=0,sm=0,saveA=0;
-function draw(dt){const T=performance.now()/1000;UNI.uT.value=T;
+function draw(dt){const T=performance.now()/1000;mossoT();UNI.uT.value=T;
   const se=season(),k=Math.min(1,dt*.5*Math.max(1,SPD));sc.background.lerp(SEA[se].sky,k);sc.fog.color.copy(sc.background);sun.color.lerp(SEA[se].sun,k);UNI.uCrop.value.lerp(SEA[se].crop,k);const st=(S.time/SEASON_LEN)%1;UNI.uSnow.value=lerp(UNI.uSnow.value,se===3?sst(0,.25,st)*(1-sst(.85,1,st)*.6):0,k);UNI.uAut.value=lerp(UNI.uAut.value,se===2?sst(0,.3,st):se===3?.5:0,k);
   G3.water.material.uniforms.uFog.value.copy(sc.background).convertSRGBToLinear();if(G3.hDirty){G3.hDirty=0;G3.hUp()}if(G3.rd){G3.rd=0;rebuildRoads()}if(G3.wd){G3.wd=0;rebuildWalls()}
   for(const m in IM)IM[m].count=0;cullChunks(cam);drawTer();drawFleet(T);drawTrav(T);drawVita(dt,T);drawPesca(T);drawGuerra(dt,T);drawShips(T);drawPirates(T);
   for(const b of S.b.concat(rvB())){if(b.m){if(b.o){b.m.visible=Math.abs(b.x-CAM.sx)<150&&Math.abs(b.z-CAM.sz)<150;if(!b.m.visible||Math.abs(b.x-CAM.sx)>70)continue}const g=b.o&&b.grow<1?.12+.88*(1-(1-b.grow)**2):1;if(b.gy!==g){b.gy=g;b.m.scale.set(1,g,1)}if(b.sail&&b.w)b.sail.rotation.z-=dt*SPD*.9*(b.l*.2+1);
       const fire=b.fire>0;if(!fire&&SPD&&b.hp<maxHp(b)*.4&&Math.random()<dt*2)puff(bcx(b)+(Math.random()-.5)*bw(b)*.5,b.y+.7,bcz(b)+(Math.random()-.5)*bd(b)*.5,0,.9);if(SPD&&(fire?Math.random()<dt*9:(b.w||b.n>3)&&bgeo(b.t,b.l,b.v,b.o).smoke&&!b.why&&Math.random()<dt*(b.t==='house'?.7:2.6))){if(fire){puff(bcx(b)+(Math.random()-.5)*bw(b)*.7,b.y+.4+Math.random()*.7,bcz(b)+(Math.random()-.5)*bd(b)*.7,Math.random()<.6?1:0,1.5)}else{const s=bgeo(b.t,b.l,b.v,b.o).smoke,a=b.r*Math.PI/2;puff(bcx(b)+s[0]*Math.cos(a)+s[2]*Math.sin(a),b.y+s[1],bcz(b)-s[0]*Math.sin(a)+s[2]*Math.cos(a),0,.8)}}}}
-  drawWork(dt,T);const mv=SPD?1:0;for(const w of FX.walk)putU(w.u||'c'+Math.min(8,w.ty),w.x,hAt(w.x,w.z)+.04+Math.abs(Math.sin(w.ph))*.012,w.z,w.ry,w.ph,.7*mv,0,.92*(w.s||1));
-  for(const c of FX.carts){c.ph+=dt*8*SPD;putU('cart',c.x,hAt(c.x,c.z)+.04,c.z,c.ry,c.ph,.6*mv,0,.95)}
+  drawWork(dt,T);const mv=SPD?1:0;for(const w of FX.walk){const s=.92*(w.s||1),p=mosso(w,w.x,w.z,{t:.2,A:.7,s});putU(w.u||'c'+Math.min(8,w.ty),p.x,hAt(p.x,p.z)+.04+Math.abs(Math.sin(p.ph))*.012*p.m,p.z,p.ry,p.ph,.7*p.m,0,s*nasce(p),0,andatura(p,0))}
+  for(const c of FX.carts)carroU('cart',c,c.x,c.z);
   let rn=0;for(const u of S.u.concat(S.foe)){if(u.dead||u.ship>0||u.brd)continue;if(u.mv)u.ph+=dt*U[u.k].sp*6.5*SPD;u.at=Math.max(0,u.at-dt*2.3*SPD);const cata=U[u.k].siege;drawSol(u,dt,T,cata)}
   for(const u of S.sel){if(rn>=200||u.brd)continue;dm.position.set(u.x,uY(u)+.07,u.z);dm.rotation.set(0,0,0);dm.scale.setScalar(U[u.k].cav||U[u.k].siege?1.7:1);dm.updateMatrix();ringM.setMatrixAt(rn++,dm.matrix)}ringM.count=rn;ringM.instanceMatrix.needsUpdate=true;
   for(let i=S.dead.length;i--;){const d=S.dead[i];d.t+=dt*SPD;if(d.t>9){S.dead.splice(i,1);continue}drawMorto(d)}
