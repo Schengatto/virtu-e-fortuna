@@ -15,7 +15,7 @@ function pirSec(){if(!S.founded)return;const max=S.time<(S.peace||0)?1:PIRN[S.di
     // torri, castello e fortezze sulla costa tirano sulle navi a portata
     for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1))continue;if(Math.hypot(bcx(b)-s.x,bcz(b)-s.z)<d.rng[b.l]+4){s.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:s.x+(Math.random()-.5),z:s.z+(Math.random()-.5),dead:1},0,{by:null})}}
     if(s.hp<=0){sinkPirate(s,'Le tue torri affondano una nave pirata!');continue}
-    if(s.st==='roam'){const m=s.cool<0&&S.time>(S.peace||0)&&S.fl.find(f=>f.dock===null&&f.p&&Math.hypot(f.x-s.x,f.z-s.z)<24);if(m){s.st='chase';s.tg=m.id;s.rt=0;cartolina('pirati','Vele nere all’orizzonte');emit('Vele nere in vista: una nave pirata insegue la tua!','bad',s.x,s.z);sfx('horn')}
+    if(s.st==='roam'){const m=s.cool<0&&S.time>(S.peace||0)&&S.fl.find(f=>f.dock===null&&f.p&&(!NAVI[f.t].gun||f.t==='caracca'&&f.hp<NAVI.caracca.hp*.6)&&Math.hypot(f.x-s.x,f.z-s.z)<24);if(m){s.st='chase';s.tg=m.id;s.rt=0;cartolina('pirati','Vele nere all’orizzonte');emit('Vele nere in vista: una nave pirata insegue la tua!','bad',s.x,s.z);sfx('horn')}
       else if(!s.p){s.t--;if(s.t<=0){const q=pirSpot(0);if(q)pirGo(s,...q);s.t=3+Math.random()*6}}}
     else if(s.st==='chase'){s.rt=(s.rt||0)-1;if(s.rt<=0){const m=S.fl.find(f=>f.id===s.tg);if(m)pirGo(s,m.x,m.z);s.rt=2}}}
   // incursioni: sul tuo feudo o su quello dei rivali

@@ -1,13 +1,13 @@
 // GUERRA DI CORSA: la flotta attacca a comando pirati e navi dei rivali, e chi affonda porta via il carico
 const PREDE=[['wine',22],['cloth',24],['iron',20],['spice',12],['silk',6],['powder',9],['tools',16],['weapons',8],['salt',26],['jewels',4],['maiolica',12],['gold',9]];
-const nemN=t=>t.own===undefined?'nave pirata':(t.g?'galea da guerra di ':'mercantile di ')+rotI(t.own).isl, nemC=t=>t.own>=100?CITD[t.own-100].c:REALMS[t.own].c;
-const nemMx=t=>t.own===undefined?260:t.mx, bers=id=>S.pir.find(p=>p.id===id)||(S.nem||[]).find(p=>p.id===id), inG2=t=>t.own===undefined||warD(t.own);
+const nemN=t=>t.sb?'nave da sbarco, '+t.sol+' soldati':t.own===undefined?'nave pirata':(t.g?'galea da guerra di ':'mercantile di ')+rotI(t.own).isl, nemC=t=>t.own>=100?CITD[t.own-100].c:REALMS[t.own].c;
+const nemMx=t=>t.mx||260, bers=id=>S.pir.find(p=>p.id===id)||(S.nem||[]).find(p=>p.id===id)||(S.sb||[]).find(p=>p.id===id&&p.st!=='via'), inG2=t=>t.own===undefined||warD(t.own);
 const potenze=()=>[0,1,2].filter(i=>S.rv[i]?.alive&&dockPort(i)).concat((S.cit||[]).filter(q=>q.pt&&!q.vas).map(q=>q.i+100));
 // ---- navi dei rivali: mercantili fra i porti e, in guerra, galee che cercano le tue vele
 function nemAdd(){S.nem=S.nem||[];const P=potenze();if(!P.length)return;const G=P.filter(k=>warD(k)),k=G.length&&Math.random()<.6?G[Math.floor(Math.random()*G.length)]:P.sort((a,b)=>vicP(a)-vicP(b))[Math.floor(Math.random()*Math.min(6,P.length))];
   const g=warD(k)&&S.nem.filter(n=>n.g).length<(PIRN[S.diff]||2)&&Math.random()<.5?1:0,a=dockPoint(k);if(!a)return;const al=P.filter(q=>q!==k&&!warD(q)).sort((x,y)=>vicP(x)-vicP(y))[Math.floor(Math.random()*4)],b=!g&&al!==undefined&&Math.random()<.6?dockPoint(al):pirSpot(0);if(!b)return;
   const c={};if(!g){const L=rotI(k).sell;for(let i=0;i<2;i++){const r=L[Math.floor(Math.random()*L.length)];c[r]=(c[r]||0)+Math.ceil((120+Math.random()*110)/RES[r].p)}}else{c.powder=5;c.iron=10}
-  const mx=g?Math.round(250*DIFF[S.diff].k+60):150,n={id:++S.uid,own:k,g,mx,hp:mx,x:a[0],z:a[1],ry:0,p:null,i:0,c,t:0,fc:0,vk:g?1:0};n.p=seaPath(...a,...b);S.nem.push(n)}
+  const mx=g?Math.round((250*DIFF[S.diff].k+60)*annoK(.06)):150,n={id:++S.uid,own:k,g,mx,hp:mx,x:a[0],z:a[1],ry:0,p:null,i:0,c,t:0,fc:0,vk:g?1:0};n.p=seaPath(...a,...b);S.nem.push(n)}
 const vicP=k=>{const p=dockPort(k);return p?Math.hypot(p.x-W.cx,p.z-W.cz):1e9};
 function nemMove(s,dt){const v=(s.g?s.tg?2.3:1.7:1.55)*SPK(),n=s.p?.[s.i+1];if(!n){s.p=null;return}const d=Math.hypot(n[0]-s.x,n[1]-s.z);if(d<.2){s.i++;return}const q=Math.min(d,v*dt);let a=Math.atan2(n[0]-s.x,n[1]-s.z)-s.ry;while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;s.ry+=a*Math.min(1,dt*2);s.x+=(n[0]-s.x)/d*q;s.z+=(n[1]-s.z)/d*q}
 {const T0=pirTick;pirTick=function(dt){T0(dt);for(const s of S.nem||[])nemMove(s,dt)}}
@@ -16,7 +16,7 @@ function nemSec(){S.nem=S.nem||[];if(!S.founded||S.tut)return;if(S.time>(S.nemT|
     if(w)for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1)||Math.hypot(bcx(b)-n.x,bcz(b)-n.z)>=d.rng[b.l]+4)continue;n.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:n.x,z:n.z,dead:1},0,{by:null})}
     if(n.hp<=0){nemGiu(n,null);continue}
     if(n.g){if(!w){via();continue}let m=S.fl.find(f=>f.id===n.tg&&f.dock===null&&Math.hypot(f.x-n.x,f.z-n.z)<36);if(!m){m=S.fl.find(f=>f.dock===null&&Math.hypot(f.x-n.x,f.z-n.z)<24);if(m&&n.tg!==m.id){emit('Una '+nemN(n)+' punta sulla tua nave!','bad',n.x,n.z);sfx('horn')}}n.tg=m?m.id:0;
-      if(m){const d=Math.hypot(m.x-n.x,m.z-n.z);if(d>6)pirGo(n,m.x,m.z);else n.p=null;if(d<9&&S.time>=n.fc){n.fc=S.time+3;tiro(n,m);m.hp-=16*DIFF[S.diff].k;if(m.hp<=0)affonda(m)}}else if(!n.p&&++n.t>5){n.t=0;const q=pirSpot(0);if(q)pirGo(n,...q)}}
+      if(m){const d=Math.hypot(m.x-n.x,m.z-n.z);if(d>6)pirGo(n,m.x,m.z);else n.p=null;if(d<9&&S.time>=n.fc){n.fc=S.time+3;tiro(n,m);m.hp-=16*DIFF[S.diff].k*annoK(.04);if(m.hp<=0)affonda(m)}}else if(!n.p&&++n.t>5){n.t=0;const q=pirSpot(0);if(q)pirGo(n,...q)}}
     else if(!n.p&&++n.t>12)via()}}
 function tiro(a,b){for(let i=0;i<3;i++){shoot(a.x+(Math.random()-.5),.8,a.z+(Math.random()-.5),{x:b.x+(Math.random()-.5)*1.4,z:b.z+(Math.random()-.5)*1.4,dead:1},0,{by:null});puff(a.x+(Math.random()-.5)*1.2,.7,a.z+(Math.random()-.5)*1.2,0,.9);puff(b.x+(Math.random()-.5),.6,b.z+(Math.random()-.5),2,.8)}sfx('boom')}
 // ---- bottino: il carico passa nella stiva di chi ha vinto e si scarica da solo in porto
@@ -30,12 +30,12 @@ function attacca(s,t){if(!NAVI[s.t].gun)return naveN(s)+' non ha cannoni, serve 
 function insegui(s){const t=bers(s.tgt);if(!t){s.tgt=0;return}if(Math.hypot(t.x-s.x,t.z-s.z)>6.5){if(--s.tAt<=0||!s.p){sailTo(s,t.x,t.z);s.tAt=2}}else{s.p=null;s.go=null}}
 {const N0=navSec;navSec=function(){nemSec();for(const s of S.fl){if(s.tgt){if(!bers(s.tgt)){s.tgt=0;if(UI.ship===s)UI.side(1)}else insegui(s)}if(s.dock==='own'&&s.pre&&!s.p){const L=[];for(const r in s.pre){const q=addRes(r,Math.min(s.pre[r],s.c[r]||0));if(q>0){s.c[r]-=q;if(s.c[r]<.05)delete s.c[r];L.push(Math.round(q)+' '+RES[r].n.toLowerCase())}}s.pre=null;if(L.length){emit('Bottino in magazzino: '+L.join(', ')+'.','good',s.x,s.z);sfx('coin')}}}N0()}}
 // chi viene colpito risponde: i pirati hanno qualche falconetto
-function rispondi(p,s){if(p.own!==undefined)return;if(Math.random()<.7){tiro(p,s);s.hp-=11;if(s.hp<=0)affonda(s)}}
+function rispondi(p,s){if(p.own===undefined&&!p.sb)p.ira=S.time+12}
 {const C0=shipCmd;shipCmd=function(px,py){const s=UI.ship,t=s&&S.founded&&pickNem(px,py,UI.touch);if(t){const m=attacca(s,t);if(m)say(m);return 1}const r=C0(px,py);if(r&&s)s.tgt=0;return r};const A0=UI.acts.shp;UI.acts.shp=function(d){if(UI.ship&&d.v==='go')UI.ship.tgt=0;A0(d)}}
-const pickNem=(px,py,dito)=>pickNave(S.pir.concat(S.nem||[]),px,py,dito);
+const pickNem=(px,py,dito)=>pickNave(S.pir.concat(S.nem||[],(S.sb||[]).filter(s=>s.st!=='via')),px,py,dito);
 function nemInfo(t){say(nemN(t)[0].toUpperCase()+nemN(t).slice(1)+(S.fl.some(s=>NAVI[s.t].gun)?', scegli una tua nave armata e poi toccala per attaccare':', per attaccarla serve una nave con i cannoni dal cantiere navale'))}
 // ---- pannello: i bersagli più vicini, comodi soprattutto con il dito
-UI.bersP=function(s){if(!S.founded||!NAVI[s.t].gun)return'';const b=s.tgt&&bers(s.tgt);return S.pir.concat(S.nem||[]).filter(t=>t!==b&&inG2(t)).map(t=>[t,Math.hypot(t.x-s.x,t.z-s.z)]).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([t,d])=>`<button data-a="att" data-i="${t.id}">Attacca ${nemN(t)}, ${Math.round(d/shV(s)*1.1)} s</button>`).join('')};
+UI.bersP=function(s){if(!S.founded||!NAVI[s.t].gun)return'';const b=s.tgt&&bers(s.tgt);return S.pir.concat(S.nem||[],(S.sb||[]).filter(s=>s.st!=='via')).filter(t=>t!==b&&inG2(t)).map(t=>[t,Math.hypot(t.x-s.x,t.z-s.z)]).sort((a,b)=>(a[0].sb?a[1]-60:a[1])-(b[0].sb?b[1]-60:b[1])).slice(0,2).map(([t,d])=>`<button data-a="att" data-i="${t.id}">Attacca ${nemN(t)}, ${Math.round(d/shV(s)*1.1)} s</button>`).join('')};
 UI.acts.att=d=>{const t=bers(+d.i);if(UI.ship&&t){const m=attacca(UI.ship,t);if(m)say(m)}};
 {const M0=UI.shipMini;UI.shipMini=function(s,...a){let h=M0.call(this,s,...a);const t=s.tgt&&bers(s.tgt);if(t)h=h.replace(/<b>[^<]*<\/b>/,'<b>All’attacco</b>');const b=this.bersP(s);return b?h.replace('<div class="sr">','<div class="sr">'+b):h};
  const P0=UI.p_ship;UI.p_ship=function(){const h=P0.call(this),s=this.ship;if(!s||!S.fl.includes(s)||!S.founded||this.mob&&!this.shX)return h;const t=s.tgt&&bers(s.tgt),b=this.bersP(s),i=h.indexOf('<h3>Stiva');const x=(t?`<div class="box"><b>All’attacco</b><p>Bersaglio, ${nemN(t)}.</p>${pc(t.hp/nemMx(t),'r')}</div>`:'')+(NAVI[s.t].gun?`<h3>Bersagli</h3><p>Tocca una nave pirata o nemica per attaccarla. Se la affondi prendi monete e carico.</p>${b?`<div class="act">${b}</div>`:''}`:'<p>Senza cannoni questa nave non può attaccare.</p>');return i<0?h+x:h.slice(0,i)+x+h.slice(i)}}
