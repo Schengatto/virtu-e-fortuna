@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.54.0';
+const VER = '0.55.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -67,7 +67,7 @@ const B = {
 
   cantiere:{n:'Cantiere navale',c:'casa',uniq:1,lv:['Squero','Cantiere navale','Arsenale'],d:'Qui nasce la tua flotta: caravelle per il commercio, caracche armate e galeoni da guerra. Va costruito sulla riva, davanti al mare aperto.',s:[3,3],k:{g:280,planks:24,stone:8,tools:4},w:3,u:8,site:'coast',act:'serv',hp:[420,700,1100],ups:[{g:900,planks:40,stone:30,tools:12},{g:2600,planks:60,stone:60,bricks:30,iron:20}]},
   fisher:{n:'Pescatore',c:'cibo',lv:['Capanno del pescatore','Casa dei pescatori','Pescheria','Tonnara'],d:'Le barche raggiungono la riserva di pesca più vicina e tornano con il pesce. Ogni riserva regge 4 pescatori. Va posato a cavallo della riva, metà a terra e metà in acqua.',s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
-  hunter:{n:'Cacciatore',c:'cibo',lv:['Capanno di caccia','Casa di caccia','Riserva di caccia'],d:'Selvaggina e pelli. I cacciatori inseguono i cervi nei boschi vicini.',s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
+  hunter:{n:'Cacciatore',c:'cibo',lv:['Capanno di caccia','Casa di caccia','Riserva di caccia'],d:'Selvaggina e pelli. Si costruisce ovunque: i cacciatori raggiungono i cervi che vivono vicino ai boschi grandi.',s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12},
   farm:{n:'Fattoria',c:'cibo',lv:['Campi','Fattoria','Grande podere','Tenuta modello'],d:'Coltiva la terra: grano, ortaggi, olivi, agrumi, canapa o zafferano. La coltura si sceglie dopo averla costruita.',s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
   mill:{n:'Mulino',c:'cibo',lv:['Mulino a vento','Mulino grande','Mulino dei maestri','Mulini a doppia ruota'],d:'Macina il grano in farina.',s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
   bakery:{n:'Forno',c:'cibo',lv:['Forno','Panetteria','Forno di corte','Forni pubblici'],d:'Pane fresco: il cibo più efficiente per un borgo che cresce.',s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
@@ -79,7 +79,7 @@ const B = {
   vineyard:{n:'Vigneto',c:'cibo',lv:['Vigneto','Vigna a terrazze','Tenuta'],d:'Uva per il vino dei mercanti.',s:[4,3],k:{g:180,planks:6,tools:4},w:3,u:6,o:{grapes:1.3},t:12,sea:1,},
   winery:{n:'Cantina',c:'cibo',lv:['Cantina','Cantina a volte','Cantina ducale','Cantina reale'],d:'Pigia l’uva e riempie le botti.',s:[2,2],k:{g:220,planks:6,bricks:8,tools:4},w:2,u:8,i:{grapes:1},o:{wine:1},t:10,},
 
-  lumber:{n:'Boscaiolo',c:'mat',lv:['Capanno del boscaiolo','Casa dei boscaioli','Segheria forestale','Compagnia dei legnami'],d:'Legname da costruzione e da ardere. I boscaioli escono, abbattono gli alberi uno a uno e li riportano: il bosco ricresce in circa 4 minuti.',s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
+  lumber:{n:'Boscaiolo',c:'mat',lv:['Capanno del boscaiolo','Casa dei boscaioli','Segheria forestale','Compagnia dei legnami'],d:'Legname da costruzione e da ardere. I boscaioli escono, abbattono gli alberi uno a uno e li riportano. Ogni carico costa tre alberi, che ricrescono in 5 minuti. Due capanni vicini si tolgono il bosco a vicenda.',s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
   sawmill:{n:'Segheria',c:'mat',lv:['Segheria','Segheria ad acqua','Falegnameria','Segheria dell’arsenale'],d:'Taglia i tronchi in assi.',s:[2,2],k:{g:70,wood:6,tools:1},w:2,u:3,i:{wood:1},o:{planks:1.25},t:7},
   quarry:{n:'Cava di pietra',c:'mat',lv:['Cava','Cava a gradoni','Cava dei maestri','Cava di marmo'],d:'Pietra per mura, chiese e palazzi. Va su un giacimento di pietra.',s:[3,3],k:{g:100,planks:8,tools:3},w:4,u:5,o:{stone:1},t:8,site:'stone'},
   claypit:{n:'Cava d’argilla',c:'mat',lv:['Cava d’argilla','Cava profonda','Grande cava'],d:'Argilla per i mattoni. Va su un giacimento d’argilla.',s:[3,3],k:{g:70,planks:5,tools:1},w:2,u:3,o:{clay:1},t:7,site:'clay'},
@@ -204,7 +204,7 @@ const AGI = {shoes:{l:1,u:1.6}, maiolica:{l:1,u:1.5}, silk:{l:2,u:1.5}}, AGI_H =
 
 // paga al minuto di ogni soldato
 const SALARI = {b:1.5,p:1}; // stipendio al minuto di costruttori e manovali, anche quando aspettano un cantiere
-const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:5,guard:5,sword:5,strad:7,knight:9,organ:8,cata:8};
+const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:7,guard:7,sword:7,strad:9.8,knight:12.6,organ:11.2,cata:11.2};
 const U = { // truppe: a=sprite, rng=gittata in caselle
   militia:{n:'Miliziano',hp:45,ar:0,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:'Popolani con la roncola. Pronti subito, deboli.'},
   spear:{n:'Picchiere',hp:70,ar:2,dmg:8,rng:1.2,sp:1.6,cd:1.1,k:{g:25,wood:3},from:['barracks',0],t:7,vs:'cav',d:'Ferma la cavalleria: danno doppio ai cavalieri.'},

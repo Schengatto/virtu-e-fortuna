@@ -379,6 +379,8 @@ body.land #tut.tgr{top:50%;width:min(560px,70vw);padding:6px 18px 10px}body.land
 .mob:not(.land) #tut.tgr{width:min(460px,calc(100vw - 24px))}
 .vet{display:flex;gap:14px;justify-content:center;margin:2px 0 4px;font-weight:700}.vet span{display:inline-flex;gap:4px;align-items:center}.vet i{font-style:normal;color:#b57a12;font-size:15px;letter-spacing:-1px}.vet .no{opacity:.4}
 .mob #side.pk .act{flex-wrap:wrap}.mob #side.pk .act button{flex:1 1 auto;min-width:28%;white-space:nowrap}
+.land #tut:not(.tgr){max-height:calc(100dvh - var(--th,46px) - 146px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.land #tut:not(.tgr) .tuf:not(.hid){position:sticky;bottom:-6px;margin:4px -10px -5px;padding:5px 10px 6px;background:#efdcb4;border-top:1px solid #b89a63}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
@@ -396,6 +398,6 @@ if(LANG==='en')document.getElementById('tname').value='Florence';
 for(const b of document.querySelectorAll('[data-lsel]'))b.value=LANG;
 function setLang(l){if(l===LANG)return;try{window.saveGame&&saveGame()}catch(e){}try{localStorage.setItem('bc_lang',l)}catch(e){}window.name='bc_'+l;location.reload()}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-lsel]'))setLang(e.target.value)});
-for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "castelli", "natura", "world", "suolo", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "regni", "scultura", "decori", "prestigio", "feudi", "giacimenti", "muraglia", "recluta", "pesca", "fazioni", "aiuto", "music", "musiche", "main", "soldati", "livelli", "covi", "pesci","botteghe", "saves", "scuola", "medaglie", "suoni", "prestito", "corsa", "veterani", "sposta", "aggiorna"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
+for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "castelli", "natura", "world", "suolo", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "regni", "scultura", "decori", "prestigio", "feudi", "giacimenti", "muraglia", "recluta", "pesca", "fazioni", "aiuto", "music", "musiche", "main", "soldati", "livelli", "covi", "pesci","botteghe", "miniere", "saves", "scuola", "medaglie", "suoni", "prestito", "corsa", "veterani", "sposta", "aggiorna"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
 </script>
 </body></html>

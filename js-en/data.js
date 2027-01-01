@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.54.0';
+const VER = '0.55.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -67,7 +67,7 @@ const B = {
 
   cantiere:{n:"Shipyard",c:'casa',uniq:1,lv:["Boatyard","Shipyard","Arsenal"],d:"Your fleet is born here: caravels for trade, armed carracks and war galleons. It must be built on the shore, facing the open sea.",s:[3,3],k:{g:280,planks:24,stone:8,tools:4},w:3,u:8,site:'coast',act:'serv',hp:[420,700,1100],ups:[{g:900,planks:40,stone:30,tools:12},{g:2600,planks:60,stone:60,bricks:30,iron:20}]},
   fisher:{n:"Fisherman",c:'cibo',lv:["Fisherman’s hut","Fishermen’s house","Fishery","Tuna fishery"],d:"Boats sail to the nearest fishing ground and come back with fish. Each ground supports 4 fishers. Place it across the shoreline, half on land and half in the water.",s:[2,2],k:{g:60,planks:4},w:2,u:3,o:{fish:1.3},t:9,site:'coast'},
-  hunter:{n:"Hunter",c:'cibo',lv:["Hunting hut","Hunting lodge","Game reserve"],d:"Game and hides. Hunters chase deer in the nearby woods.",s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12,site:'forest',r:6},
+  hunter:{n:"Hunter",c:'cibo',lv:["Hunting hut","Hunting lodge","Game reserve"],d:"Game and hides. It can be built anywhere: hunters go out to the deer that live near large woods.",s:[2,2],k:{g:70,planks:4},w:2,u:3,o:{meat:1.5,hides:.7},t:12},
   farm:{n:"Farm",c:'cibo',lv:["Fields","Farm","Great estate","Model estate"],d:"Works the land: grain, vegetables, olives, citrus, hemp or saffron. Choose the crop once it is built.",s:[4,4],k:{g:110,planks:6,tools:2},w:4,u:5,o:{grain:2},t:13,sea:1,},
   mill:{n:"Mill",c:'cibo',lv:["Windmill","Great mill","Master millers’ mill","Twin-wheel mills"],d:"Grinds grain into flour.",s:[2,2],k:{g:120,planks:8,stone:4,tools:3},w:2,u:5,i:{grain:1},o:{flour:1},t:7,},
   bakery:{n:"Bakery",c:'cibo',lv:["Bakery","Bakehouse","Court bakery","Public ovens"],d:"Fresh bread: the most efficient food for a growing town.",s:[2,2],k:{g:100,planks:4,bricks:6},w:2,u:5,i:{flour:1,wood:.2},o:{bread:2},t:11,},
@@ -79,7 +79,7 @@ const B = {
   vineyard:{n:"Vineyard",c:'cibo',lv:["Vineyard","Terraced vineyard","Estate"],d:"Grapes for the merchants’ wine.",s:[4,3],k:{g:180,planks:6,tools:4},w:3,u:6,o:{grapes:1.3},t:12,sea:1,},
   winery:{n:"Winery",c:'cibo',lv:["Winery","Vaulted winery","Ducal winery","Royal cellar"],d:"Presses grapes and fills the barrels.",s:[2,2],k:{g:220,planks:6,bricks:8,tools:4},w:2,u:8,i:{grapes:1},o:{wine:1},t:10,},
 
-  lumber:{n:"Woodcutter",c:'mat',lv:["Woodcutter’s hut","Woodcutters’ house","Forestry lodge","Timber company"],d:"Logs for building and burning. Woodcutters go out, fell trees one by one and haul them back: the forest regrows in about 4 minutes.",s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
+  lumber:{n:"Woodcutter",c:'mat',lv:["Woodcutter’s hut","Woodcutters’ house","Forestry lodge","Timber company"],d:"Logs for building and burning. Woodcutters go out, fell trees one by one and haul them back. Each load costs three trees, which regrow in 5 minutes. Two huts close together take the woods from each other.",s:[2,2],k:{g:50,planks:2},w:2,u:2,o:{wood:1.5},t:6,site:'forest',r:6},
   sawmill:{n:"Sawmill",c:'mat',lv:["Sawmill","Water-powered sawmill","Carpentry","Arsenal sawmill"],d:"Cuts logs into planks.",s:[2,2],k:{g:70,wood:6,tools:1},w:2,u:3,i:{wood:1},o:{planks:1.25},t:7},
   quarry:{n:"Stone quarry",c:'mat',lv:["Quarry","Stepped quarry","Master masons’ quarry","Marble quarry"],d:"Stone for walls, churches and palaces. Goes on a stone deposit.",s:[3,3],k:{g:100,planks:8,tools:3},w:4,u:5,o:{stone:1},t:8,site:'stone'},
   claypit:{n:"Clay pit",c:'mat',lv:["Clay pit","Deep pit","Great pit"],d:"Clay for bricks. Goes on a clay deposit.",s:[3,3],k:{g:70,planks:5,tools:1},w:2,u:3,o:{clay:1},t:7,site:'clay'},
@@ -204,7 +204,7 @@ const AGI = {shoes:{l:1,u:1.6}, maiolica:{l:1,u:1.5}, silk:{l:2,u:1.5}}, AGI_H =
 
 // paga al minuto di ogni soldato
 const SALARI = {b:1.5,p:1}; // stipendio al minuto di costruttori e manovali, anche quando aspettano un cantiere
-const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:5,guard:5,sword:5,strad:7,knight:9,organ:8,cata:8};
+const PAGA = {militia:1.6,spear:4,halb:4,archer:4,pavis:4.5,xbow:7,guard:7,sword:7,strad:9.8,knight:12.6,organ:11.2,cata:11.2};
 const U = { // truppe: a=sprite, rng=gittata in caselle
   militia:{n:"Militiaman",hp:45,ar:0,dmg:5,rng:.9,sp:1.7,cd:1.1,k:{g:12},from:['castle',0],t:5,d:"Townsfolk with billhooks. Ready at once, but weak."},
   spear:{n:"Pikeman",hp:70,ar:2,dmg:8,rng:1.2,sp:1.6,cd:1.1,k:{g:25,wood:3},from:['barracks',0],t:7,vs:'cav',d:"Stops cavalry: double damage to knights."},

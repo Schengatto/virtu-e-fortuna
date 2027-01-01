@@ -1,4 +1,4 @@
-// Saperi: albero tecnologico (5 rami, 9 stadi, 83 saperi) e corte di personaggi storici
+// Saperi: albero tecnologico (5 rami, 9 stadi, 86 saperi) e corte di personaggi storici
 const TK=id=>S&&S.tech&&S.tech[id]?1:0, PG=id=>S&&S.court&&S.court.includes(id)?1:0;
 // rami dell'albero: r = ramo, l = altezza, x = lato (-1 sinistra, 0 centro, 1 destra), k = punti sapere, q = dipendenze
 const AREE=[{n:"Economy",c:'#a8741a'},{n:"Arts",c:'#8f3b6e'},{n:"Trade",c:'#2b6f86'},{n:"Diplomacy",c:'#5b4a9c'},{n:"War",c:'#a32d1c'}];
@@ -85,6 +85,9 @@ const TECH={
  veter:{r:4,l:7,x:-1,n:"Veteran companies",i:'u:sword',k:58,q:['maneggio'],d:"Soldiers’ health +10%, damage +5%.",h:"Giovanni dalle Bande Nere wants light, disciplined soldiers.",e:{uhp:.1,udm:.05}},
  stella:{r:4,l:7,x:1,n:"Star fort",i:'b:bastion:2',k:58,q:['armerie'],d:"Unlocks the fourth level of walls, towers, bastions and barracks.",h:"Palmanova is founded in 1593 with nine points."},
  presidi:{r:4,l:8,x:1,n:"Fortress network",i:'b:fortezza:2',k:75,q:['stella'],d:"You can build two more fortresses.",h:"Venice guards its mainland with a chain of strongholds.",e:{fort:2}},
+ quart:{r:4,l:6,x:0,n:"Soldiers' lodgings",i:'b:house:1',k:60,q:['maneggio'],d:"Pay from swordsmen up −10%.",h:"Cities quarter soldiers in the homes of burghers.",e:{pagap:.1}},
+ soldo:{r:4,l:7,x:0,n:"Military paymasters",i:'b:bank:1',k:100,q:['quart'],d:"Pay from swordsmen up −12%.",h:"The paymaster follows the camp and counts the men one by one.",e:{pagap:.12}},
+ stanz:{r:4,l:8,x:0,n:"Standing army",i:'b:barracks:3',k:160,q:['soldo','veter'],d:"Pay from swordsmen up −18%.",h:"Charles VII of France creates the ordinance companies in 1445.",e:{pagap:.18}},
  artig:{r:4,l:8,x:0,n:"Field artillery",i:'b:siege:1',k:75,q:['tattica','colub'],d:"Damage of cannons and bombards +40%.",h:"At Ravenna, in 1512, it breaks the enemy ranks."}};
 // somma degli effetti numerici (campo e) dei saperi sbloccati
 let efK='',efV={};const EF=k=>{if(!S?.tech)return 0;const n=S.gid+S.seed+Object.keys(S.tech).length;if(n!==efK||efV._s!==S.tech){efK=n;efV={_s:S.tech,...(FAZ[S.fz]?.e||{})};for(const t in S.tech)for(const e in TECH[t]?.e||{})efV[e]=(efV[e]||0)+TECH[t].e[e]}return efV[k]||0};
@@ -113,7 +116,10 @@ const buildMul=()=>(1+EF('build'))*(1+.35*TK('catena'))*(1+.15*TK('macchine'))*(
 const bankInc=()=>S.b.reduce((a,b)=>b.t==='bank'&&b.w>0&&b.grow>=1?a+(9+POP()*.07)*LVMUL[b.l]:a,0);
 const SCHOOL=()=>S.b.some(b=>b.t==='school'&&b.grow>=1);
 // punti sapere al minuto: la scuola è la fonte, scriptorium e accademia aggiungono; le scuole oltre la prima rendono meno
-function sciSrc(){const o={school:0,scriptorium:0,academy:0},n={school:0,scriptorium:0,academy:0};for(const b of S.b.filter(b=>b.t in o&&b.grow>=1&&b.w>0).sort((a,b)=>b.l-a.l))o[b.t]+={school:1,scriptorium:.6,academy:1.8}[b.t]*LVMUL[b.l]*b.w/Math.max(1,lvW(b))*Math.pow(.55,n[b.t]++);o.school*=1+.3*TK('stampa');return o}
+// cento abitanti con la scuola vicino a casa danno un punto sapere al minuto; conta la scuola migliore che li raggiunge
+const scuolaR=b=>b.grow>=1&&b.w>0?b.w/Math.max(1,lvW(b))*(1+.15*b.l):0;
+function studenti(s){const R=new Map();for(const b of S.b)if(b.t==='school')R.set(b.id,scuolaR(b));const o={n:0,p:0};for(const h of S.b)if(h.t==='house'&&h.n){let v=0;for(const i of h.cov?.school||[])if(!s||s.id===i)v=Math.max(v,R.get(i)||0);if(v||s&&h.cov?.school?.includes(s.id))o.n+=h.n;o.p+=h.n*v}return o}
+function sciSrc(){const o={school:0,scriptorium:0,academy:0},n={school:0,scriptorium:0,academy:0};for(const b of S.b.filter(b=>b.t in o&&b.grow>=1&&b.w>0).sort((a,b)=>b.l-a.l))if(b.t!=='school')o[b.t]+={scriptorium:.6,academy:1.8}[b.t]*LVMUL[b.l]*b.w/Math.max(1,lvW(b))*Math.pow(.55,n[b.t]++);o.school=studenti().p/100;o.school*=1+.3*TK('stampa');return o}
 const sciRate=()=>{const o=sciSrc();return SCHOOL()?(o.school+o.scriptorium+o.academy)*(1+.4*PG('leonardo')+.15*PG('manuzio')+EF('sci')):0};
 const techOk=k=>!TK(k)&&TECH[k].q.every(TK), canTech=k=>techOk(k)&&SCHOOL()&&Math.floor(S.sci+1e-6)>=TECH[k].k;
 function sciSec(){S.sciR=sciRate();const a=Math.floor(S.sci||0);S.sci=Math.min(250,(S.sci||0)+S.sciR/60);if(Math.floor(S.sci)>a&&!S.tnag&&Object.keys(TECH).some(canTech)){S.tnag=1;emit("You have enough points for new knowledge: open the books from the Knowledge tab.",'up')}}
@@ -132,7 +138,7 @@ function portrait(c){const p=c.p,S1=p.f?'#eec3a2':'#dba77f',k=p.k;const hat={ber
 // ---- i libri: vedi libri.js
 const TV={sel:null};
 const tState=k=>TK(k)?'dn':techOk(k)?(canTech(k)?'ok':'wt'):'no';
-function treeInfo(){const k=TV.sel;if(k==='_scuola'||!k){const o=sciSrc(),f=v=>v.toFixed(1),sc=SCHOOL();return`<div class="ti1"><span class="tic"><img src="${tImg('b:school')}" alt=""></span><div class="f"><h3>${sc?"The school, root of all knowledge":"You need a school"}</h3><p>${sc?"Masters and pupils produce knowledge points: spend them on the highlighted entries. Upgrading the school, or opening a scriptorium and academy, produces more.":"Knowledge points come from the abacus school. Build it near the houses, connect it to a road and assign workers to it."}</p>${sc?`<small>Schools ${f(o.school)}, scriptorium ${f(o.scriptorium)}, academy ${f(o.academy)} per minute</small>`:reqs('school').length?`<p class="warn">First you need: ${reqs('school').join(', ')}</p>`:''}</div></div>${sc?'':`<div class="act"><button class="pri" data-a="tsc" ${unlocked('school')?'':'disabled'}>Build the school</button></div>`}`}
+function treeInfo(){const k=TV.sel;if(k==='_scuola'||!k){const o=sciSrc(),f=v=>v.toFixed(1),sc=SCHOOL();return`<div class="ti1"><span class="tic"><img src="${tImg('b:school')}" alt=""></span><div class="f"><h3>${sc?"The school, root of all knowledge":"You need a school"}</h3><p>${sc?"A hundred inhabitants with a school near home give one knowledge point per minute. Serve more houses, upgrade the school or open a scriptorium and an academy.":"Knowledge points come from the abacus school. Build it near the houses, connect it to a road and assign workers to it."}</p>${sc?`<small>Schools ${f(o.school)}, scriptorium ${f(o.scriptorium)}, academy ${f(o.academy)} per minute</small>`:reqs('school').length?`<p class="warn">First you need: ${reqs('school').join(', ')}</p>`:''}</div></div>${sc?'':`<div class="act"><button class="pri" data-a="tsc" ${unlocked('school')?'':'disabled'}>Build the school</button></div>`}`}
   const t=TECH[k],st=tState(k),w=st==='dn'?'':buyWhy(k);return`<div class="ti1"><span class="tic" style="--c:${AREE[t.r].c}"><img src="${tImg(t.i)}" alt=""></span><div class="f"><h3>${t.n}</h3><p><b>${t.d}</b></p><small>${t.h}</small>${t.q.length?`<div class="tq">${t.q.map(q=>`<button data-a="tsel" data-k="${q}" class="${TK(q)?'y':''}">${TK(q)?'✓ ':''}${TECH[q].n}</button>`).join('')}</div>`:''}</div></div><div class="act">${st==='dn'?"<b class=\"tdn\">Unlocked</b>":`<button class="pri" data-a="tbuy" data-k="${k}" ${st==='ok'?'':'disabled'}>Unlock, ${t.k} points</button>`}${w?`<small>${w}</small>`:''}</div>`}
 const buyWhy=k=>!SCHOOL()?"You need a school.":!techOk(k)?"First unlock the knowledge it depends on.":S.sci<TECH[k].k?"You are short by "+(TECH[k].k-Math.floor(S.sci))+" points"+(S.sciR>0?", about "+Math.ceil((TECH[k].k-S.sci)/S.sciR)+" minutes.":'.'):'';
 const treeKey=()=>Object.keys(S.tech).length+'_'+Math.floor(S.sci)+'_'+SCHOOL();

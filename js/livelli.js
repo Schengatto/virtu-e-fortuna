@@ -18,8 +18,8 @@ function potMia(){let p=0;for(const u of S.u)if(!u.dead&&!u.ally)p+=potK(u.k,Mat
 function livBox(v,p,top=10){const m=potMia(),r=p/Math.max(1,m);return`<div class="livb"><i>${v}</i><span><b>Livello ${v} su ${top}</b><span class="lt">${Array.from({length:top},(_,i)=>`<u class="${i<v?'s':''}"></u>`).join('')}</span><small>Potenza <b>${p}</b>, il tuo esercito <b class="${r<.85?'pos':r<1.25?'':'neg'}">${m}</b></small></span></div>`}
 // un covo nuovo nasce più forte con gli anni e con il prestigio del borgo
 // i covi dei predoni arrivano al massimo al doppio del livello del castello, e in dieci anni il tetto sale un po' alla volta fino al triplo
-// ai due livelli di difficoltà più alti i covi possono arrivare al 12, negli altri al 10
-const livTop=()=>S.diff==='hard'||S.diff==='epic'?12:10;
+// tetto dei covi: 10 di norma, 12 a Difficile, 15 a Leggendaria
+const livTop=()=>S.diff==='epic'?15:S.diff==='hard'?12:10;
 const covoK=()=>2+Math.min(1,yearsIn()/10),covoMax=()=>clamp(Math.round(Math.max(1,HL())*covoK()),1,livTop());
 function livNuovo(){return clamp(1+yearsIn()*.8+presK()*3+Math.random()*2-.7,1,livTop())}
 const livMax=()=>clamp(Math.floor(3+yearsIn()*1.2+presK()*4),3,livTop());
@@ -34,7 +34,7 @@ const covoVicino=()=>{const s=seat();if(!s)return null;const c0=compB(s),x=bcx(s
 {const G0=gueSec;gueSec=function(){if(S.founded&&S.cmp)for(const c of[...S.cmp]){if(c.g)continue;if(!c.t&&c.v>covoMax()){c.left=undefined;livCampo(c,covoMax())}
    if(c.t){if(!c.ost&&!c.dec&&S.time>c.exp-3){c.dec=1;const s=seat();if(c.v>3&&s&&S.time>(S.peace||0)&&keep()&&!S.wv&&!S.wave.kind&&comp(c.x,c.z)===compB(s)&&Math.random()<.35){const w=S.wave;w.raid={n:w.n,last:w.last,at:w.at};w.kind='barb';w.realm=-1;w.trib=0;w.warned=0;w.mrc=c.v;w.cv=c.v;w.cmp=c;w.sx=c.x;w.sz=c.z+3;w.sea=undefined;w.pow=(4+c.v*1.7)*1.5*(.6+.4*DIFF[S.diff].k);w.mira=1;w.at=S.time+WARN();emit(nomeC(c)+' è rimasta senza ingaggio e marcia sul borgo per saccheggiarlo!','war',c.x,c.z);sfx('horn')}}continue}
    if(c.gr===undefined)c.gr=S.time+YEAR*(.8+Math.random()*.6);if(S.time>c.gr){c.gr=S.time+YEAR*(.8+Math.random()*.6);if(c.v<livMax()&&livCampo(c,c.v+1)&&c===covoVicino())emit(CMPN[c.l]+' attira altri sbandati e sale al livello '+c.v+'.','bad',c.x,c.z)}}
-  G0();if(!S.founded)return;for(const q of S.cit||[]){if(q.war||q.vas||q.gar){q.gl=undefined;continue}if(q.gl===undefined)q.gl=S.time+YEAR*(1.6+Math.random()*1.4);if(S.time>q.gl){q.gl=undefined;if(livQ(q)<Math.min(10,CITL[q.i]+2)){q.lv=livQ(q)+1;if(UI.cit===q&&UI.panel==='cit')UI.side(1)}}}}}
+  G0();if(!S.founded)return;for(const q of S.cit||[]){if(q.war||q.vas||q.gar){q.gl=undefined;continue}if(q.gl===undefined)q.gl=S.time+YEAR*(1.6+Math.random()*1.4);if(S.time>q.gl){q.gl=undefined;if(livQ(q)<Math.min(citTop(),citL0(q.i)+2)){q.lv=livQ(q)+1;if(UI.cit===q&&UI.panel==='cit')UI.side(1)}}}}}
 UI.acts.cmat=function(){const c=UI.camp;if(!c?.t||!S.cmp.includes(c))return;const L=S.u.filter(u=>!u.dead&&!u.brd&&!u.ally);if(!L.length)return say('non hai soldati');if(UI.cmz!==c){UI.cmz=c;setTimeout(()=>{UI.cmz=null;if(UI.panel==='camp')UI.side(1)},3500);UI.side(1);return}UI.cmz=null;c.ost=1;c.exp=S.time+YEAR;campGo(c,L);UI.side(1)};
 // ---- cartellini sulla mappa: scudetto con il livello, verde se sei più forte, rosso se sei più debole
 let potT=-1,potV=0;const potOra=()=>{const t=Math.floor(S.time);if(t!==potT){potT=t;potV=potMia()}return potV};

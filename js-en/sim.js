@@ -9,9 +9,9 @@ const lvW=b=>B[b.t].w?B[b.t].w+(B[b.t].w>1?b.l:0):0;
 const dims=(t,r)=>r%2?[B[t].s[1],B[t].s[0]]:B[t].s;
 const bw=b=>dims(b.t,b.r)[0],bd=b=>dims(b.t,b.r)[1],bcx=b=>b.x+bw(b)/2,bcz=b=>b.z+bd(b)/2;
 // spese correnti di un edificio e paga dei soldati, al minuto
-const upOf=b=>B[b.t].u*.75*DIFF[S.diff].up*(1+b.l*.5)*(b.on||B[b.t].sv?1:.4), pagaMul=()=>1-.25*TK('condotta')-EF("wage");
+const upOf=b=>B[b.t].u*.75*DIFF[S.diff].up*(1+b.l*.5)*(b.on||B[b.t].sv?1:.4), pagaMul=()=>1-.25*TK('condotta')-EF("wage"), pagaU=k=>{const p=PAGA[k]||4;return p*pagaMul()*(p>=7?1-EF('pagap'):1)}; // pagap: saperi per le truppe scelte, dagli spadaccini in su
 const maxHp=b=>B[b.t].hp[Math.min(b.l,B[b.t].hp.length-1)]*(b.o&&b.t==='castle'?1.8:1)*(b.o?1:hpMul(b.t));
-const srad=b=>B[b.t].r?B[b.t].r+(B[b.t].sv?b.l*1.5:0)+(b.t==='market'&&!b.o&&TK('piazze')?4:0):0;
+const srad=b=>B[b.t].r?B[b.t].r+(B[b.t].sv?b.l*1.5:0)+(b.t==='market'&&!b.o&&TK('piazze')?4:0)+(b.t==='lumber'?b.l:0):0;
 const CASC=[40,80,150,240,340]; // capienza data dal castello
 const CAPM=[40,90,160,260], capOf=r=>{const cb=CIBO.has(r)?'granaio':'store';let c=60;for(const b of S.b)if(!b.dead&&b.grow>=1){if(b.t==='castle')c+=CASC[b.l];if(b.t==='rocca')c+=CASC[b.l]/2;if(b.t===cb)c+=CAPM[b.l];if(b.t==='port')c+=[50,80,120,180][b.l]}return c+EF('cap')};
 const reqs=t=>{if(!S.founded)return t==='port'?[]:["the trading port"];if(t==='port'&&!HL()&&!S.unl?.house)return["the castle"];const r=REQ[t];if(!r||S.unl?.[t])return[];const o=[];if(HL()<r[0])o.push(r[0]===1?"the castle":"castle level "+r[0]);for(const b of r[1])if(!cnt(b)&&!(b==='coalmine'&&cnt('charcoal')))o.push(B[b].n.toLowerCase());if(BT[t]&&!TK(BT[t]))o.push("the knowledge of "+TECH[BT[t]].n);return o};
@@ -106,7 +106,7 @@ function second(){ // una volta al secondo di gioco
     if(b.hap>40&&b.n>=1.5&&b.n<T.cap&&(S.sat.food??1)>.5){const q=Math.min(T.cap-b.n,b.n*.0006*natM()*(1+EF('nasc'))*(1+(b.hap-40)/40));b.n+=q;DEM()[0]+=q;S.nat=(S.nat||0)+q}else if(b.hap<32)b.n=Math.max(0,b.n-.06);
     if(S.plague>0&&!hasSv(b,'infirmary',0))b.n=Math.max(1,b.n-(TK('anat')?.015:.03));{const af=affittoDi(b,tm),im=impostaDi(b,tm,LV)*(1+agiDi(b.l)*AGI_T),due=af+im;b.af=af;b.im=im;aff+=af;imp+=im;b.td=due*.75;tax+=b.td;b.tx=Math.min((b.tx||0)+due*.5/60,due*3)}hs+=b.hap*b.n;hn+=b.n;b.ready=b.l<3&&!houseReady(b);
     if(S.auto&&b.ready&&sites().length<4&&canPay(upCost('house',b.l))&&Math.random()<.2){evolve(b);emit(B.house.lv[b.l]+": a house has been upgraded",'up',bcx(b),bcz(b))}}
-  S.hap=hn?hs/hn:60;let up=0;for(const b of S.b)up+=upOf(b);const arm=S.u.reduce((a,u)=>a+(u.mz||u.ally?0:PAGA[u.k]||4),0)*pagaMul(),cant=S.founded?(S.jw?.b||0)*SALARI.b+(S.jw?.p||0)*SALARI.p:0;
+  S.hap=hn?hs/hn:60;let up=0;for(const b of S.b)up+=upOf(b);const arm=S.u.reduce((a,u)=>a+(u.mz||u.ally?0:pagaU(u.k)),0),cant=S.founded?(S.jw?.b||0)*SALARI.b+(S.jw?.p||0)*SALARI.p:0;
   const tC=tax*taxMul(),bk=bankInc(),mB=up*upMul()+naviUp(),cU=courtUp();tax=tC+bk+(S.txR||0);up=mB+cU;S.fin={aff:aff*.75*taxMul(),imp:imp*.75*taxMul(),tax,up,arm,tr:S.trf||0,case:tC,banco:bk,man:mB,corte:cU,cant};inG('case',tC/60);inG('banco',bk/60);outG('man',mB/60);outG('corte',cU/60);outG('paghe',arm/60);outG('cant',cant/60);S.inc=tax-up-arm-cant+(S.trf||0);S.gold+=(tax-(S.txR||0)-up-arm-cant)/60;S.nopay=S.gold<=0&&cant>0?1:0;if(S.gold<0){S.gold=0;const cv0=cassaVuota();if(cv0===1)return;if(S.time%30<1&&!cv0)emit("The coffers are empty: raise taxes, sell goods or cut costs.",'bad');if(!cv0&&S.u.length&&S.time%20<1){const u=S.u[S.u.length-1];u.hp=0;killU(u);emit("A soldier deserts: you can no longer pay him.",'bad')}}
   for(const b of S.b){if(b.hp<maxHp(b)&&!fighting()&&!S.wx&&!(b.fire>0))b.hp=Math.min(maxHp(b),b.hp+maxHp(b)*.004);if(b.hp<=0){if(b.t==='hall'){sackHall(b);break}if(b.t==='house')S.camp+=b.n*.9;removeB(b,1);emit(B[b.t].n+": the fire leaves only ruins",'bad',bcx(b),bcz(b));break}}
   if(S.founded)events();goals();if(!S.demo){borgoSec();vitaSec();gueSec();sciSec();pirSec();fleetSec();shipSec();realmsSec()}if(S.time%15<1){S.hist.push([Math.round(POP()),Math.round(S.gold)]);if(S.hist.length>120)S.hist.shift()}
