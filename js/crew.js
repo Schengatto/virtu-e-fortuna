@@ -26,7 +26,7 @@ const depotsOn=i=>S.b.filter(b=>((b.t==='castle'||b.t==='store'||b.t==='outpost'
 const depotFor=(i,x,z)=>{let m=1e9,o=null;for(const b of depotsOn(i)){const d=Math.hypot(bcx(b)-x,bcz(b)-z);if(d<m){m=d;o=b}}return o};
 const verW=()=>(S.rc||0)+S.b.length*1000;
 function fieldTo(b){if(!b.df||b.dfv!==verW()&&S.time-b.dft>6){b.df=flow(cellsOf(b),0,1e9,null,70);b.dfv=verW();b.dft=S.time}return b.df}
-function crewSync(){const cr=S.crew||(S.crew=[]),want={};want['b'+W.home]=S.jw?.b??0;want['p'+W.home]=S.jw?.p??0;for(const o of S.b)if(o.t==='outpost'&&o.grow>=1){const k='b'+zoneB(o);want[k]=(want[k]||0)+2+o.l+(feuK(o)?2:0)}
+function crewSync(){const cr=S.crew||(S.crew=[]),want={};want['b'+W.home]=S.jw?.b??0;want['p'+W.home]=S.jw?.p??0;for(const o of S.b)if(o.t==='outpost'&&o.grow>=1){const k='b'+zoneB(o);want[k]=(want[k]||0)+2+o.l+(feuK(o)?2:0);const m='p'+k.slice(1);want[m]=(want[m]||0)+2+o.l+(feuK(o)?1:0)}
   for(const k in want){const role=k[0],i=+k.slice(1),L=cr.filter(c=>c.role===role&&c.i===i);for(let n=L.length;n<want[k];n++)cr.push({role,i,st:0,t:.3+n*.5,x:0,z:0,ry:0,ph:Math.random()*6,ld:null,mv:0});for(let n=L.length;n-->want[k];){const c=L.find(c=>!c.st)||L[n];c.gone=1;L.splice(L.indexOf(c),1)}}
   S.crew=cr.filter(c=>!c.gone&&want[c.role+c.i]!==undefined)}
 const comingTo=(b,r)=>{let n=0;for(const c of S.crew)if(c.b===b&&c.ld)n+=c.ld[r]||0;return n};
@@ -35,12 +35,12 @@ function spotOf(b,k){const w=bw(b),h=bd(b),q=[[.3,1,0,.2],[.75,1,0,.2],[1,.4,.2,
 function takeLoad(c,b){const L=lacks(b),cap=clamp(Math.round(b.site.m/6),5,22);let n=0;const ld={};for(const r in L){const q=Math.min(L[r],cap-n);if(q>0){ld[r]=q;n+=q}if(n>=cap)break}if(!n)return 0;c.b=b;c.ld=ld;return 1}
 function carryJob(c){const L=S.st_.filter(b=>b.site&&c.i===b.site.i&&!siteReady(b.site)&&sumO(lacks(b))>0);return L[0]}
 function crewTick(dt){S.crT=(S.crT||0)-dt;if(S.crT<=0){S.crT=.5;crewSync();S.st_=sites().sort(byPr);for(const b of S.st_)b.site.i=zoneB(b)}if(!S.st_)return;S.st_=S.st_.filter(b=>b.site&&!b.dead&&!b.site.hold);
-  const por=S.crew.some(c=>c.role==='p');
+  const porI={};for(const c of S.crew)if(c.role==='p')porI[c.i]=1;
   for(const c of S.crew){c.mv=0;c.hit=0;if(c.b&&(c.b.dead||!c.b.site)){c.b=null;c.ld=null;if(c.st)c.st=5}
     if(c.st===0||c.st===5){c.t-=dt;if(c.st===0&&c.t>0)continue;c.t=.6;
       // costruttore: prima i cantieri pronti
       if(c.role==='b'){const L=S.st_.filter(b=>b.site&&b.site.i===c.i&&siteReady(b.site)&&S.crew.filter(q=>q.b===b&&q.role==='b').length<4);if(L.length){const p=L[0],b=c.st===5&&B[p.t].line?L.filter(b=>b.t===p.t).sort((a,d)=>Math.hypot(bcx(a)-c.x,bcz(a)-c.z)-Math.hypot(bcx(d)-c.x,bcz(d)-c.z))[0]:L[0];if(c.st===0)out(c,depotFor(c.i,bcx(b),bcz(b)));c.b=b;c.st=3;c.sp=spotOf(b,S.crew.filter(q=>q.b===b&&q!==c).length);continue}}
-      const j=(c.role==='p'||!por||S.st_.filter(b=>b.site&&b.site.i===c.i).every(b=>!siteReady(b.site)))?carryJob(c):null;
+      const j=(c.role==='p'||!porI[c.i]||S.st_.filter(b=>b.site&&b.site.i===c.i).every(b=>!siteReady(b.site)))?carryJob(c):null;
       if(j){const d=depotFor(c.i,bcx(j),bcz(j));if(!d)continue;if(c.st===0){out(c,d);if(takeLoad(c,j)){c.st=1;c.t=.8;c.sp=spotOf(j,Math.floor(Math.random()*5))}}else{c.d=d;c.st=2}continue}
       if(c.st===5){c.d=depotFor(c.i,c.x,c.z);if(!c.d){c.st=0;continue}c.st=2}continue}
     if(c.st===1){if(c.t>0){c.t-=dt;c.hit=0;continue}if(!trek(c,c.sp[0],c.sp[1],fieldTo(c.b),dt,(sumO(c.ld)>6?.85:1.02)*(S.nopay?.5:1)))continue;const s=c.b.site;for(const r in c.ld)s.got[r]=Math.min(s.need[r],(s.got[r]||0)+c.ld[r]);const ld0=c.ld;c.ld=null;c.b=null;c.st=5;c.t=.3;

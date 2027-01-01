@@ -2868,3 +2868,6 @@ Svuota la stiva in magazzino => Empty the hold into the storehouse
 Il magazzino è pieno, a bordo di  => The storehouse is full, aboard 
  restano  =>  there remain 
  merci. =>  goods.
+Squadra dei cantieri:  => Building crew: 
+ costruttori e  =>  builders and 
+ manovali. Cresce con il livello del porto e con il castello del feudo. =>  labourers. It grows with the port’s level and with the fief’s castle.
