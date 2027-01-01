@@ -94,6 +94,7 @@ function produce(dt){deerTick(dt);S.rgt=(S.rgt||0)+dt;if(S.rgt>1){S.rgt=0;regrow
     b.p+=dt*(b.w/d.w)*spd(b)/(d.t*1.15);if(b.p>=1){b.p=0;b.run=0;finish(b)}}}
 // disegno
 function drawWork(dt,T){drawCrew(T);const amp=SPD?.75:0;
+  dettagli();
   for(const b of S.rvB?S.b.concat(S.rvB):S.b){if(!b.o)cantVista(b);if((b.grow<1||b.site)&&b.m){const w=bw(b),h=bd(b);
       if(!b.site)for(let i=0;i<3;i++){const x=b.x+w*[.2,.8,1.12][i],z=b.z+h*[1.1,1.12,.4][i],p={r:((b.id*7+i*37)%100)/100};putU('w_ham',x,hAt(x,z)+.02,z,Math.atan2(bcx(b)-x,bcz(b)-z),0,0,0,.95,0,gesto('w_ham',p))}if(!b.site&&SPD&&Math.random()<dt*2)puff(b.x+Math.random()*w,b.y+.3,b.z+h,2,.5)}
     if(b.ws)for(const w of b.ws){if(!w.st)continue;const c=WS[b.t];if(c.far==='sea'){const p=mosso(w,w.x,w.z,{t:.5,ry:w.ry}),r=CK*2.6+p.r*6;putU('boat',p.x,.02+Math.sin(T*1.6+w.ph)*.025,p.z,p.ry,0,0,lerp(-.3+Math.sin(CK*1.5+w.ph)*.35,-.75+Math.sin(r)*.42,p.m),1.15,Math.cos(r)*.035*p.m,[0,0,0,0,0,0,0,0,Math.sin(T*1.1+w.ph)*.035]);continue}

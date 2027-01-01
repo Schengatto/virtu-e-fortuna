@@ -70,7 +70,7 @@ const altezza=b=>{const q=bgeo(b.t,b.l,b.v,b.o);if(!q.boundingBox)q.computeBound
 // aggiorna l'aspetto di un cantiere: chiamata a ogni fotogramma, lavora solo quando la fase cambia
 function cantVista(b){const li=b.t==='wall'||b.t==='gate',f=faseDi(b);if(li){if(b.fas!==f){b.fas=f;G3.wd=1}return}if(!b.m)return;
   const k=f<0?(b.site?'s':''):f?'p':'v';if(k==='p')parziale(b);if(b.ck===k&&b.cm===b.m)return;b.ck=k;b.cm=b.m;if(b.sc){G3.sc.remove(b.sc);b.sc=null}
-  if(f<0&&b.pz){b.m.geometry=bgeo(b.t,b.l,b.v,b.o);b.pz.G.dispose();b.pz=null}b.m.visible=k!=='v';for(const c of b.m.children)c.visible=f<0;if(b.sail)b.sail.visible=f<0;if(!k)return;
+  if(f<0&&b.pz){b.m.geometry=bgeoV(b);b.pz.G.dispose();b.pz=null}b.m.visible=k!=='v';for(const c of b.m.children)c.visible=f<0;if(b.sail)b.sail.visible=f<0;if(!k)return;
   const w=bw(b),h=bd(b),H=clamp(altezza(b),.9,b.t==='castle'?3.2:2.4),K=w+'_'+h+'_'+k+(k==='v'?'':Math.round(H*3)),q=cantG[K]||(cantG[K]=(()=>{const g=new Geo();if(k!=='s')picchetti(g,w,h,k==='v');if(k!=='v')ponteggi(g,w,h,k==='s'?Math.min(H,1.6):H);return g.build()})());
   b.sc=new THREE.Mesh(q,mat3);b.sc.position.set(bcx(b),b.y,bcz(b));b.sc.castShadow=b.sc.receiveShadow=true;G3.sc.add(b.sc)}
 // tratto di mura non finito: m = lati collegati, come in wallPiece
