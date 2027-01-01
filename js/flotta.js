@@ -6,6 +6,7 @@ const NAVI={
  galea:{n:'Galea',cl:'g',vk:1,cap:40,tr:25,sp:1.3,hp:300,gun:14,u:9,t:80,lv:1,q:'caracca',k:{g:800,planks:80,wood:40,cloth:10,iron:20},d:'Nave da guerra leggera a remi e vela, la più veloce della flotta. Ideale per scortare i mercantili e dare la caccia ai pirati.'},
  galeone:{n:'Galeone da guerra',cl:'g',vk:4,cap:70,tr:50,sp:.84,hp:820,gun:32,u:18,t:150,lv:2,q:'bomb',k:{g:2200,planks:150,wood:60,cloth:20,iron:40,powder:15},d:'Trentadue cannoni su due ponti. Pesante ma robusto, batte le coste nemiche e protegge le tue.'},
  galeazza:{n:'Galeazza',cl:'g',vk:6,cap:60,tr:80,sp:.68,hp:1200,gun:44,u:26,t:200,lv:2,q:'bomb',k:{g:3200,planks:220,wood:90,cloth:24,iron:60,powder:25},d:'La fortezza del mare. Quarantaquattro cannoni e ottanta soldati a bordo, ma è la nave più lenta di tutte.'}};
+const nvSco=t=>NAVI[t]?.cl==='g'; // solo le navi da guerra scortano
 const nvGuer=t=>(NAVI[t]?.gun||0)>=8; // ha abbastanza cannoni per attaccare e scortare
 const NOMN=['La Fortuna','Santa Reparata','San Giorgio','Stella Maris','La Capitana','Santa Caterina','Il Leone','La Sirena','San Nicola','La Vittoria','Santa Chiara','Il Grifone','San Marco','La Speranza','Santa Lucia','Il Falcone'];
 const naveN=s=>NOMN[(s.nm??s.id)%NOMN.length], naveT=t=>Thumb('bnv'+t+P.lap,()=>{const g=new Geo();shipG(g,NAVI[t].vk,P.lap);return g},1.1,208).u;

@@ -34,4 +34,4 @@ const csG={};const csGeo=k=>csG[k]||(csG[k]=(()=>{const g=new Geo();g.ao=0;if(k=
  const C0=clearFx;clearFx=function(){C0();if(S?.cas)for(const c of S.cas)c.m=null}}
 // ---- salvataggio
 const csPack=()=>({cas:(S.cas||[]).map(c=>[Math.round(c.x*10)/10,Math.round(c.z*10)/10,c.r,Math.round(c.q),Math.round(S.time-c.t)])});
-{const L0=gloLoad;gloLoad=function(d){L0(d);S.cas=[];for(const a of Array.isArray(d.cas)?d.cas.slice(0,60):[])if(Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&(a[2]==='g'||Object.hasOwn(RES,a[2]))&&a[3]>0)S.cas.push({id:++S.uid,x:a[0],z:a[1],r:a[2],q:+a[3],t:S.time-clamp(+a[4]||0,3,CSVITA),a:Math.random()*6.283})}}
+{const L0=gloLoad;gloLoad=function(d){L0(d);if(d.cvT>0)S.cvT=+d.cvT;S.cas=[];for(const a of Array.isArray(d.cas)?d.cas.slice(0,60):[])if(Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&(a[2]==='g'||Object.hasOwn(RES,a[2]))&&a[3]>0)S.cas.push({id:++S.uid,x:a[0],z:a[1],r:a[2],q:+a[3],t:S.time-clamp(+a[4]||0,3,CSVITA),a:Math.random()*6.283})}}

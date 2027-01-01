@@ -1,7 +1,7 @@
 'use strict';
 // LIVELLI da 1 a 10 per accampamenti, compagnie di ventura e città: decidono quanti uomini difendono o attaccano e quanto sono forti
 function fasciaL(v){return v<3?0:v<6?1:v<9?2:3}
-const vetC=c=>1+(c.t?.03:.055)*(c.v-1), nomeC=c=>c.t?MERN[(c.x+c.z)%MERN.length]:CMPN[c.l];
+const vetC=c=>1+(c.t?.03:.055)*(c.v-1), nomeC=c=>c.t===2?COVN[c.l]:c.t?MERN[(c.x+c.z)%MERN.length]:CMPN[c.l];
 // più uomini esperti: colpi e vita crescono insieme
 function rinforza(u,f){u.vet=(u.vet||1)*f;u.max=Math.round(u.max*f);u.hp=Math.round(u.hp*f);return u}
 const MBASE=[1,4,7,9.5];
@@ -9,7 +9,7 @@ function merR(c){const K=MERK[c.l],f=1+.13*(c.v-MBASE[c.l]),o={};for(const k in 
 const MNEM={sword:'ksword',archer:'karch',pavis:'karch',strad:'kknight',halb:'kspear',xbow:'karch',knight:'kknight',organ:'kcata'};
 function rosaM(c){const K=merR(c),L=[];for(const k in K)for(let i=0;i<K[k];i++)L.push(MNEM[k]);return L}
 // chi c'è nel covo: ai livelli alti arrivano archibugi, spadoni e lanzichenecchi sbandati
-function truppaC(c,i){if(c.t){const L=rosaM(c);return L[i%L.length]}const v=c.v;return i===0&&v>2?'capo':v>7&&i%6===4?'barb':v>4&&i%5===2?'brute':v>6&&i%4===1?'pirgun':i%4===3?'bandarch':'bandit'}
+function truppaC(c,i){if(c.t===2)return i===0&&c.v>3?'capo':i%3===1?'pirgun':'pirate';if(c.t){const L=rosaM(c);return L[i%L.length]}const v=c.v;return i===0&&v>2?'capo':v>7&&i%6===4?'barb':v>4&&i%5===2?'brute':v>6&&i%4===1?'pirgun':i%4===3?'bandarch':'bandit'}
 // potenza: vita, corazza e danno al secondo in un solo numero, uguale per tutti così si può confrontare
 const potK=(k,f=1)=>{const u=U[k];return Math.sqrt(u.hp*(1+(u.ar||0)*.07)*u.dmg/u.cd)*(u.rng>2?1.25:1)*f/3};
 function potC(c){const n=c.left??campN(c);let p=0;for(let i=0;i<n;i++)p+=potK(truppaC(c,i),vetC(c));return Math.round(p)}
