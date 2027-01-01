@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.63.0';
+const VER = '0.64.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -179,6 +179,8 @@ const REQ = {
   aiuola:[1,[]],statua:[1,['quarry']],piazza:[1,['market','quarry']],fontana:[2,['well','quarry']],monumento:[3,['statua','smelter']],parco:[2,['garden']],piazzona:[3,['piazza','kiln']],arco:[3,['monumento']],battistero:[3,['chapel','glassworks']],tempio:[3,['arco']],colosso:[3,['monumento','artshop']],anfiteatro:[4,['tempio']],
   norcineria:[2,['farm']],conceria:[2,['hunter']],calzolaio:[2,['conceria','kiln']],vasaio:[2,['kiln']],gelseto:[3,['farm']],setificio:[3,['gelseto','kiln']],goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
+// le catene produttive si aprono tutte insieme: conta solo il livello del castello, non l'aver già costruito chi fornisce la materia prima
+for(const t in REQ)REQ[t][1]=B[t]?.o?[]:REQ[t][1].filter(b=>!B[b]?.o);
 // livello di castello richiesto per portare un edificio al livello successivo
 const HREQ = {cantiere:[2,3],house:[2,3,4],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' || t==='castle' ? 0 : (HREQ[t]||[2,4,5])[l];
 // requisiti per far crescere il castello: abitanti ed edifici
