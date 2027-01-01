@@ -1,5 +1,5 @@
 // ---- barra degli edifici: mostra solo ciò che si può costruire adesso
-const dispOn=()=>{if(UI.dsp===undefined){let v='';try{v=localStorage.getItem('bc_disp')}catch(e){}UI.dsp=v==='1'?1:0}return UI.dsp};
+const dispOn=()=>{if(UI.dsp===undefined){let v='';try{v=localStorage.getItem('bc_solo')}catch(e){}UI.dsp=v==='0'?0:1}return UI.dsp};
 const costruibile=t=>(t!=='bridge'||IT())&&unlocked(t)&&!(B[t].uniq&&S.b.some(b=>b.t===t));
 // ---- la manina: indica cosa toccare, sullo schermo o sulla mappa
 const MANO=`<svg viewBox="0 0 72 104" aria-hidden="true"><g stroke="#2c160c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M17 82h42l5 21H12z" fill="#8e1f2b"/><path d="M27 84l-3 18M38 84v18M49 84l3 18" stroke="#5f1019" stroke-width="2" fill="none"/><path d="M15 95h46" stroke="#e2b04a" stroke-width="3.4"/><path d="M14 75c3-4 45-4 48 0l1 6c-3 5-7 5-9 1-3 5-8 5-10 1-3 5-8 5-10 0-3 4-8 4-10 0-3 4-8 3-11-2z" fill="#fffaf0"/>

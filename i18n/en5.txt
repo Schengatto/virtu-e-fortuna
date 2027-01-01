@@ -2332,3 +2332,4 @@ Porta aperta nelle mura. => Gate opened in the wall.
 , più una porta nelle mura => , plus a gate in the wall
 , più => , plus
 porte nelle mura => gates in the wall
+Quello che cerchi è ancora bloccato o già costruito. Togli «Solo disponibili» per vederlo. => What you are looking for is still locked or already built. Turn off “Available only” to see it.
