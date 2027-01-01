@@ -130,7 +130,7 @@ const pactMin=v=>v===1?(TK('matrim')?8:20):(TK('matrim')?40:55), pactCost=v=>Mat
 function grantTech(k){if(!k||S.tech[k])return;TECH[k].q.forEach(grantTech);S.tech[k]=1}
 // i salvataggi di prima dell'albero conoscono già ciò che hanno costruito
 function legacyTech(){for(const b of S.b){grantTech(BT[b.t]);for(let l=0;l<b.l;l++)grantTech(LT[b.t]?.[l]);if(b.t==='archery'&&b.l>0)grantTech('archib')}for(const u of S.u)grantTech(UT[u.k])}
-const techWhy=(b,l)=>{const t=LT[b.t]?.[l];return t&&!TK(t)?'serve il sapere '+TECH[t].n:''};
+const techWhy=(b,l)=>{if(b.t==='opera')return operaWhy(b);const t=LT[b.t]?.[l];return t&&!TK(t)?'serve il sapere '+TECH[t].n:''};
 // ---- schermata
 const tImg=i=>{const[a,b,l]=i.split(':');return a==='s'?'icons/saperi/'+b+'.webp':a==='r'?rico(b).u:a==='u'?uico(b):bico(b,+l||0)};
 function portrait(c){const p=c.p,S1=p.f?'#eec3a2':'#dba77f',k=p.k;const hat={beret:`<path d="M17 27c-3-10 6-17 18-15 11 2 14 9 11 15z" fill="${p.c}"/><path d="M17 27h29v3H17z" fill="#1f1713"/>`,elmo:`<path d="M17 32c0-14 6-20 15-20s15 6 15 20l-4-4H21z" fill="#b5bfc7"/><path d="M31 9h2v20h-2z" fill="#8c98a3"/>`,tricorno:`<path d="M12 27c6-3 34-3 40 0-3-9-9-14-20-14S15 18 12 27z" fill="#2b211a"/>`,frate:`<path d="M18 30c0-9 5-15 14-15s14 6 14 15c-2-5-6-7-14-7s-12 2-14 7z" fill="${k}"/>`,balzo:`<circle cx="32" cy="22" r="14" fill="${p.c}"/><path d="M20 20c6-5 18-5 24 0M20 26c6-5 18-5 24 0" stroke="#e2b13c" stroke-width="2" fill="none"/>`,velo:`<path d="M15 46c-2-22 5-33 17-33s19 11 17 33l-6-4V28H21v14z" fill="#f1ebdd"/>`,nessuno:''}[p.h];

@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.66.0';
+const VER = '0.67.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -43,7 +43,7 @@ const CATS = [
   ['mat','Materiali','lumber',[['Legno',['lumber','sawmill','charcoal']],['Pietra e argilla',['quarry','claypit','kiln','glassworks']],['Ferro',['coalmine','ironmine','smelter','toolmaker']],['Sale e oro',['saltmine','goldmine']]]],
   ['art','Botteghe','weaver',[['Lana',['sheep','weaver','tailor']],['Seta',['gelseto','setificio']],['Cuoio',['conceria','calzolaio']],['Casa',['vasaio','apiary','chandler']],['Lusso',['scriptorium','artshop','goldsmith']]]],
   ['sap','Servizi','school',[['Fede e sapere',['chapel','school','academy']],['Salute',['doctor','dentist','infirmary']],['Denaro',['gabella','bank']],['Svago',['tavern','bath','arena']],['Verde',['garden','parco']]]],
-  ['dec','Decorazioni','fontana',[['Arredo',['aiuola','statua','fontana']],['Piazze',['piazza','piazzona']],['Monumenti',['monumento','arco','battistero','colosso','tempio','anfiteatro']]]],
+  ['dec','Decorazioni','fontana',[['Arredo',['aiuola','statua','fontana']],['Piazze',['piazza','piazzona']],['Monumenti',['monumento','arco','battistero','colosso','tempio','anfiteatro','opera']]]],
   ['mil','Guerra','barracks',[['Truppe',['barracks','archery','stable','siege']],['Armi',['weaponsmith','armorer','bowyer','powdermill']],['Mura e torri',['wall','gate','tower','beacon','fortezza']],['Artiglieria',['ballista','bastion','battery']],['Trappole',['stakes','fossa','tagliola','pece','mina','calderone']]]]].map(c=>[c[0],c[1],c[2],c[3].flatMap(g=>g[1]),c[3]]);
 const B = {
   castle:{n:'Castello',c:'mil',uniq:1,lv:['Mastio di legno','Rocca del podestà','Castello signorile','Castello ducale','Fortezza del principe'],d:'Il centro del borgo: il primo edificio da costruire dopo il porto. Il suo livello decide quali edifici puoi costruire e fin dove si evolvono. Custodisce tesoro e merci, addestra la milizia e tira sugli assalitori. Finito il castello hai tre anni di pace; se cade, la partita è persa.',s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:800,planks:70,stone:60,tools:12},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
@@ -126,6 +126,8 @@ const B = {
   battistero:{n:'Battistero',c:'dec',dec:1,uniq:1,d:'Otto lati di marmo bianco e verde con le porte dorate. Ce n’è uno solo.',s:[3,3],k:{g:17000,stone:420,bricks:140,glass:40,tools:50},u:30,r:14},
   tempio:{n:'Tempio antico',c:'dec',dec:1,uniq:1,d:'Colonne e timpano di un culto dimenticato, che gli umanisti vengono a disegnare. Ce n’è uno solo.',s:[3,4],k:{g:24000,stone:560,bricks:120,tools:70},u:34,r:14},
   anfiteatro:{n:'Anfiteatro romano',c:'dec',dec:1,uniq:1,d:'Le arcate di un’arena romana, in parte crollate, tornate a essere l’orgoglio della città. Ce n’è uno solo.',s:[5,5],k:{g:38000,stone:700,bricks:300,tools:100},u:50,r:17},
+  opera:{n:'La Grande Opera',c:'dec',uniq:1,lv:['Fondamenta della Grande Opera','Navate della Grande Opera','Facciata della Grande Opera','Cupola della Grande Opera'],d:'Il tempio più grande d’Italia, l’ultima prova del Magnifico. Si innalza in quattro tappe, e fra una e l’altra passa un anno di lavori. Ce n’è uno solo.',s:[5,5],k:{g:15000,stone:400,bricks:200,planks:100},u:30,r:18,
+    ups:[{g:20000,stone:450,iron:50,glass:60,candles:40},{g:28000,stone:400,maiolica:50,silk:50,art:40},{g:36000,bricks:400,jewels:40,books:40,art:50}]},
   gabella:{n:'Casa del gabelliere',c:'serv',lv:['Gabella','Esattoria','Camera dei conti'],d:'Gli esattori passano di casa in casa a riscuotere. Senza di loro una parte delle tasse non arriva mai in cassa.',s:[2,2],k:{g:140,planks:8,stone:6},w:1,u:3,r:20,act:'serv'},
   doctor:{n:'Medico',c:'serv',lv:['Medico condotto','Speziale e medico','Collegio dei medici'],d:'Visita le case vicine: rallenta il contagio e accorcia le malattie.',s:[2,2],k:{g:110,planks:8,stone:3},w:1,u:4,sv:'doctor',r:12,act:'serv'},
   dentist:{n:'Cavadenti',c:'serv',lv:['Barbiere cavadenti','Cerusico','Maestro cerusico'],d:'Denti, salassi e piccole ferite: aiuta a guarire e tiene su il morale.',s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
@@ -163,7 +165,7 @@ B.rocca={...B.castle,n:'Castello del feudo',uniq:0,max:1,c:'mil',d:'Il castello 
 for (const [c,,,L] of CATS) for (const t of L) B[t].c = c;
 // edifici con il quarto livello: si apre con il castello al quinto
 const L4 = new Set(['store','granaio','port','market','fisher','farm','mill','bakery','dairy','brewery','winery','lumber','sawmill','quarry','kiln','glassworks','coalmine','ironmine','smelter','toolmaker','weaver','goldsmith','school','academy','infirmary','bank','wall','gate','tower','bastion','barracks','weaponsmith']);
-const MAXLV = t => B[t]?.dec ? 0 : t === 'hall' || t === 'castle' || t === 'rocca' ? 4 : t === 'house' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
+const MAXLV = t => B[t]?.dec ? 0 : t === 'hall' || t === 'castle' || t === 'rocca' ? 4 : t === 'house' || t === 'opera' ? 3 : t === 'road' || t === 'bridge' ? 0 : L4.has(t) ? 3 : 2;
 function upCost(t, l) { // costo per passare dal livello l a l+1
   const d = B[t]; if (d.ups) return d.ups[l];
   const s = Math.max(1, Math.round(d.s[0] * d.s[1] / 4)), g = d.k.g;
@@ -176,13 +178,13 @@ const REQ = {
   farm:[2,[]],mill:[2,['farm']],bakery:[2,['mill','kiln']],sheep:[2,[]],weaver:[2,['sheep']],chapel:[2,['quarry']],hopfarm:[2,['farm']],brewery:[2,['hopfarm']],tavern:[2,['brewery']],port:[0,[]],outpost:[2,['port']],rocca:[2,['outpost']],cantiere:[1,['port','sawmill']],saltmine:[2,['port']],
   charcoal:[2,['lumber']],coalmine:[2,['quarry']],ironmine:[2,['quarry']],smelter:[2,['ironmine','coalmine']],toolmaker:[2,['smelter']],archery:[2,['barracks']],bowyer:[2,['archery','sheep']],infirmary:[2,['chapel']],garden:[1,[]],gabella:[1,['market']],doctor:[1,['market']],dentist:[2,['doctor']],
   dairy:[3,['farm']],vineyard:[3,['farm']],winery:[3,['vineyard']],apiary:[3,[]],chandler:[3,['apiary']],tailor:[3,['weaver']],glassworks:[3,['coalmine','kiln']],school:[1,['market']],bath:[3,['well','kiln']],weaponsmith:[3,['smelter']],armorer:[3,['smelter']],stable:[3,['farm','barracks']],siege:[3,['toolmaker','archery']],powdermill:[2,['coalmine','saltmine']],artshop:[3,['school']],bank:[3,['market']],academy:[4,['school']],
-  aiuola:[1,[]],statua:[1,['quarry']],piazza:[1,['market','quarry']],fontana:[2,['well','quarry']],monumento:[3,['statua','smelter']],parco:[2,['garden']],piazzona:[3,['piazza','kiln']],arco:[3,['monumento']],battistero:[3,['chapel','glassworks']],tempio:[3,['arco']],colosso:[3,['monumento','artshop']],anfiteatro:[4,['tempio']],
+  aiuola:[1,[]],statua:[1,['quarry']],piazza:[1,['market','quarry']],fontana:[2,['well','quarry']],monumento:[3,['statua','smelter']],parco:[2,['garden']],piazzona:[3,['piazza','kiln']],arco:[3,['monumento']],battistero:[3,['chapel','glassworks']],tempio:[3,['arco']],colosso:[3,['monumento','artshop']],anfiteatro:[4,['tempio']],opera:[4,[]],
   norcineria:[2,['farm']],conceria:[2,['hunter']],calzolaio:[2,['conceria','kiln']],vasaio:[2,['kiln']],gelseto:[3,['farm']],setificio:[3,['gelseto','kiln']],goldmine:[4,['ironmine']],goldsmith:[4,['goldmine']],scriptorium:[3,['school','chandler']],arena:[4,['stable']]
 };
 // le catene produttive si aprono tutte insieme: conta solo il livello del castello, non l'aver già costruito chi fornisce la materia prima
 for(const t in REQ)REQ[t][1]=B[t]?.o?[]:REQ[t][1].filter(b=>!B[b]?.o);
 // livello di castello richiesto per portare un edificio al livello successivo
-const HREQ = {cantiere:[2,3],house:[2,3,4],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' || t==='castle' ? 0 : (HREQ[t]||[2,4,5])[l];
+const HREQ = {opera:[4,5,5],cantiere:[2,3],house:[2,3,4],chapel:[3,4],wall:[2,4,5],gate:[2,4,5],tower:[2,4,5]}, hreq = (t,l) => t==='hall' || t==='castle' ? 0 : (HREQ[t]||[2,4,5])[l];
 // requisiti per far crescere il castello: abitanti ed edifici
 const HALL_UP = [{p:45,b:['market','sawmill','quarry']},{p:110,b:['bakery','weaver','chapel','tavern','port']},{p:230,b:['school','bath','toolmaker','glassworks','winery']},{p:420,b:['scriptorium','goldsmith','arena','artshop']}];
 const RESERVE = {stone:1100,clay:1100,ore:800,coal:900,salt:700,gold:350}; // quantità estraibile prima che la vena si esaurisca
@@ -233,6 +235,7 @@ const REALMS = [
 const FOES = {
   rebel:{n:'Ribelli',c:'#a5452a',mix:[['rebel',.7],['rebela',.3]],cost:1,aim:['gabella','bank','store','granaio','castle','market'],txt:'Il popolo infelice prende le armi e assalta i palazzi.'},
   bandit:{n:'Predoni',c:'#8a5a2b',mix:[['bandit',.75],['bandarch',.25]],cost:1,aim:['store','market','fisher','lumber','sawmill'],txt:'Una banda di predoni esce dai boschi dell’interno per rubare monete e merci.'},
+  lega:{n:'La Lega contro di te',c:'#5a1c3a',sea:1,mix:[['kspear',.3],['ksword',.3],['karch',.2],['kknight',.13],['kcata',.07]],cost:1.9,aim:['castle'],txt:'Tutte le potenze d’Italia marciano insieme sul tuo castello.'},
   barb:{n:'Lanzichenecchi',c:'#b3261e',sea:1,mix:[['barb',.88],['brute',.12]],cost:1.6,aim:['house','market','farm'],txt:'Mercenari senza paga sbarcano sulla costa per saccheggiare e bruciare le case.'},
   viking:{n:'Corsari barbareschi',c:'#2b7a9b',mix:[['viking',.75],['berserk',.25]],cost:1.6,sea:1,aim:['port','fisher','store','market','chapel'],txt:'Galee a remi all’orizzonte: i corsari puntano sul porto.'},
   pirate:{n:'Pirati',c:'#1f1b1d',mix:[['pirate',.75],['pirgun',.25]],cost:1.5,sea:1,aim:['port','store','market','fisher','bank'],txt:'Vele nere all’orizzonte.'},

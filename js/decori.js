@@ -1,7 +1,7 @@
 'use strict';
 // DECORI: aiuole, piazze, statue di ogni misura, fontane, parchi e monumenti antichi. Non hanno livelli né lavoratori: rendono più bella la zona.
 const MARM='#dcd3c2',MAR2='#c9bea9',ROSA='#b98a76',VERD='#5c7f6c',TRAV='#cdbb98',TRA2='#b5a27e',ACQ='#3f8ea6',ACQ2='#8fc9d4',BRON='#7d5f34',OROD='#c99a35',SCHI='#8f8a82';
-const DECORI=['aiuola','statua','fontana','monumento','colosso','piazza','piazzona','parco','arco','battistero','tempio','anfiteatro'];
+const DECORI=['aiuola','statua','fontana','monumento','colosso','piazza','piazzona','parco','arco','battistero','tempio','anfiteatro','opera'];
 const FIORI=['#c9507e','#d9b23f','#ece6d8','#8a55a8','#c4442f'];
 // cornice sagomata su pianta rettangolare: gradini sottili che sporgono verso l'alto
 const cornice=(g,x,y,z,w,d,c=MARM,s=1)=>{g.box(x,y,z,w+.03*s,.022*s,d+.03*s,c);g.box(x,y+.022*s,z,w+.075*s,.024*s,d+.075*s,c);g.box(x,y+.046*s,z,w+.13*s,.03*s,d+.13*s,c);return y+.076*s};
@@ -79,6 +79,37 @@ MODEL.anfiteatro=g=>{g.box(0,-.25,0,4.94,.27,4.94,'#a9a26c',11);const n=30,R=2.3
     if(h===3){g.box(0,1.86,0,L+.02,.4,.24,TRAV,1);if(i%2){g.box(0,1.98,.125,.12,.15,.01,'#3f352a');g.box(0,1.955,.13,.16,.02,.03,MARM)}g.box(L*.49,1.88,.13,.05,.36,.03,MARM);g.box(0,2.24,0,L+.02,.04,.3,MAR2);g.box(0,2.28,0,L+.03,.04,.36,MARM)}g.pop()}
   for(let i=0;i<9;i++){const a=-.95+i*.2,r=2.2+.15*hsh(i,5);if(i%2)g.blob(Math.cos(a)*r,.08,Math.sin(a)*r*.87,.12,.1,.12,'#6f8a44',8,i);else{g.push(Math.cos(a)*r,.02,Math.sin(a)*r*.87,i);g.box(0,0,0,.18,.11,.13,i%4?MAR2:TRA2);g.pop()}}g.pop()};
 // ---- gente a passeggio dove si sta bene
+// LA GRANDE OPERA: pianta a croce latina in quattro tappe, dalle fondamenta alla cupola
+MODEL.opera=(g,l)=>{const M=MARM,V=VERD,C='#e9dcc0',R=P.red,rig=(x,y,z,w,d,n,h)=>{for(let i=0;i<n;i++)g.box(x,y+i*h,z,w,.06,d,V)},
+  ponte=(x,z,w,h,r=0)=>{g.push(x,0,z,r);for(let i=0;i<=3;i++)g.seg([-w/2+w*i/3,0,0],[-w/2+w*i/3,h,0],.022,.022,P.wd,3,4);for(let y=.5;y<=h;y+=.55){g.box(0,y,.05,w,.03,.2,P.wd,3)}for(let i=0;i<3;i++)g.seg([-w/2+w*i/3,0,.01],[-w/2+w*(i+1)/3,h,.01],.014,.014,P.wd2,3,4);g.pop()};
+  g.box(0,-.25,0,4.9,.3,4.9,'#c2b59b',12);g.box(0,.05,-.1,2.5,.12,4.5,'#d8ccb2',12);g.box(0,.05,-.75,4.3,.12,1.5,'#d8ccb2',12);
+  if(l<1){for(const[x,z,w,d]of[[-.62,.55,.16,3],[.62,.55,.16,3],[-1.15,.7,.14,2.6],[1.15,.7,.14,2.6],[0,-2.15,1.4,.16],[-2.05,-.75,.16,1.4],[2.05,-.75,.16,1.4],[-1.35,-1.42,1.3,.16],[1.35,-1.42,1.3,.16],[-1.4,-.08,1.2,.14],[1.4,-.08,1.2,.14],[0,2.02,2.4,.18]])g.box(x,.15,z,w,.42+((x*7+z*3)%1)*.16,d,C,1);
+   for(const[x,z]of[[-.62,-.3],[.62,-.3],[-.62,-1.3],[.62,-1.3]])g.cyl(x,.15,z,.2,.18,.8,8,M,1);ponte(-1.75,1.6,1.3,1.4,1.57);
+   g.push(1.75,.05,1.5);g.seg([0,0,0],[0,2.3,0],.07,.05,P.wd,3,6);g.seg([-.5,1.9,0],[1,2.5,0],.05,.04,P.wd,3,6);g.seg([.95,2.45,0],[.95,1.1,0],.012,.012,'#c9b27a',9,4);g.box(.95,.85,0,.3,.24,.26,M,1);for(const s of[-1,1])g.seg([s*.45,0,.3],[0,1.2,0],.035,.03,P.wd,3,5);g.pop();
+   for(let i=0;i<9;i++)g.box(-2+(i%3)*.34,.05+Math.floor(i/6)*.2,2.05-(Math.floor(i/3)%2)*.3,.3,.19,.24,i%2?M:C,1);return}
+  const H=1.7,Hl=.95,fin=l>1;
+  // navata, navatelle e transetto
+  g.box(0,.15,.35,1.3,H,3.4,C,1);for(const s of[-1,1]){g.box(s*.93,.15,.5,.58,Hl,3.1,C,1);g.quad(s>0?[.64,Hl+.5,2.07]:[-1.26,Hl+.13,2.07],s>0?[1.26,Hl+.13,2.07]:[-.64,Hl+.5,2.07],s>0?[1.26,Hl+.13,-1.05]:[-.64,Hl+.5,-1.05],s>0?[.64,Hl+.5,-1.05]:[-1.26,Hl+.13,-1.05],R,2);
+   for(let i=0;i<5;i++){win(g,s*1.225,.45,-.75+i*.62,s>0?1:3,1.5);win(g,s*.655,1.38,-.6+i*.6,s>0?1:3,1.2);g.box(s*1.24,.15,-.45+i*.62,.07,Hl,.12,M,1)}}
+  g.gable(0,.15+H,.35,1.3,.55,3.4,R,2,C,1,'z',.08);
+  g.box(0,.15,-.75,4,H-.1,1.25,C,1);g.gable(0,H+.05,-.75,4,.52,1.25,R,2,C,1,'x',.08);for(const s of[-1,1]){win(g,s*1.5,.55,-.12,0,1.7);win(g,s*1.5,.55,-1.38,2,1.7);rose(g,s*1.99,1.1,-.75,.01)}
+  // abside con tre absidiole
+  g.cyl(0,.15,-1.75,.62,.62,H-.25,12,C,1);g.cyl(0,H-.1,-1.75,.68,0,.38,12,R,2,0);for(const a of[-.9,0,.9])g.cyl(Math.sin(a)*.62,.15,-1.75-Math.cos(a)*.55,.3,.3,.75,9,C,1).cyl?.(Math.sin(a)*.62,.9,-1.75-Math.cos(a)*.55,.34,0,.22,9,R,2,0);
+  rig(0,.5,-.75,4.04,1.29,fin?4:0,.35);
+  // tamburo: basso finché la cupola non c'è
+  const y=H+.25,T=l>2?.95:.4;g.cyl(0,y-.3,-.75,.98,.95,T+.3,8,l>2?M:C,1);if(l>2)for(let i=0;i<8;i++){const a=i*Math.PI/4+.26+Math.PI/8;g.push(Math.sin(a)*.88,y+.5,-.75+Math.cos(a)*.88,0,1,Math.PI/2);g.pop();g.push(0,0,-.75,a);win(g,0,y+.3,.9,0,1.5);g.pop()}
+  if(l>2){g.cyl(0,y+T,-.75,1.04,1.04,.08,8,PS);const n=7,r0=1,h=1.35;for(let i=0;i<n;i++){const a=i/n*1.45,b=(i+1)/n*1.45;g.cyl(0,y+T+.08+Math.sin(a)*h,-.75,r0*Math.cos(a),r0*Math.cos(b),(Math.sin(b)-Math.sin(a))*h,8,'#b5482c',2,0)}
+   for(let k=0;k<8;k++){const q=k*Math.PI/4+.26;let p=null;for(let i=0;i<=n;i++){const a=i/n*1.45,c=[Math.cos(q)*r0*Math.cos(a)*1.02,y+T+.08+Math.sin(a)*h,-.75+Math.sin(q)*r0*Math.cos(a)*1.02];if(p)g.seg(p,c,.045,.04,'#f4eede',0,5);p=c}}
+   const t=y+T+h+.05;g.cyl(0,t,-.75,.17,.15,.42,8,M);for(let i=0;i<8;i++){const a=i*Math.PI/4;g.box(Math.cos(a)*.16,t,-.75+Math.sin(a)*.16,.035,.4,.035,PS)}g.cyl(0,t+.42,-.75,.2,0,.34,8,M);g.ball(0,t+.84,-.75,.085,.085,.085,P.gd,0);g.box(0,t+.9,-.75,.025,.24,.025,P.gd);g.box(0,t+1.02,-.75,.13,.025,.025,P.gd)}
+  else ponte(0,.02,1.9,H+.9);
+  // campanile
+  if(fin){g.push(-1.75,0,1.62);const h=l>2?3.7:2.5;g.box(0,.05,0,.66,h,.66,M,1);for(let i=0;i<(l>2?4:3);i++){g.box(0,.6+i*.8,0,.72,.06,.72,V);for(const f of[0,1,2,3])bif(g,f%2?(f===1?.335:-.335):0,.85+i*.8,f%2?0:f?-.335:.335,f,1.1)}g.box(0,h+.05,0,.8,.1,.8,PS);if(l>2)g.hip(0,h+.15,0,.66,.42,.66,R,2,.05);else ponte(0,.42,.8,2.9);g.pop()}
+  // facciata
+  const z=2.15;if(fin){g.box(0,.1,z,2.56,1.15,.12,M);g.box(0,1.2,z,1.42,.95,.12,M);g.tri([-.74,2.14,z+.06],[.74,2.14,z+.06],[0,2.66,z+.06],M);g.tri([.74,2.14,z-.06],[-.74,2.14,z-.06],[0,2.66,z-.06],M);for(const s of[-1,1]){g.tri(s>0?[.7,1.24,z+.06]:[-1.28,1.24,z+.06],s>0?[1.28,1.24,z+.06]:[-.7,1.24,z+.06],s>0?[.7,1.72,z+.06]:[-.7,1.72,z+.06],M);g.seg([s*.02,2.68,z],[s*.78,2.14,z],.035,.035,PS,0,5);g.seg([s*.7,1.74,z],[s*1.3,1.24,z],.035,.035,PS,0,5)}
+   for(const y0 of[.42,.82,1.2])g.box(0,y0,z+.03,2.58,.045,.1,V);for(const x of[-1.24,-.68,.68,1.24])g.box(x,.1,z+.04,.09,1.12,.12,V);for(const x of[-.66,.66])g.box(x,1.22,z+.04,.08,.9,.12,V);rose(g,0,1.68,z+.06,.3);for(const[x,k,h]of[[0,.34,.46],[-.95,.22,.32],[.95,.22,.32]]){g.push(x,.1,z+.06);portal(g,0,0,0,k,h);g.pop()}cross(g,0,2.66,z);
+   for(let i=0;i<3;i++)g.box(0,-.0+.03*i,z+.5-i*.12,2.5-i*.1,.07,.3,PS)}
+  else{g.box(0,.15,z,1.3,H-.1,.1,C,1);for(const s of[-1,1])g.box(s*.93,.15,z,.58,Hl-.05,.1,C,1);portal(g,0,z+.06,0,.34,.5);ponte(0,z+.22,2.3,2.1)}
+};
 const PASS={piazza:3,piazzona:8,parco:6,fontana:2,anfiteatro:4,battistero:2,tempio:3};
 {const D0=drawTrav;drawTrav=function(T){D0(T);if(S.demo&&!PLAY)return;for(const b of S.b){const n=PASS[b.t];if(!n||b.grow<1||Math.abs(b.x-CAM.sx)>45||Math.abs(b.z-CAM.sz)>45)continue;const R=Math.min(bw(b),bd(b))/2*(b.t==='anfiteatro'?.34:.78),m=Math.min(n,Math.ceil(POP()/12));for(let i=0;i<m;i++){const w=i%3===2,q=i*2.399+b.id,a=q+(w?0:T*.11*(i%2?1:-1)),r=R*(.72+.28*hsh(i,b.id)),x=bcx(b)+Math.cos(a)*r,z=bcz(b)+Math.sin(a)*r;putU('f'+(i%3+1)+(i%2),x,b.y+.05,z,w?-a-Math.PI/2:-a+(i%2?0:Math.PI),T*5+i,w||!SPD?0:.5,0,.95)}}}}
 // quanto un edificio abbellisce la zona, per il cartellino di costruzione e la scheda

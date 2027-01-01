@@ -1,6 +1,6 @@
 'use strict';
 // PRESTIGIO: la fama del feudo. Nasce da gente, edifici, castelli, artisti e soprattutto monumenti; porta felicità, forestieri e talenti, ma anche nemici
-const PREG={aiuola:1,garden:3,statua:4,fontana:10,piazza:10,parco:20,monumento:45,piazzona:65,arco:80,battistero:95,colosso:115,tempio:145,anfiteatro:220};
+const PREG={aiuola:1,garden:3,statua:4,fontana:10,piazza:10,parco:20,monumento:45,piazzona:65,arco:80,battistero:95,colosso:115,tempio:145,anfiteatro:220,opera:90};
 const FAMA=[[0,'Borgo sconosciuto'],[150,'Borgo rispettato'],[350,'Città nota'],[600,'Città illustre'],[1050,'Splendore d’Italia'],[1600,'Faro del Rinascimento']], PMAX=2000;
 // quanto pesa un abitante secondo la sua casa, i punti del castello per livello e la parte che vale ogni copia in più dello stesso edificio
 const PCASA=[.3,.5,.85,1.4],PCAST=[20,50,90,140,200],PCOPIA=.6;
@@ -13,7 +13,7 @@ function presParti(i){const io=i<0,L=io?S.b:S.rv[i].b,h=clamp((io?S.hap??60:62)/
   return{
     pop:4.2*Math.pow(pop*(.4+1.1*h),.62), // cresce sempre, ma una metropoli non schiaccia il resto
     civ:copie(L.filter(eCivile),b=>4*(1+.5*b.l)*intatto(b)*(io&&(b.con<0||!b.on)?.3:1)),
-    mon:copie(L.filter(b=>PREG[b.t]),b=>PREG[b.t]*intatto(b)),
+    mon:copie(L.filter(b=>PREG[b.t]),b=>PREG[b.t]*(b.t==='opera'?1+b.l:1)*intatto(b)),
     pot:(lv>=0?PCAST[Math.min(4,lv)]*(K?intatto(K):1):0)+L.reduce((a,b)=>a+(b.t==='outpost'?25*intatto(b):b.t==='rocca'?(20+10*b.l)*intatto(b):0),0)+(io?(S.cit||[]).reduce((a,q)=>a+(q.vas?[0,20,35,60][CITD[q.i].t]:0),0):0),
     cul:io?Object.keys(S.tech).length*1.5+S.court.length*15:Math.min(120,S.rv[i].step*.8),
     arm:6*Math.sqrt(Math.max(0,io?S.army||0:S.rv[i].mil))+(io?6*Math.sqrt(S.won||0):0)}}
