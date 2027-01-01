@@ -34,7 +34,7 @@ case "$A" in
   tar -tzf "$T/p.tar.gz" | grep -qE '(^/|(^|/)\.\.(/|$))' && fermo "percorsi non ammessi."
   [ "$(awk '{s+=$3}END{printf "%d",s}' "$T/l")" -le $((MAX*4)) ] || fermo "contenuto troppo grande."
   mkdir "$N"; tar -xzf "$T/p.tar.gz" -C "$N" --no-same-owner --no-same-permissions
-  for f in index.html sw.js js/data.js js-en/data.js lib/three.min.js privacy.html note-legali.html; do [ -s "$N/$f" ] || fermo "manca $f."; done
+  for f in index.html sw.js elenco.json js/data.js js-en/data.js lib/three.min.js privacy.html note-legali.html; do [ -s "$N/$f" ] || fermo "manca $f."; done
   grep -q "const VER = '${V%-*}'" "$N/js/data.js" || fermo "la versione non corrisponde."
   chmod -R a+rX,go-w "$N"
   if [ -d "$BASE/releases/$V" ]; then [ "$(ora)" = "$V" ] && { echo "online $V (già presente)"; exit 0; }; rm -rf "${BASE:?}/releases/$V" 2>/dev/null || fermo "non riesco a sostituire $V."; fi

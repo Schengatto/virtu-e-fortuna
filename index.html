@@ -338,7 +338,7 @@ select{font:inherit;font-weight:700;color:#fff1d6;min-height:42px;padding:4px 40
 #title h1 img{object-fit:contain;object-position:left center;max-height:35vh;width:auto;max-width:min(430px,86vw)}.mob #title h1 img,.land #title h1 img{object-position:center}.mob #title h1 img{max-height:40vh}.land #title h1 img{max-height:74vh}#title .leg{display:flex;flex-wrap:wrap;gap:0 14px;margin:2px 0 0;font-size:13.5px;color:#d3bf95}#title .leg a{color:#f3d58a;padding:5px 0;text-underline-offset:3px}#title.form .leg{display:none}
 @media (max-height:820px){body:not(.mob):not(.land) #title h1 img{max-height:29vh}body:not(.mob):not(.land) #title .by{margin-top:4px}body:not(.mob):not(.land) .mf{margin-top:12px}}
 #title .leg{margin-top:12px;align-items:center}#title .leg #ver{font-size:13.5px;opacity:.85}@media(max-height:520px){#title .leg{margin-top:4px}}
-#title .leg #agg{background:none;border:0;padding:5px 0;font:inherit;font-size:13.5px;color:#d3bf95;cursor:pointer;text-align:left}#title .leg #agg:not(:disabled):hover{color:#f3d58a}#title .leg #agg.pronta{background:#f3d58a;color:#3a1c0c;font-weight:700;font-size:15px;padding:7px 14px;border-radius:5px}#title .leg #agg.errore{color:#ffc2a6}#title .leg #agg:disabled{cursor:default;opacity:.8}
+
 #log .medl{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 7px;font-weight:400;font-size:15px;opacity:.94;animation:medin .4s}#log .medl .med{width:20px}@keyframes medin{from{opacity:0}}.meds em{margin-left:8px;padding:1px 7px;border-radius:9px;background:#f6cf6a;color:#4a2a0c;font:700 13px 'Alegreya Sans',sans-serif;letter-spacing:0;vertical-align:2px}.mnew #hud [data-a="menu"],.mnew .medb{position:relative}.mnew #hud [data-a="menu"]:after,.mnew .medb:after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#f6cf6a;box-shadow:0 0 0 2px #5a1510}@media(prefers-reduced-motion:reduce){#log .medl{animation:none}}
 
 #tabs{gap:0;background:linear-gradient(#00000080,#000000a8),var(--tex,#4a2f1a);border:1.5px solid var(--gem);border-bottom:0;border-radius:9px 9px 0 0;box-shadow:0 0 0 1px #0009}
@@ -412,6 +412,12 @@ img[src*="icons/truppe/"]{object-fit:cover;border-radius:4px;box-shadow:0 0 0 1p
 #modal.trm>div{width:min(780px,100%)!important}
 body.sh:not(.mob):not(.land) #cart{left:calc(50% - 170px)}.mob.sh #cart{display:none}
 @media(max-height:520px) and (min-aspect-ratio:1/1){#title::after{background:linear-gradient(90deg,#1d1209b0,#1d1209e0 42%,#1d1209c8 74%,#1d120900)}}
+#title .leg #ver{margin-right:-6px}#title .leg #agg{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:0;min-width:0;height:26px;padding:0 5px;background:none;border:0;border-radius:13px;box-shadow:none;color:#cdb88c;font:500 13.5px 'Alegreya Sans',sans-serif;text-shadow:none;cursor:pointer;overflow:hidden}
+#agg::before{content:'';position:absolute;inset:-9px -6px}#agg svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#agg .v,#agg.ultima .g{display:none}#agg.ultima .v{display:block}#agg.ultima svg{color:#9cc46a}#agg.offline{opacity:.6}#agg:not(:disabled):hover{color:#f3d58a}#agg span:empty{display:none}
+#agg.cerca svg,#agg.scarica svg{animation:agira 1s linear infinite}@keyframes agira{to{transform:rotate(360deg)}}#agg i{position:absolute;left:0;bottom:0;height:2px;background:#e5bd5c;transition:width .3s}
+#title .leg #agg.t{padding:0 10px 0 7px}#title .leg #agg.scarica{background:#0000004d;color:#f3d58a;opacity:1}#title .leg #agg.errore{color:#ffc2a6}#title .leg #agg.pronta{height:32px;border-radius:16px;padding:0 14px 0 10px;background:#a92c24;color:#fff3dc;font-weight:700;font-size:15px}
+@media(prefers-reduced-motion:reduce){#agg svg{animation:none!important}}
+@media(min-width:620px){#title .leg #agg{margin-right:-260px}#title .leg #agg.pronta{margin-top:-4px;margin-bottom:-4px}}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>

@@ -2272,3 +2272,15 @@ Il castello è finito => The castle is finished
 Il borgo è sotto attacco => The town is under attack
 Il porto è fondato => The port is founded
 Vele nere all’orizzonte => Black sails on the horizon
+
+Aggiornato alla => Updated to
+Hai già l’ultima versione => You already have the latest version
+Aggiornamento alla => Updating to
+Aggiornamento del gioco => Updating the game
+Un momento e si riparte => Back in a moment
+È pronta una nuova versione del gioco: entrerà da sola quando torni al menu iniziale. => A new version of the game is ready: it will switch over by itself when you go back to the main menu.
+Arriva la => Getting
+Riprova ad aggiornare => Retry the update
+Controllo gli aggiornamenti => Checking for updates
+Il gioco è aggiornato. Tocca per controllare di nuovo => The game is up to date. Tap to check again
+Aggiorna alla => Update to
