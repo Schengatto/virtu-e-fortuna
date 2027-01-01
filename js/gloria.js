@@ -7,7 +7,7 @@ const vasN=()=>(S.cit||[]).filter(q=>q.vas).length, cadN=()=>(S.nr||0)?S.rv.slic
 const gloRiv=()=>[[],[0],[0,2],[0,1,2]][S.nr]||[];
 // il più illustre fra regni e città, per capire chi va superato
 function gloRivale(){let m=0,n='';for(const i of alive()){const p=prestige(i);if(p>m){m=p;n=REALMS[i].isl}}for(const q of S.cit||[]){const p=citPre(q);if(p>m){m=p;n=CITD[q.i].isl}}return[m,n]}
-const domMx=()=>BIG()?5:Math.max(1,gloRiv().length||3), domN=()=>BIG()?vasN()+cadN():gloRiv().length?cadN():cnt('outpost');
+const domMx=()=>BIG()?5:Math.max(1,gloRiv().length||3), domN=()=>BIG()?vasN()+cadN()+(S.ras||0):gloRiv().length?cadN():cnt('outpost');
 const VIE={
  mag:{n:'Il Magnifico',m:'La via della bellezza',c:'#8f3b6e',im:()=>bico('opera',3),d:'Artisti, monumenti e fama: l’Italia intera verrà a guardare la tua città.',
   f:()=>{const[p,n]=gloRivale(),q=Math.max(1050,p+1);return[['Meraviglie diverse',meravN(),3,'Arco, battistero, colosso, tempio o anfiteatro'],['Talenti a corte',S.court.length,3],['Prestigio',Math.floor(prestige(-1)),q,p>=1050?'Da superare, '+n:'']]},
@@ -16,7 +16,7 @@ const VIE={
   st(){const O=operaB();return O.site?'Lavori in corso alla Grande Opera.':O.l<3?operaWhy(O)?'I maestri preparano la prossima tappa, '+mesiT(glo().op+YEAR-S.time)+'.':'La prossima tappa della Grande Opera può cominciare.':''},
   fi:['L’Italia ti chiama il Magnifico','La cupola della Grande Opera si vede da ogni colle. Artisti e sovrani vengono a renderti omaggio.']},
  pri:{n:'Il Principe',m:'La via del potere',c:'#a32d1c',im:()=>uico('knight'),d:'Chi non ti ama deve almeno temerti: piega le città e i regni vicini.',
-  f:()=>[['Livello del castello',HL(),5],[BIG()?'Città vassalle e regni caduti':gloRiv().length?'Regni caduti':'Altri feudi',domN(),domMx()],['Soldati al tuo comando',S.u.filter(u=>!u.dead&&!u.ally&&!u.mz).length,120]],
+  f:()=>[['Livello del castello',HL(),5],[BIG()?'Città e regni sottomessi':gloRiv().length?'Regni caduti':'Altri feudi',domN(),domMx()],['Soldati al tuo comando',S.u.filter(u=>!u.dead&&!u.ally&&!u.mz).length,120]],
   t:'La Lega contro di te',p:'Le potenze rimaste si uniscono e assaltano il borgo tre volte, sempre più forti. Resisti e nessuno discuterà più il tuo dominio.',
   on:()=>!!S.gl?.lg,pc:()=>S.gl.lg.n/3,rg:()=>'Assalti respinti '+S.gl.lg.n+' su 3',bt:'Sfida la Lega',go(){legaVia()},
   st:()=>S.wave.kind==='lega'||S.wv?'La Lega attacca, resisti!':'Prossimo assalto della Lega fra '+mesiT(Math.max(1,S.gl.lg.at-S.time))+'.',

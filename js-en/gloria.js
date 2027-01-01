@@ -7,7 +7,7 @@ const vasN=()=>(S.cit||[]).filter(q=>q.vas).length, cadN=()=>(S.nr||0)?S.rv.slic
 const gloRiv=()=>[[],[0],[0,2],[0,1,2]][S.nr]||[];
 // il più illustre fra regni e città, per capire chi va superato
 function gloRivale(){let m=0,n='';for(const i of alive()){const p=prestige(i);if(p>m){m=p;n=REALMS[i].isl}}for(const q of S.cit||[]){const p=citPre(q);if(p>m){m=p;n=CITD[q.i].isl}}return[m,n]}
-const domMx=()=>BIG()?5:Math.max(1,gloRiv().length||3), domN=()=>BIG()?vasN()+cadN():gloRiv().length?cadN():cnt('outpost');
+const domMx=()=>BIG()?5:Math.max(1,gloRiv().length||3), domN=()=>BIG()?vasN()+cadN()+(S.ras||0):gloRiv().length?cadN():cnt('outpost');
 const VIE={
  mag:{n:"The Magnificent",m:"The path of beauty",c:'#8f3b6e',im:()=>bico('opera',3),d:"Artists, monuments and fame: all Italy will come to look at your city.",
   f:()=>{const[p,n]=gloRivale(),q=Math.max(1050,p+1);return[["Different wonders",meravN(),3,"Arch, baptistery, colossus, temple or amphitheatre"],["Talents at court",S.court.length,3],["Prestige",Math.floor(prestige(-1)),q,p>=1050?"To surpass, "+n:'']]},
@@ -16,7 +16,7 @@ const VIE={
   st(){const O=operaB();return O.site?"Work is under way on the Great Work.":O.l<3?operaWhy(O)?"The masters are preparing the next stage, "+mesiT(glo().op+YEAR-S.time)+'.':"The next stage of the Great Work can begin.":''},
   fi:["Italy calls you the Magnificent","The dome of the Great Work can be seen from every hill. Artists and sovereigns come to pay you homage."]},
  pri:{n:"The Prince",m:"The path of power",c:'#a32d1c',im:()=>uico('knight'),d:"Those who do not love you must at least fear you: bend the neighbouring cities and realms.",
-  f:()=>[["Castle level",HL(),5],[BIG()?"Vassal cities and fallen realms":gloRiv().length?"Fallen realms":"Other fiefs",domN(),domMx()],["Soldiers under your command",S.u.filter(u=>!u.dead&&!u.ally&&!u.mz).length,120]],
+  f:()=>[["Castle level",HL(),5],[BIG()?"Cities and realms subdued":gloRiv().length?"Fallen realms":"Other fiefs",domN(),domMx()],["Soldiers under your command",S.u.filter(u=>!u.dead&&!u.ally&&!u.mz).length,120]],
   t:"The League against you",p:"The remaining powers unite and assault the town three times, stronger each time. Hold out and no one will question your rule again.",
   on:()=>!!S.gl?.lg,pc:()=>S.gl.lg.n/3,rg:()=>"Assaults repelled "+S.gl.lg.n+" of 3",bt:"Challenge the League",go(){legaVia()},
   st:()=>S.wave.kind==='lega'||S.wv?"The League attacks, hold out!":"Next League assault in "+mesiT(Math.max(1,S.gl.lg.at-S.time))+'.',

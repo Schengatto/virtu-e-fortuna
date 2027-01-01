@@ -33,7 +33,7 @@ const csG={};const csGeo=k=>csG[k]||(csG[k]=(()=>{const g=new Geo();g.ao=0;if(k=
  const T0=drawTags;drawTags=function(c){T0(c);if(!PLAY||CAM.sd>75)return;for(const k of S.cas||[]){if(S.time-k.t<1.2||!vicino(k.x,k.z,70))continue;const s=scr(k.x,.75,k.z);if(!s||s[0]<-30||s[0]>VW+30||s[1]<0||s[1]>VH+30)continue;const y=s[1]-20+Math.sin(S.time*2+k.a)*2;c.fillStyle='#2b1c10d8';c.beginPath();c.arc(s[0],y,15,0,7);c.fill();c.strokeStyle='#e5bd5c';c.lineWidth=1.5;c.stroke();c.drawImage(rico(k.r==='g'?'coin':k.r).c,s[0]-11,y-11,22,22)}};
  const C0=clearFx;clearFx=function(){C0();if(S?.cas)for(const c of S.cas)c.m=null}}
 // ---- salvataggio
-const csPack=()=>({cas:(S.cas||[]).map(c=>[Math.round(c.x*10)/10,Math.round(c.z*10)/10,c.r,Math.round(c.q),Math.round(S.time-c.t)])});
+const csPack=()=>({cq:[Math.round(S.anx||0),S.ras||0],cas:(S.cas||[]).map(c=>[Math.round(c.x*10)/10,Math.round(c.z*10)/10,c.r,Math.round(c.q),Math.round(S.time-c.t)])});
 {const L0=gloLoad;gloLoad=function(d){L0(d);if(d.cvT>0)S.cvT=+d.cvT;S.cas=[];for(const a of Array.isArray(d.cas)?d.cas.slice(0,60):[])if(Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&(a[2]==='g'||Object.hasOwn(RES,a[2]))&&a[3]>0)S.cas.push({id:++S.uid,x:a[0],z:a[1],r:a[2],q:+a[3],t:S.time-clamp(+a[4]||0,3,CSVITA),a:Math.random()*6.283})}}
 // ---- svuotare la stiva: subito se la nave è in un tuo porto, altrimenti ci torna e scarica da sola
 function svuota(s){const L=[];let resto=0;for(const r in s.c){const q=addRes(r,s.c[r]);if(q>0){s.c[r]-=q;S.got[r]=(S.got[r]||0)+q;if(q>=.5)L.push(Math.round(q)+' '+RES[r].n.toLowerCase())}if(s.c[r]<.05)delete s.c[r];else resto+=s.c[r]}s.pre=null;s.svu=0;return[L,resto]}
