@@ -15,10 +15,10 @@ function seaPath(x0,z0,x1,z1){const g=seaGrid(),a=seaCell(x0,z0),b=seaCell(x1,z1
   D[a]=0;const s0=H(a%N,Math.floor(a/N)),bk=[[a]];for(let q=0;q<bk.length&&q<3e5;q++){const L=bk[q];if(!L)continue;for(let y=0;y<L.length;y++){const k=L[y];if(k===b){q=1e9;break}const x=k%N,z=(k-x)/N;if(D[k]+H(x,z)-s0<q)continue;for(let i=0;i<8;i++){const X=x+NB[i][0],Z=z+NB[i][1];if(!inb(X,Z))continue;const n=Z*N+X,c=g[n];if(!c||(i>3&&(!g[z*N+X]||!g[Z*N+x])))continue;const d=D[k]+(i>3?14:10)*c;if(d<D[n]){D[n]=d;P[n]=k;const f=d+H(X,Z)-s0;(bk[f]||(bk[f]=[])).push(n)}}}bk[q]=null}
   const o=[];if(wet(x1,z1,b))o.push([x1,z1]);if(D[b]<1e9)for(let k=b;k>=0;k=P[k])o.push([k%N+.5,Math.floor(k/N)+.5]);if(wet(x0,z0,a))o.push([x0,z0]);if(o.length<2)o.push(o[0].slice());return smoothSea(o.reverse())}
 const SPK=()=>BIG()?2.6:W.map==='it3'?1.6:1; // mare più grande, navi più svelte
-function sail(o){const L=seaPath(...o.a,...o.b);S.voy.push({...o,sp:(o.sp||5)*.62*SPK(),p:L,i:0,x:L[0][0],z:L[0][1],ry:0})}
+function sail(o){const L=seaPath(...o.a,...o.b);S.voy.push({vk:[0,3,5][Math.floor(Math.random()*3)],...o,sp:(o.sp||5)*.62*SPK(),p:L,i:0,x:L[0][0],z:L[0][1],ry:0})}
 const berth=b=>{const[a,c]=dirV[b.r];return[bcx(b)+a*7.2,bcz(b)+c*7.2]};
 // posto d'ormeggio accanto al pontile, con la rotazione della nave attraccata
-const mooring=(b,i=0)=>{const[a,c]=dirV[b.r],s=i%2?-1:1,o=3.1+Math.floor(i/2)*3.9;return[bcx(b)+a*o+c*s*1.35,bcz(b)+c*o-a*s*1.35,Math.atan2(a,c)]};
+const mooring=(b,i=0)=>{const[a,c]=dirV[b.r],s=i%2?-1:1,o=3.1+Math.floor(i/2)*4.7;return[bcx(b)+a*o+c*s*1.35,bcz(b)+c*o-a*s*1.35,Math.atan2(a,c)]};
 // il porto deve affacciarsi sul mare navigabile, non su un fiume o un lago
 const openSea=(x,z,w,r)=>{const[a,c]=dirV[r],g=seaGrid(),X=Math.floor(x+w/2+a*(w/2+7)),Z=Math.floor(z+w/2+c*(w/2+7));if(!inb(X,Z)||!g[ix(X,Z)])return 0;let n=0;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++)if(inb(X+p*4,Z+q*4)&&g[ix(X+p*4,Z+q*4)])n++;return n>5};
 const seaClear=(x0,z0,x1,z1)=>{const g=seaGrid(),d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d*2));for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),z=lerp(z0,z1,i/n);for(const[p,q]of[[0,0],[1.1,0],[-1.1,0],[0,1.1],[0,-1.1]]){const X=Math.floor(x+p),Z=Math.floor(z+q);if(inb(X,Z)&&!g[ix(X,Z)])return 0}}return 1};

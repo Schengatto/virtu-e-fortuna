@@ -37,7 +37,7 @@ const TECH={
  teatro:{r:1,l:7,x:1,n:"Classical theatre",i:'b:arena:2',k:58,q:['olio'],d:"Plays and music for all: happiness +3.",h:"Palladio designs the Teatro Olimpico in Vicenza in 1580.",e:{hap:3}},
  mecen:{r:1,l:8,x:0,n:"Patronage",i:'r:jewels',k:75,q:['studium','teatro'],d:"One more place at court. Talents cost 30% less per minute.",h:"The Medici support Botticelli, Poliziano and the young Michelangelo."},
  bussola:{r:2,l:0,x:0,n:"Compass and portolan",i:'r:sail',k:4,q:[],d:"Ships 35% faster.",h:"Portolan charts guide Italian sailors from the 13th century."},
- caracca:{r:2,l:1,x:-1,n:"Armed carrack",i:'b:cantiere:1',k:7,q:['bussola'],d:"Unlocks the carrack at the shipyard. Hold of all ships +20.",h:"Genoa and Venice fit out large cargo ships."},
+ caracca:{r:2,l:1,x:-1,n:"Armed carrack",i:'b:cantiere:1',k:7,q:['bussola'],d:"Unlocks the carrack and the galley at the shipyard. Hold of all ships +20.",h:"Genoa and Venice fit out large cargo ships."},
  lettera:{r:2,l:1,x:1,n:"Bill of exchange",i:'b:bank',k:7,q:['bussola'],d:"Unlocks the bank. Prices 8% better.",h:"Tuscan banks make it good across Europe."},
  portol:{r:2,l:2,x:-1,n:"Nautical charts",i:'r:sail',k:12,q:['bussola'],d:"Ships 15% faster.",h:"The Carta Pisana dates from the late 13th century.",e:{nav:.15}},
  dazi:{r:2,l:2,x:1,n:"Customs houses",i:'b:gate:1',k:12,q:['lettera'],d:"Taxes +6%, goods bought for 4% less.",h:"Duties fill the coffers of the Tuscan communes.",e:{tax:.06,compra:.04}},
@@ -76,7 +76,7 @@ const TECH={
  archib:{r:4,l:2,x:-1,n:"Arquebus",i:'u:xbow',k:12,q:['polv'],d:"Unlocks arquebusiers at the marksmen’s range.",h:"At Cerignola, in 1503, it decides the battle."},
  scarpa:{r:4,l:2,x:1,n:"Sloped walls",i:'b:wall:1',k:12,q:['fabbri'],d:"Walls, towers and bastions: health +15%.",h:"Sloping bases take hits better and keep ladders at bay.",e:{thp:.15}},
  disc:{r:4,l:3,x:-1,n:"Trained militia",i:'b:barracks:1',k:18,q:['picche'],d:"Damage of all troops +12%.",h:"Machiavelli organises the Florentine militia in 1506."},
- bomb:{r:4,l:3,x:1,n:"Bronze casting",i:'u:cata',k:18,q:['polv','forni'],d:"Unlocks the cannon foundry and the galleon. Ship cannons deal 25% more damage.",h:"Alfonso d’Este casts famous cannons in Ferrara."},
+ bomb:{r:4,l:3,x:1,n:"Bronze casting",i:'u:cata',k:18,q:['polv','forni'],d:"Unlocks the cannon foundry, the galleon and the galleass. Ship cannons deal 25% more damage.",h:"Alfonso d’Este casts famous cannons in Ferrara."},
  chirur:{r:4,l:4,x:-1,n:"Field surgeons",i:'b:infirmary',k:26,q:['disc'],d:"Soldiers’ health +10%.",h:"Ambroise Paré treats gunshot wounds without boiling oil.",e:{uhp:.1}},
  bast:{r:4,l:4,x:1,n:"Bastion fortresses",i:'b:tower:2',k:26,q:['scarpa'],d:"Walls and towers +40% health, towers +30% damage. Unlocks their third level.",h:"Sangallo and Sanmicheli design the new fortresses."},
  maneggio:{r:4,l:5,x:-1,n:"Horsemanship",i:'r:horses',k:35,q:['chirur'],d:"Troop training 25% faster.",h:"Federico Grisone publishes a treatise on it in Naples in 1550.",e:{adde:.25}},
@@ -113,7 +113,7 @@ const G_AGR=['farm','gelseto','norcineria','vineyard','hopfarm','sheep','dairy']
 const prodMul=t=>(1+(G_AGR.includes(t)?EF('agr'):0)+(G_MIN.includes(t)?EF('min'):0)+(G_TES.includes(t)?EF('tes'):0)+(G_LUS.includes(t)?EF('lus'):0)+(G_ARM.includes(t)?EF('armi'):0))*(TK('rotaz')&&G_AGR.includes(t)?1.25:1)*(TK('ingr')&&G_MEC.includes(t)?1.25:1)*(TK('forni')&&G_FUO.includes(t)?1.3:1)*(TK('orol')?1.1:1)*(TK('macchine')?1.1:1)*(t==='artshop'&&TK('olio')?1.3:1)*(t==='scriptorium'&&PG('manuzio')?1.6:1)*(t==='artshop'?(1+PG('michelangelo'))*(1+.25*PG('leonardo')):1);
 const hpMul=t=>['wall','gate','tower','bastion','battery','ballista','fortezza'].includes(t)?(1+.4*TK('bast'))*(1+EF('thp')):1, dmgMul=t=>(1+EF('tdm'))*(TK('bast')&&['tower','bastion','ballista','battery','fortezza'].includes(t)?1.3:1)*(PG('caterina')?1.4:1), uHp=k=>(TK('picche')&&(k==='spear'||k==='militia')?1.25:1)*(1+.1*TK('anat'))*(1+EF('uhp'));
 const hapAdd=()=>EF('hap')+4*TK('uman')+2*TK('olio')+3*PG('lorenzo')+6*PG('isabella')+4*PG('michelangelo'), taxMul=()=>(1+EF('tax'))*(1+.1*TK('partita'))*(1+.12*TK('zecca'))*(1+.1*PG('lorenzo')), upMul=()=>(1-.12*PG('pacioli'))*(1-EF('up')), courtUp=()=>(S.court||[]).reduce((a,c)=>a+COURT[c].u,0)*(1-.3*TK('mecen'));
-const buildMul=()=>(1+EF('build'))*(1+.35*TK('catena'))*(1+.15*TK('macchine'))*(1+.3*PG('alberti')), cartMul=()=>1+.25*TK('chiuse')+EF('cart'), shV=s=>2.7*(NAVI[s?.t]?.sp||1)*SPK()*(1+.35*TK('bussola')+EF('nav'))*(1+.25*PG('colombo')), shCap=s=>s?.t==='carro'?40+EF('stiva')*.25:(NAVI[s?.t]?.cap||100)+EF('stiva')+20*TK('caracca')+20*PG('colombo');
+const buildMul=()=>(1+EF('build'))*(1+.35*TK('catena'))*(1+.15*TK('macchine'))*(1+.3*PG('alberti')), cartMul=()=>1+.25*TK('chiuse')+EF('cart'), shV0=s=>2.7*(NAVI[s?.t]?.sp||1)*SPK()*(1+.35*TK('bussola')+EF('nav'))*(1+.25*PG('colombo')), shV=s=>scPasso(s,shV0(s)), shCap=s=>s?.t==='carro'?40+EF('stiva')*.25:(NAVI[s?.t]?.cap||100)+EF('stiva')+20*TK('caracca')+20*PG('colombo');
 const bankInc=()=>S.b.reduce((a,b)=>b.t==='bank'&&b.w>0&&b.grow>=1?a+(9+POP()*.07)*LVMUL[b.l]:a,0);
 const SCHOOL=()=>S.b.some(b=>b.t==='school'&&b.grow>=1);
 // punti sapere al minuto: la scuola è la fonte, scriptorium e accademia aggiungono; le scuole oltre la prima rendono meno

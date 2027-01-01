@@ -3,7 +3,7 @@ const PIRN={pace:1,norm:2,hard:3,epic:4};
 function pirSpot(far){const g=seaGrid();for(let t=0;t<200;t++){const x=Math.floor(Math.random()*N),z=Math.floor(Math.random()*N);if(g[z*N+x]!==1)continue;const X=x+.5,Z=z+.5;if(far&&(Math.hypot(X-W.cx,Z-W.cz)<70||S.rv.some((r,i)=>r.alive&&Math.hypot(X-W.I[i+1].wx,Z-W.I[i+1].wz)<34)))continue;return[X,Z]}return null}
 function addPirate(){const p=pirSpot(1);if(!p)return;S.pir.push({id:++S.uid,x:p[0],z:p[1],ry:0,p:null,i:0,hp:260,st:'roam',t:Math.random()*4,cool:60})}
 function pirGo(s,x,z){s.p=seaPath(s.x,s.z,x,z);s.i=0}
-function sinkPirate(s,why){naufragio(s);S.pir.splice(S.pir.indexOf(s),1);S.pirAt=S.time+200;const g=110+Math.floor(Math.random()*70);S.gold+=inG('bott',g);S.sunk=(S.sunk||0)+1;emit(why+' Bottino recuperato: '+g+' monete.','good',s.x,s.z)}
+function sinkPirate(s,why){naufragio(s);S.pir.splice(S.pir.indexOf(s),1);S.pirAt=S.time+200;const g=110+Math.floor(Math.random()*70);csGetta(s,g);S.sunk=(S.sunk||0)+1;emit(why+' Le casse con '+g+' monete e altre merci galleggiano in mare, raccoglile con una nave.','good',s.x,s.z)}
 function boardShip(s,m){s.cool=150;s.st='roam';s.p=null;s.t=3;const arm=TK('caracca')*.35+TK('bomb')*.35+PG('colombo')*.1;for(let i=0;i<12;i++)puff((s.x+m.x)/2+(Math.random()-.5)*2,.4+Math.random()*.6,(s.z+m.z)/2+(Math.random()-.5)*2,i%3?0:1,1.1);sfx('boom');
   if(Math.random()<arm)return sinkPirate(s,'I tuoi cannoni affondano una nave pirata!');let n=0;for(const r in m.c){const q=Math.ceil(m.c[r]*(TK('assic')?.3:.6));m.c[r]-=q;n+=q;if(m.c[r]<.05)delete m.c[r]}const g=Math.min(Math.floor(S.gold),Math.round((40+Math.random()*50)*(TK('assic')?.5:1)));S.gold-=outG('furt',g);emit('I pirati abbordano la tua nave: persi '+(n?n+' merci e ':'')+g+' monete. Con la caracca e i cannoni potrai respingerli.','bad',m.x,m.z)}
 function pirTick(dt){for(const s of[...S.pir]){s.cool-=dt;const v=(s.st==='chase'?2.5:s.st==='raid'?2.4:1.6)*SPK();
@@ -15,7 +15,7 @@ function pirSec(){if(!S.founded)return;const max=S.time<(S.peace||0)?1:PIRN[S.di
     // torri, castello e fortezze sulla costa tirano sulle navi a portata
     for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1))continue;if(Math.hypot(bcx(b)-s.x,bcz(b)-s.z)<d.rng[b.l]+4){s.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:s.x+(Math.random()-.5),z:s.z+(Math.random()-.5),dead:1},0,{by:null})}}
     if(s.hp<=0){sinkPirate(s,'Le tue torri affondano una nave pirata!');continue}
-    if(s.st==='roam'){const m=s.cool<0&&S.time>(S.peace||0)&&S.fl.find(f=>f.dock===null&&f.p&&(!NAVI[f.t].gun||f.t==='caracca'&&f.hp<NAVI.caracca.hp*.6)&&Math.hypot(f.x-s.x,f.z-s.z)<24);if(m){s.st='chase';s.tg=m.id;s.rt=0;cartolina('pirati','Vele nere all’orizzonte');emit('Vele nere in vista: una nave pirata insegue la tua!','bad',s.x,s.z);sfx('horn')}
+    if(s.st==='roam'){const m=s.cool<0&&S.time>(S.peace||0)&&S.fl.find(f=>f.dock===null&&f.p&&(NAVI[f.t].gun<8||NAVI[f.t].cl==='m'&&f.hp<NAVI[f.t].hp*.6)&&(!scVicine(f)||Math.random()<.008)&&Math.hypot(f.x-s.x,f.z-s.z)<24);if(m){s.st='chase';s.tg=m.id;s.rt=0;cartolina('pirati','Vele nere all’orizzonte');emit('Vele nere in vista: una nave pirata insegue la tua!','bad',s.x,s.z);sfx('horn')}
       else if(!s.p){s.t--;if(s.t<=0){const q=pirSpot(0);if(q)pirGo(s,...q);s.t=3+Math.random()*6}}}
     else if(s.st==='chase'){s.rt=(s.rt||0)-1;if(s.rt<=0){const m=S.fl.find(f=>f.id===s.tg);if(m)pirGo(s,m.x,m.z);s.rt=2}}}
   // incursioni: sul tuo feudo o su quello dei rivali
