@@ -18,10 +18,10 @@ function nemSec(){S.nem=S.nem||[];if(!S.founded||S.tut)return;if(S.time>(S.nemT|
     if(n.g){if(!w){via();continue}let m=S.fl.find(f=>f.id===n.tg&&f.dock===null&&Math.hypot(f.x-n.x,f.z-n.z)<36);if(!m){m=S.fl.find(f=>f.dock===null&&Math.hypot(f.x-n.x,f.z-n.z)<24);if(m&&n.tg!==m.id){emit("A "+nemN(n)+" is heading for your ship!",'bad',n.x,n.z);sfx('horn')}}n.tg=m?m.id:0;
       if(m){const d=Math.hypot(m.x-n.x,m.z-n.z);if(d>6)pirGo(n,m.x,m.z);else n.p=null;if(d<9&&S.time>=n.fc){n.fc=S.time+3;tiro(n,m);m.hp-=16*DIFF[S.diff].k*annoK(.04);if(m.hp<=0)affonda(m)}}else if(!n.p&&++n.t>5){n.t=0;const q=pirSpot(0);if(q)pirGo(n,...q)}}
     else if(!n.p&&++n.t>12)via()}}
-function tiro(a,b){for(let i=0;i<3;i++){shoot(a.x+(Math.random()-.5),.8,a.z+(Math.random()-.5),{x:b.x+(Math.random()-.5)*1.4,z:b.z+(Math.random()-.5)*1.4,dead:1},0,{by:null});puff(a.x+(Math.random()-.5)*1.2,.7,a.z+(Math.random()-.5)*1.2,0,.9);puff(b.x+(Math.random()-.5),.6,b.z+(Math.random()-.5),2,.8)}sfx('boom')}
+function tiro(a,b){bordata(a,b,4)}
 // ---- bottino: il carico passa nella stiva di chi ha vinto e si scarica da solo in porto
 function bottinoN(s,c){if(!s||!S.fl.includes(s))return'';let L=[],perso=0;for(const r in c){const q=Math.min(c[r],Math.max(0,Math.floor(shCap(s)-shLoad(s))));if(q>=1){s.c[r]=(s.c[r]||0)+q;(s.pre=s.pre||{})[r]=(s.pre[r]||0)+q;L.push(q+' '+RES[r].n.toLowerCase())}if(q<c[r])perso=1}return L.length?"Aboard "+naveN(s)+': '+L.join(', ')+". Bring the ship back to port to unload.":perso?"The hold is full and the cargo was lost.":''}
-const scafo=n=>{for(let i=0;i<22;i++)puff(n.x+(Math.random()-.5)*2,.3+Math.random(),n.z+(Math.random()-.5)*2,i%2?1:0,1.6);sfx('boom')};
+const scafo=n=>naufragio(n);
 function nemGiu(n,s){scafo(n);S.nem.splice(S.nem.indexOf(n),1);const g=Math.round((n.g?170:80)+Math.random()*70);S.gold+=inG('bott',g);if(n.own<100)S.rv[n.own].mil=Math.max(0,S.rv[n.own].mil-(n.g?2:0));emit("Sunk: "+nemN(n)+". Loot: "+g+" coins.",'good',n.x,n.z);const t=bottinoN(s,n.c);if(t)emit(t,'good',n.x,n.z)}
 {const K0=sinkPirate;sinkPirate=function(p,why,s){K0(p,why);if(!s)return;const c={},L=[...PREDE].sort(()=>Math.random()-.5).slice(0,2);for(const[r,q]of L)c[r]=Math.ceil(q*(.7+Math.random()*.6));const t=bottinoN(s,c);if(t)emit(t,'good',p.x,p.z)}}
 // ---- ordini

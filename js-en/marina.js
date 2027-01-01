@@ -21,14 +21,14 @@ function sbGiu(t,s){scafo(t);S.sb.splice(S.sb.indexOf(t),1);const g=Math.round(6
  const N0=nextWave;nextWave=function(){N0();S.wave.fl=0;sbVia()};
  const S0=startWave;startWave=function(){const w=S.wave,f=w.fl===1&&w.sea,A=sbVivi(),n0=S.foe.length,s0=S.ships.length;if(f&&w.nv)w.pow*=Math.max(.15,A.reduce((a,s)=>a+s.sol,0)/Math.max(1,sbN(w)));S0();if(!f)return;S.ships.length=s0;for(const s of A)s.st='riva';S.foe.slice(n0).forEach(u=>{if(u.ship>0)u.ship=.6+Math.random()*3})}}
 // ---- il fuoco: chi sbarca, i pirati e le coste nemiche
-const colpoN=(a,b,y=.8)=>{shoot(a.x+(Math.random()-.5),y,a.z+(Math.random()-.5),{x:b.x+(Math.random()-.5)*1.4,z:b.z+(Math.random()-.5)*1.4,dead:1},0,{by:null});puff(a.x+(Math.random()-.5)*.8,y,a.z+(Math.random()-.5)*.8,0,.8)};
+const colpoN=(a,b,y)=>bordata(y===undefined?a:{x:a.x,z:a.z,y0:y},b,1);
 const colpita=(s,n)=>{s.hp-=n;for(let i=0;i<2;i++)puff(s.x+(Math.random()-.5),.6,s.z+(Math.random()-.5),2,.8);if(s.hp<=0)affonda(s)};
 function marSec(){if(!S.founded)return;const vic=(t,r)=>{let b=null,m=r;for(const s of S.fl){if(s.dock!==null)continue;const d=Math.hypot(s.x-t.x,s.z-t.z);if(d<m){m=d;b=s}}return b};
  // torri e castello tirano sulle navi da sbarco
  for(const t of[...S.sb||[]]){if(t.st==='via')continue;for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1)||Math.hypot(bcx(b)-t.x,bcz(b)-t.z)>=d.rng[b.l]+4)continue;t.hp-=d.dmg[b.l]*.3*dmgMul(b.t);if(Math.random()<.3)colpoN({x:bcx(b),z:bcz(b)},t,b.y+2)}
-  if(t.hp<=0){sbGiu(t,null);continue}if(t.st==='mare'&&S.time>=t.fc){const s=vic(t,8.5);if(s){t.fc=S.time+3;for(let i=0;i<2;i++)colpoN(t,s);sfx('boom');colpita(s,(t.k==='realm'?15:10)*DIFF[S.diff].k*annoK(.04))}}}
+  if(t.hp<=0){sbGiu(t,null);continue}if(t.st==='mare'&&S.time>=t.fc){const s=vic(t,8.5);if(s){t.fc=S.time+3;bordata(t,s,t.k==='realm'?4:3);colpita(s,(t.k==='realm'?15:10)*DIFF[S.diff].k*annoK(.04))}}}
  // i pirati provocati combattono, e quando lo scafo cede provano a scappare
- for(const p of S.pir){p.mx=p.mx||Math.max(pirHp(),p.hp);if(p.st==='raid')continue;if(p.ira>S.time&&!p.fug&&p.hp<p.mx*.28){p.fug=1;p.st='roam';p.cool=90;const q=pirSpot(0);if(q)pirGo(p,...q)}if(!(p.ira>S.time)||S.time<(p.fc||0))continue;const s=vic(p,9);if(!s)continue;p.fc=S.time+3;for(let i=0;i<2;i++)colpoN(p,s);sfx('boom');colpita(s,pirDm())}
+ for(const p of S.pir){p.mx=p.mx||Math.max(pirHp(),p.hp);if(p.st==='raid')continue;if(p.ira>S.time&&!p.fug&&p.hp<p.mx*.28){p.fug=1;p.st='roam';p.cool=90;const q=pirSpot(0);if(q)pirGo(p,...q)}if(!(p.ira>S.time)||S.time<(p.fc||0))continue;const s=vic(p,9);if(!s)continue;p.fc=S.time+3;bordata(p,s,4);colpita(s,pirDm())}
  // torri, castelli e porti dei regni in guerra
  if(S.war.some(w=>w))for(const s of[...S.fl]){if(s.dock!==null)continue;let n=0,riva=0;for(const b of rvB()){if(!S.war[b.o-2]||b.dead||b.grow<1)continue;if(!riva&&distB(s,b)<8.5)riva=b;const d=B[b.t],r=d.rng?d.rng[b.l]+3.5:b.t==='port'?9:0;if(!r||distB(s,b)>r)continue;n+=(d.rng?d.dmg[b.l]*.3:4.5)*DIFF[S.diff].k;if(Math.random()<.5)colpoN({x:bcx(b),z:bcz(b)},s,b.y+1.6)}if(riva){n+=2.8*DIFF[S.diff].k;if(Math.random()<.35)colpoN({x:bcx(riva),z:bcz(riva)},s,riva.y+.8)}if(n){colpita(s,n);if(!(s.avv>S.time)){s.avv=S.time+40;emit("The enemy coast returns fire on "+naveN(s)+'.','bad',s.x,s.z)}}}
  for(const s of S.fl){const v=NAVI[s.t];if(s.hp>v.hp*.6)s.rtd=0;
