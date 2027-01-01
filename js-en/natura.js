@@ -50,7 +50,7 @@ const giac=(g,k,R=1,sd=1,mina=0)=>{const al=(x,z)=>g.alt?g.alt(x,z):0,H=(i,j)=>h
     giro(9,.62,1.02,(x,z,i)=>masso(g,x,-.06,z,.1+.07*H(i,3),.12+.07*H(i,4),'#96512f','#d08a5a',sd+i+5));giro(7,.5,1.05,(x,z,i)=>pepita(g,x,.02,z,.05,'#bd6f45',i))}};
 
 // ---- strade: un quadro per casella, il disegno nasce nello shader dalla forma degli incroci
-const matStrada=(()=>{const m=new THREE.MeshLambertMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});m.onBeforeCompile=s=>{Object.assign(s.uniforms,UNI);
+const matStrada=(()=>{const m=new THREE.MeshLambertMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNz:NZ},UNI);
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 attribute vec3 aU;varying vec3 vU;varying vec2 vW;`).replace('#include <begin_vertex>',`#include <begin_vertex>
 vU=aU;vW=position.xz;`);
@@ -101,7 +101,10 @@ const pompa=(g,x,z,r,l)=>{g.push(x,0,z,r);for(const s of[-1,1])for(const q of l?
   if(l){const o=l>1?'#e0b04a':'#b9813a';for(const s of[-1,1])g.cyl(s*.06,.3,.0,.042,.042,.17,9,o);g.ball(0,.52,0,.06,.09,.06,o,0,8,5);g.cyl(0,.32,0,.02,.02,.14,6,o);g.box(0,.47,0,.03,.03,.62,P.tm,3);for(const q of[-.3,.3])g.seg([-.16,.5,q],[.16,.5,q],.015,.015,'#d3a263',3,5);g.seg([0,.54,.04],[.0,.62,.3],.02,.013,o,0,6)}
   else{g.seg([-.0,.3,-.05],[0,.52,.0],.025,.02,P.tm,3,5);g.seg([0,.5,-.24],[0,.56,.24],.018,.016,P.tm,3,5)}
   for(const s of[-1,1])g.seg([s*.1,.15,.28],[s*.05,.06,.62],.014,.014,P.tm,3,4);g.pop()};
-const scudo=(g,x,y,z,s=1)=>{g.push(x,y,z,0,s);g.box(0,-.12,0,.3,.3,.03,'#f4ecd6');g.box(0,-.15,-.006,.36,.36,.03,P.tm,3);g.push(0,0,.025);due3(g,[-.08,-.03],[.08,-.03],[.02,.15],'#d8402b');due3(g,[-.05,-.05],[.05,-.05],[-.03,.1],'#f2a03a');g.blob(0,-.04,0,.08,.06,.015,'#d8402b');g.pop();g.pop()};
+// insegna: scudo grande e chiaro con una fiamma sola, inclinato verso chi guarda dall'alto
+const scudo=(g,x,y,z,s=1)=>{g.push(x,y,z,0,s*1.5,-.3);const P0=[[-.2,.2],[.2,.2],[.2,-.02],[.13,-.15],[0,-.24],[-.13,-.15],[-.2,-.02]],F=(L,k,zz,c)=>{const q=L.map(v=>[v[0]*k,v[1]*k,zz]);for(let i=0;i<q.length;i++)g.tri([0,-.02*k,zz],q[(i+1)%q.length],q[i],c)},bo=(k,z0,z1,c)=>{for(let i=0;i<P0.length;i++){const a=P0[i],b=P0[(i+1)%P0.length];g.quad([b[0]*k,b[1]*k,z0],[a[0]*k,a[1]*k,z0],[a[0]*k,a[1]*k,z1],[b[0]*k,b[1]*k,z1],c)}};
+  bo(1.14,-.02,.03,'#7e1a14');F(P0,1.14,.03,'#a8241a');bo(.92,.03,.042,'#e8bf55');F(P0,.96,.042,'#e8bf55');F(P0,.86,.05,'#fbf3dc');
+  const fi=(k,y0,zz,c)=>{const q=[[0,-.13],[.085,-.085],[.105,.0],[.07,.05],[.062,.015],[.035,.09],[-.01,.17],[-.03,.085],[-.065,.045],[-.072,.075],[-.105,.0],[-.085,-.085]].map(v=>[v[0]*k,v[1]*k+y0,zz]);for(let i=0;i<q.length;i++)g.tri([0,y0-.04*k,zz],q[i],q[(i+1)%q.length],c)};fi(1,-.005,.06,'#c9200f');fi(.66,-.035,.068,'#f5851f');fi(.34,-.06,.076,'#ffd84a');g.pop()};
 const due3=(g,a,b,c,col)=>g.tri([...a,0],[...b,0],[...c,0],col);
 const portone=(g,x,z,w,h,c)=>{g.box(x,.02,z,w+.09,h,.035,PS,1);fan(g,x,.02+h,z+.018,(w+.09)/2,PS,1,8);g.box(x,.02,z+.022,w,h,.012,'#241912');fan(g,x,.02+h,z+.03,w/2,'#241912',0,8);for(const s of[-1,1]){g.push(x+s*w/2,.02,z+.03,s*1.15);g.box(-s*w*.24,0,0,w*.48,h,.028,c,3);for(const y of[.1,h-.12])g.box(-s*w*.24,y,.017,w*.46,.028,.012,P.iron);g.pop()}};
 MODEL.pompieri=(g,l)=>{g.box(0,-.3,0,1.9,.32,1.9,l?'#b5a98f':'#a08a62',l?12:11);

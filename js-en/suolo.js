@@ -25,7 +25,11 @@ function suolo(x,z,h,slope,G,deps){const n=fbm(x*.22+9,z*.22+4),m=fbm(x*.045+31,
 // ---- trama: ciuffi, zolle, foglie secche, increspature della sabbia, strati e crepe della roccia; i confini seguono il rumore
 // rumore con un hash più uniforme e assi ruotati, così non si vedono righe né quadretti
 const GLSL_NT=`float hT(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+#if __VERSION__ >= 300
+float nT(vec2 p){return vnz(p);}
+#else
 float nT(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);i=mod(i,1024.);return mix(mix(hT(i),hT(i+vec2(1,0)),f.x),mix(hT(i+vec2(0,1)),hT(i+vec2(1,1)),f.x),f.y);}
+#endif
 const mat2 R1=mat2(.829,.559,-.559,.829),R2=mat2(.358,-.934,.934,.358);`;
 const GLSL_T=`{ float fw=max(fwidth(vW.x),fwidth(vW.y)); float a0=nT(R2*vW*.33+7.),a1=nT(R1*vW*.83)*.6+nT(R2*vW*1.9+5.)*.4,a2=nT(R1*vW*2.9+3.)*.55+nT(R2*vW*6.7)*.45,k=1.-smoothstep(.02,.085,fw),k2=1.-smoothstep(.06,.3,fw);
 #ifdef TERR_LQ

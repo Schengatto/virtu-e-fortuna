@@ -29,7 +29,7 @@ UI.compatta=function(b){const d=B[b.t],mx=MAXLV(b.t),n=d.lv?d.lv[b.l]:d.n,nuovo=
 const uCan=k=>{uico(k);return Thumb('u'+k).c},naveCan=t=>{const c=naveCan.c||(naveCan.c={});if(!c[t]){c[t]=new Image();c[t].src=naveT(t)}return c[t]};
 {const D0=drawTags;drawTags=function(c){D0(c);if(!S.founded||CAM.sd>75)return;const r=clamp(560/CAM.sd,13,21);
   for(const b of S.b){const q=codaDi(b);if(!q)continue;const s=scr(bcx(b),b.y+(b.t==='castle'||b.t==='rocca'?KAST_H[b.l]-.4:1.9+b.l*.3),bcz(b));if(!s||s[0]<-30||s[0]>VW+30||s[1]<-20||s[1]>VH+60)continue;
-    const w=b.why||(b.con<0?'road':''),x=s[0],y=s[1]-r-10-(w&&w!=='off'&&w!=='full'?34:0),im=q[3]?naveCan(q[2]):uCan(q[2]),R=r+3;
+    const w=b.why||(b.con<0?'road':''),x=s[0],y=s[1]-r-10-(w&&w!=='off'&&w!=='full'&&w!=='max'&&w!=='min'?34:0),im=q[3]?naveCan(q[2]):uCan(q[2]),R=r+3;
     c.save();c.fillStyle='#2b1c10';c.beginPath();c.arc(x,y,r+6.5,0,7);c.fill();c.beginPath();c.moveTo(x-6,y+r+4);c.lineTo(x+6,y+r+4);c.lineTo(x,y+r+13);c.fill();
     c.fillStyle='#fff6df';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.lineWidth=4.5;c.strokeStyle='#6d563a';c.beginPath();c.arc(x,y,R,0,7);c.stroke();
     if(q[0]>.005){c.strokeStyle='#8fdc55';c.lineCap='round';c.beginPath();c.arc(x,y,R,-Math.PI/2,-Math.PI/2+q[0]*Math.PI*2);c.stroke()}

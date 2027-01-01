@@ -272,4 +272,4 @@ const uico=u=>Thumb('u'+u,()=>{const g=new Geo();g.ao=0;g.push(0,0,0,.35);(UMI[u
 
 // da lontano bastano tetti e muri: niente bocche dei coppi, conci e fiori ai davanzali. Il cambio è a poco a poco, per non far scattare la vista
 let GLI=0;const bgeoV=b=>bgeo(b.t,b.l,b.v,b.o,b.li||0);
-function dettagli(){const q=CAM.sd;GLI=!QUAL||q>(GLI?27:31)?1:0;let n=2;const f=L=>{for(const b of L){if((b.li||0)===GLI||!b.m||b.grow<1||b.pz||b.t==='wall'||b.t==='gate')continue;const k=b.t+b.l+'_'+(b.t==='house'||b.t==='farm'?b.v||0:0),c=geoCache[k+'_0'+(GLI?'~':'')];if(!c&&n--<=0)return;b.li=GLI;b.m.geometry=bgeoV(b)}};f(S.b);if(n>0&&S.rv)for(const r of S.rv){f(r.b);if(n<=0)break}}
+function dettagli(){const q=CAM.sd;GLI=!QUAL||q>(GLI?24:27)?1:0;let n=FOT%3?0:1;const f=L=>{for(const b of L){if((b.li||0)===GLI||!b.m||b.grow<1||b.pz||b.t==='wall'||b.t==='gate')continue;const k=b.t+b.l+'_'+(b.t==='house'||b.t==='farm'?b.v||0:0),c=geoCache[k+'_0'+(GLI?'~':'')];if(!c&&n--<=0)return;b.li=GLI;b.m.geometry=bgeoV(b)}};f(S.b);if(n>0&&S.rv)for(const r of S.rv){f(r.b);if(n<=0)break}}

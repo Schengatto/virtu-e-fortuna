@@ -54,7 +54,7 @@ function workers(b,dt){const d=B[b.t],c=WS[b.t],n=b.w,L=b.ws||(b.ws=[]);while(L.
   while(L.length>n){const w=L.pop();if(w.e?.[2]===1)w.e[2]=0;if(w.dr)w.dr.by=0}
   const sp=spd(b),h=doorOf(b),v=.95*(1+b.l*.12);if(S.time>(b.nt||0))b.no='';
   for(const w of L){w.mv=0;w.hit=0;
-    if(w.st===0){w.t-=dt;if(w.t>0)continue;if(obSum(b)>=obMax(b)){w.t=.8;continue}w.x=h[0];w.z=h[1];w.ld='';
+    if(w.st===0){w.t-=dt;if(w.t>0)continue;if(b.tet||obSum(b)>=obMax(b)){w.t=.8;continue}w.x=h[0];w.z=h[1];w.ld='';
       if(c.far==='tree'){const T=treesNear(b);if(!T.length){b.no='trees';b.nt=S.time+4;w.t=2;continue}T.sort((p,q)=>p[2]-q[2]);const p=T[Math.floor(Math.random()*Math.min(T.length,7))];w.e=p[1];w.tl=p[0];w.e[2]=1;const q=tp(w.e),a=Math.atan2(h[0]-q[0],h[1]-q[2]);w.gx=q[0]+Math.sin(a)*.3;w.gz=q[2]+Math.cos(a)*.3;w.fx=q[0];w.fz=q[2];w.D=cellF(w.gx,w.gz,26)}
       else if(c.far==='deer'){let m=CACCIA**2,g=null;for(const e of FX.deer){const q=(e.x-h[0])**2+(e.z-h[1])**2;if(!e.dead&&!e.by&&q<m){m=q;g=e}}if(!g){b.no='deer';b.nt=S.time+4;w.t=2;continue}g.by=1;w.dr=g;w.rt=0}
       else if(c.far==='sea'){if(b.pe===-1&&!(S.time<(b.pt||0))){pesAssegna(b);b.pt=S.time+5}if(b.pe===-1){b.no='fish';w.t=2;continue}b.no='';const q=b.pe>=0?pesPunto(b):seaSpot(b);if(!q){w.t=2;continue}const[a,e]=dirV[b.r];w.x=h[0]+a*.6;w.z=h[1]+e*.6;w.gx=q[0];w.gz=q[1]}
@@ -74,10 +74,10 @@ const perMin=b=>{const L=(b.lg||[]).filter(t=>t>S.time-90);return L.length*Objec
 const capR=r=>CIBO.has(r)?S.capF??S.cap:S.cap;
 // il carro: porta i prodotti al deposito più vicino e torna con le materie prime
 function pathOf(b){const D=b.rf&&W.rf||W.rd,p=[b.at];let k=b.at,g=0;while(D[k]>0&&g++<200){const x=k%N,z=(k-x)/N;let nk=-1;for(const[a,c]of dirV)if(inb(x+a,z+c)){const q=ix(x+a,z+c);if(D[q]>=0&&D[q]<D[k]){nk=q;break}}if(nk<0)break;k=nk;p.push(k)}return p}
-function cart(b,dt){const d=B[b.t],c=b.ct||(b.ct={st:0,t:0});if(c.st===0){c.t+=dt;const s=obSum(b);let need=0;if(b.t==='weaver'){const q=d.i.wool;b.hm=(S.st.wool||0)<q&&(b.ib.wool||0)<q&&((S.st.hemp||0)>=q||(b.ib.hemp||0)>=q)?1:0}const I0=insOf(b);for(const r in I0)if((b.ib[r]||0)<I0[r]*1.01&&(S.st[r]||0)>=I0[r])need=1;
+function cart(b,dt){const d=B[b.t],c=b.ct||(b.ct={st:0,t:0});if(c.st===0){c.t+=dt;const s=obSum(b);let need=0;if(b.t==='weaver'){const q=d.i.wool;b.hm=libera('wool')<q&&(b.ib.wool||0)<q&&(libera('hemp')>=q||(b.ib.hemp||0)>=q)?1:0}const I0=insOf(b);if(!b.tet)for(const r in I0)if((b.ib[r]||0)<I0[r]*1.01&&libera(r)>=I0[r])need=1;
     if(!(s>=3||(s>0&&c.t>9)||need)||(!need&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r))))return;c.p=pathOf(b);c.i=0;c.st=1;c.ld={};const cap=4+b.l*2;let n=0;for(const r in b.ob){const q=Math.min(b.ob[r],cap-n);if(q>0){c.ld[r]=q;b.ob[r]-=q;n+=q}}c.x=c.p[0]%N+.5;c.z=Math.floor(c.p[0]/N)+.5;const k1=c.p[1]??c.p[0];c.ry=Math.atan2(k1%N+.5-c.x,Math.floor(k1/N)+.5-c.z);c.ph=0;return}
   if(c.st===2){c.t-=dt;if(c.t>0)return;const op=S.ter?S.b.find(o=>o.t==='outpost'&&Math.max(Math.abs(bcx(o)-.5-c.p[c.p.length-1]%N),Math.abs(bcz(o)-.5-Math.floor(c.p[c.p.length-1]/N)))<2.6)||null:W.isl[c.p[c.p.length-1]]!==W.home?S.b.find(o=>o.t==='outpost'&&W.isl[ix(o.x+1,o.z+1)]===W.isl[c.p[c.p.length-1]]):null;for(const r in c.ld){const q=op?holdAdd(op,r,c.ld[r]):addRes(r,c.ld[r]);S.got[r]=(S.got[r]||0)+q;S.mk[r]=(S.mk[r]||0)+q;if(q>=.5)FX.pop.push({x:c.x,z:c.z,r,n:q,t:0});if(c.ld[r]-q>.01)b.ob[r]=(b.ob[r]||0)+c.ld[r]-q}c.ld={};
-    const I1=insOf(b);for(const r in I1){const q=Math.min(S.st[r]||0,Math.max(0,I1[r]*(4+b.l*2)-(b.ib[r]||0)));if(q>0){S.st[r]-=q;S.mk[r]=(S.mk[r]||0)-q;c.ld[r]=q}}c.st=3;c.ry+=Math.PI;c.p.reverse();c.i=0;return}
+    const I1=insOf(b);if(!b.tet)for(const r in I1){const q=Math.min(libera(r),Math.max(0,I1[r]*(4+b.l*2)-(b.ib[r]||0)));if(q>0){S.st[r]-=q;S.mk[r]=(S.mk[r]||0)-q;c.ld[r]=q}}c.st=3;c.ry+=Math.PI;c.p.reverse();c.i=0;return}
   const n=c.p[c.i+1];if(n===undefined){if(c.st===1){c.st=2;c.t=1}else{for(const r in c.ld)b.ib[r]=(b.ib[r]||0)+c.ld[r];c.ld={};c.st=0;c.t=0}return}
   if(!W.road[n]){for(const r in c.ld){const T=c.st===1?b.ob:b.ib;T[r]=(T[r]||0)+c.ld[r]}c.ld={};c.st=0;c.t=0;return}
   const tx=n%N+.5,tz=Math.floor(n/N)+.5,D=Math.hypot(tx-c.x,tz-c.z);if(D<.005){c.i++;return}const v=Math.min(D,(W.road[n]===2?1.6:1.12)*cartMul()*dt),r=Math.atan2(tx-c.x,tz-c.z);let q=r-c.ry;while(q>Math.PI)q-=6.283;while(q<-Math.PI)q+=6.283;c.ry+=q*Math.min(1,dt*7);c.x+=(tx-c.x)/D*v;c.z+=(tz-c.z)/D*v;if(v>=D-.005)c.i++}
@@ -88,9 +88,9 @@ function produce(dt){deerTick(dt);S.rgt=(S.rgt||0)+dt;if(S.rgt>1){S.rgt=0;regrow
     cart(b,dt);if(!b.w){b.why='work';if(b.ws?.length)workers(b,dt);continue}
     // più prodotti: se per uno non c'è più posto in magazzino l'eccesso si scarta, così gli altri non si fermano
     {const O=Object.keys(outOf(b)),pieno=r=>S.st[r]>=capR(r)-1;if(O.length>1&&!O.every(pieno))for(const r of O)if(b.ob[r]>1&&pieno(r))b.ob[r]=1}
-    const full=obSum(b)>=obMax(b)&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r)-1);if(full)b.why='full';
+    const full=obSum(b)>=obMax(b)&&Object.keys(outOf(b)).every(r=>S.st[r]>=capR(r)-1);if(limTet(b))b.why='max';else if(full)b.why='full';
     if(GATHER(b.t)){workers(b,dt);if(b.no&&!b.why)b.why=b.no;continue}
-    if(!b.run){if(obSum(b)>=obMax(b))continue;let ok=1;const I2=insOf(b);for(const r in I2)if((b.ib[r]||0)<I2[r]-.001){ok=0;if((S.st[r]||0)<I2[r]&&b.ct?.st!==3)b.why='in:'+r}if(!ok)continue;for(const r in I2)b.ib[r]-=I2[r];b.run=1;b.p=0}
+    if(!b.run){if(b.tet||obSum(b)>=obMax(b))continue;let ok=1;const I2=insOf(b);for(const r in I2)if((b.ib[r]||0)<I2[r]-.001){ok=0;if(libera(r)<I2[r]&&b.ct?.st!==3)b.why=(S.st[r]||0)>=I2[r]?'min':'in:'+r}if(!ok)continue;for(const r in I2)b.ib[r]-=I2[r];b.run=1;b.p=0}
     b.p+=dt*(b.w/d.w)*spd(b)/(d.t*1.15);if(b.p>=1){b.p=0;b.run=0;finish(b)}}}
 // disegno
 function drawWork(dt,T){drawCrew(T);const amp=SPD?.75:0;

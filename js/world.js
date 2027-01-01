@@ -119,7 +119,7 @@ function clearTile(t){if(G3.lst&&!G3.ch[Math.floor(Math.floor(t/N)/CH)*CN+Math.f
 function makeWater(){ // il rilievo in una texture dà schiuma a riva e profondità
   const d=W.h;const up=()=>{G3.hT.needsUpdate=true};
   G3.hT?.dispose();G3.hT=new THREE.DataTexture(d,F,F,THREE.RedFormat,THREE.FloatType);G3.hT.minFilter=G3.hT.magFilter=THREE.NearestFilter;G3.hUp=up;up();
-  if(!G3.water){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:UNI.uT,uF:{value:F},uR:{value:RS},uH:{value:null},uFog:{value:new THREE.Color()},uFr:{value:new THREE.Vector2(70,190)},uSun:{value:new THREE.Vector3(.5,.7,.3)},uIce:UNI.uSnow},
+  if(!G3.water){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:UNI.uT,uNz:NZ,uF:{value:F},uR:{value:RS},uH:{value:null},uFog:{value:new THREE.Color()},uFr:{value:new THREE.Vector2(70,190)},uSun:{value:new THREE.Vector3(.5,.7,.3)},uIce:UNI.uSnow},
     vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`varying vec3 w;uniform float uT,uIce,uF,uR;uniform sampler2D uH;uniform vec3 uFog,uSun;uniform vec2 uFr;${GLSL_N}
      float H(vec2 p){vec2 u=(p+${MG}.)*uR;vec2 i=floor(u),f=fract(u);float F=uF;

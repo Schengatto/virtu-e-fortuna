@@ -11,12 +11,24 @@ const lin=h=>colCache[h]||(colCache[h]=(()=>{const c=new THREE.Color(h).convertS
 
 const UNI={uSnow:{value:0},uAut:{value:0},uCrop:{value:new THREE.Color('#8fae3c').convertSRGBToLinear()},uT:{value:0}};
 // aM: 0 liscio 1 pietra 2 tegole 3 assi 4 paglia 5 intonaco 6 finestra 7 coltura 8 fogliame 9 personaggi (senza neve) 10 fuoco 11 terreno 12 selciato
+// il rumore di base sta in una piccola immagine che si ripete: leggerla costa molto meno che ricalcolarlo per ogni punto dello schermo
+const NZ={value:(()=>{const C=64,K=4,S0=C*K,d=new Uint8Array(S0*S0),f=t=>t*t*(3-2*t),h=(x,y)=>hsh(x%C+.37,y%C+1.91);for(let y=0;y<S0;y++)for(let x=0;x<S0;x++){const i=Math.floor(x/K),j=Math.floor(y/K),u=f(x%K/K),v=f(y%K/K);d[y*S0+x]=Math.round(255*lerp(lerp(h(i,j),h(i+1,j),u),lerp(h(i,j+1),h(i+1,j+1),u),v))}const t=new THREE.DataTexture(d,S0,S0,THREE.RedFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t})()};
 const GLSL_N=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
+#if __VERSION__ >= 300
+uniform sampler2D uNz;
+float vnz(vec2 p){return textureLod(uNz,(p+.125)*.015625,0.).r;}
+#else
+float vnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+#endif
+`;
+// ombre morbide: dove il punto è tutto in luce o tutto in ombra (quasi ovunque) bastano quattro letture invece di sedici, il bordo resta uguale
+{const C=THREE.ShaderChunk,k='shadowmap_pars_fragment',t=C[k],i=t.indexOf('SHADOWMAP_TYPE_PCF_SOFT'),j=t.indexOf('shadow = (',i),e=t.indexOf(');',t.indexOf('1.0 / 9.0',j)-1);
+ if(i>0&&j>0&&e>0){const c=t.slice(j,e+2),q=(x,y)=>'texture2DCompare(shadowMap,uv+vec2('+x+','+y+'),shadowCoord.z)';
+  C[k]=t.slice(0,j)+'float c4='+q('-dx','-dy')+'+'+q('2.*dx','-dy')+'+'+q('-dx','2.*dy')+'+'+q('2.*dx','2.*dy')+';\nif(c4<.5)shadow=0.;else if(c4<3.5||'+q('dx*.5','dy*.5')+'<.5){\n'+c+'\n}\n'+t.slice(e+2)}}
 function makeMat(o={}){
   const u=o.uni||UNI, m=new THREE.MeshLambertMaterial({vertexColors:true,side:o.side||THREE.FrontSide,transparent:!!o.ghost,opacity:o.ghost?.88:1});
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,u); if(o.tint)s.uniforms.uTint=o.tint;
+    Object.assign(s.uniforms,u,{uNz:NZ}); if(o.tint)s.uniforms.uTint=o.tint;
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       attribute float aM; varying float vM; varying vec3 vP; varying vec3 vN0; varying float vUp; varying vec2 vW; varying float vB; uniform float uT;
       ${o.anim?'attribute float aL; attribute vec3 aA; attribute vec4 aP,aB,aC;':''}${o.terr?'attribute vec4 aS,aT; varying vec4 vS,vT;':''}`)
