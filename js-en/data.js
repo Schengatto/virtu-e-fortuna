@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.65.0';
+const VER = '0.66.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -53,7 +53,7 @@ const B = {
   road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle, a warehouse or a granary. Drag to lay it. Where it crosses your walls, a gate appears.",s:[1,1],k:{g:1},line:1},
   paved:{n:"Paved road",c:'casa',d:"Carts go about 40% faster. Drag over a dirt road to pave it, or tap an existing road.",s:[1,1],k:{g:3,stone:1},line:1},
   bridge:{n:"Bridge",c:'casa',d:"Crosses rivers. Drag from one bank to the other: you get a bridge over water and a road on land. Pave it and it turns to stone.",s:[1,1],k:{g:8,planks:3},line:1},
-  house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"Gives your people a roof. It must be built near a market. Once needs are met you can evolve it all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
+  house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"Gives residents a roof. It must be built near a market. With the required goods and services you can upgrade it all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:"Warehouse",c:'casa',lv:["Warehouse","Fortified warehouse","Trading house","Grand fondaco"],d:"Stores materials, goods, metals and weapons: it adds capacity for them and shortens cart trips. Place it near quarries, mines and workshops. Food needs a granary.",s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:"Granary",c:'cibo',lv:["Wooden granary","Town granary","Lord’s granary","Great granary"],d:"Stores all food and pantry goods, from grain to wine: it adds capacity for them and shortens cart trips. Place it near fields, mills and fishermen.",s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
@@ -266,7 +266,7 @@ const GOALS = [
   {n:"The Podestà",d:"Select the castle and upgrade it to level 2: it opens new trades.",f:()=>[HL(),2],k:{g:300,bricks:15}},
   {n:"Sea traders",d:"Load the ship with goods, dock at a foreign port and strike a deal.",f:()=>[S.shT>0||!S.rv.some(r=>r.alive)?1:0,1],k:{g:400}},
   {n:"Daily bread",d:"Complete the chain: farm, mill and bakery.",f:()=>[has('farm','mill','bakery'),3],k:{g:250}},
-  {n:"The first upgrade",d:"Upgrade 4 houses to artisans’ houses: select them when they are full and happy.",f:()=>[cnt('house',1),4],k:{g:300,bricks:20}},
+  {n:"The first upgrade",d:"Upgrade 4 houses to artisan houses. They need a well and a chapel nearby, the other requirements are in the house panel.",f:()=>[cnt('house',1),4],k:{g:300,bricks:20}},
   {n:"Light of genius",d:"Unlock 5 nodes in the tree, on at least 2 different branches.",f:()=>{const L=Object.keys(S.tech);return[Math.min(L.length,new Set(L.map(k=>TECH[k].r)).size>1?5:4),5]},k:{g:350,glass:6}},
   {n:"Repel the attackers",d:"Defeat the first enemy raid.",f:()=>[S.won,1],k:{g:300,weapons:4}},
   {n:"Beyond the sea",d:"Explore another land: sail close to it, or use the Lands tab.",f:()=>[S.seen.reduce((a,b)=>a+(b?1:0),0)-1,1],k:{g:300,planks:20}},

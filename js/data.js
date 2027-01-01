@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.65.0';
+const VER = '0.66.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -53,7 +53,7 @@ const B = {
   road:{n:'Strada sterrata',c:'casa',d:'Collega ogni edificio al porto, al castello, a un magazzino o a un granaio. Trascina per tracciarla. Se attraversa le tue mura, in quel punto nasce una porta.',s:[1,1],k:{g:1},line:1},
   paved:{n:'Strada lastricata',c:'casa',d:'I carri vanno più veloci di circa il 40%. Trascinala su una strada sterrata per lastricarla, oppure tocca una strada già fatta.',s:[1,1],k:{g:3,stone:1},line:1},
   bridge:{n:'Ponte',c:'casa',d:'Scavalca i fiumi. Trascina da una riva all’altra: sull’acqua nasce il ponte, sulla terra la strada. Con la strada lastricata diventa di pietra.',s:[1,1],k:{g:8,planks:3},line:1},
-  house:{n:'Casa',c:'casa',lv:['Casa di contadini','Casa di artigiani','Casa di mercanti','Palazzo patrizio'],d:'Dà un tetto agli abitanti. Va costruita vicino a un mercato. Quando i bisogni sono soddisfatti puoi farla evolvere fino a palazzo.',s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
+  house:{n:'Casa',c:'casa',lv:['Casa di contadini','Casa di artigiani','Casa di mercanti','Palazzo patrizio'],d:'Dà un tetto agli abitanti. Va costruita vicino a un mercato. Con i beni e i servizi richiesti puoi farla evolvere fino a palazzo.',s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
     ups:[{g:40,planks:4,bricks:4},{g:120,bricks:8,stone:5,tools:3},{g:320,stone:12,glass:6,tools:4}]},
   store:{n:'Magazzino',c:'casa',lv:['Magazzino','Magazzino fortificato','Fondaco','Gran fondaco'],d:'Conserva materiali, beni, metalli e armi: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a cave, miniere e botteghe. Per il cibo serve il granaio.',s:[3,2],k:{g:80,planks:8,stone:4},u:4,hp:[350,600,900,1350]},
   granaio:{n:'Granaio',c:'cibo',lv:['Granaio di legno','Granaio comunale','Granaio della signoria','Gran granaio'],d:'Conserva tutto il cibo e la dispensa, dal grano al vino: ne aumenta la capienza e accorcia i viaggi dei carri. Mettilo vicino a campi, mulini e pescatori.',s:[2,2],k:{g:80,planks:8,stone:4},u:4,hp:[300,550,850,1300]},
@@ -266,7 +266,7 @@ const GOALS = [
   {n:'Il Podestà',d:'Seleziona il castello e fallo evolvere al livello 2: apre nuovi mestieri.',f:()=>[HL(),2],k:{g:300,bricks:15}},
   {n:'Mercanti di mare',d:'Carica la nave con merci del borgo, attracca in un porto straniero e concludi un affare.',f:()=>[S.shT>0||!S.rv.some(r=>r.alive)?1:0,1],k:{g:400}},
   {n:'Pane quotidiano',d:'Completa la catena fattoria, mulino e forno.',f:()=>[has('farm','mill','bakery'),3],k:{g:250}},
-  {n:'La prima evoluzione',d:'Fai evolvere 4 case in case di artigiani: selezionale quando sono piene e contente.',f:()=>[cnt('house',1),4],k:{g:300,bricks:20}},
+  {n:'La prima evoluzione',d:'Fai evolvere 4 case in case di artigiani. Vicino servono un pozzo e una cappella, gli altri requisiti sono nella scheda della casa.',f:()=>[cnt('house',1),4],k:{g:300,bricks:20}},
   {n:'Lume dell’ingegno',d:'Sblocca 5 saperi nell’albero, su almeno 2 rami diversi.',f:()=>{const L=Object.keys(S.tech);return[Math.min(L.length,new Set(L.map(k=>TECH[k].r)).size>1?5:4),5]},k:{g:350,glass:6}},
   {n:'Respingi gli assalitori',d:'Sconfiggi la prima incursione nemica.',f:()=>[S.won,1],k:{g:300,weapons:4}},
   {n:'Oltre il mare',d:'Esplora un’altra terra: passaci vicino con la nave, o usa la scheda Terre.',f:()=>[S.seen.reduce((a,b)=>a+(b?1:0),0)-1,1],k:{g:300,planks:20}},
