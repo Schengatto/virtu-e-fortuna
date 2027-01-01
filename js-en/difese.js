@@ -4,7 +4,7 @@ const SVI={cd:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" s
 const svi=(k,v,t)=>`<i class="${k}" title="${t}"><svg viewBox="0 0 24 24" role="img" aria-label="${t}">${SVI[k]}</svg>${v}</i>`,n1=v=>(Math.round(v*10)/10+'');
 const statU=k=>{const u=U[k],o=u.e?1:attU(k);return{hp:Math.round(u.hp*(u.e?1:uHp(k))),at:Math.round(u.dmg*o*10)/10,de:u.ar||0,rg:u.rng,sp:u.sp,cd:u.cd}};
 const stBox=k=>{const s=statU(k);return`<span class="sts">${svi('hp',s.hp,"Health")}${svi('at',n1(s.at),"Attack")}${svi('de',s.de,"Defence")}${s.rg>2?svi('rg',n1(s.rg),"Range"):''}${svi('sp',n1(s.sp),"Speed")}</span>`};
-const LEG_ST="<p class=\"leg\"><b>Attack</b> is the damage of each hit. Every point of <b>defence</b> removes 3% of the damage taken, but does not stop cannonballs. <button data-a=\"trpt\">Compare all troops</button></p>";
+const LEG_ST="<p class=\"leg\"><b>Attack</b> is the damage of each hit. Every point of <b>defence</b> removes 3% of the damage taken, but does not stop cannonballs.</p><button class=\"cftr\" data-a=\"trpt\"><i><img src=\"icons/truppe/guard.webp\" alt=\"\"><img src=\"icons/truppe/archer.webp\" alt=\"\"><img src=\"icons/truppe/knight.webp\" alt=\"\"></i><span>Compare all troops</span></button>";
 // truppe scelte: somma della vita rimasta, dell'attacco e media della difesa
 const stSel=L=>{if(!L.length)return'';const h=L.reduce((a,u)=>a+u.hp,0),m=L.reduce((a,u)=>a+u.max,0),a=L.reduce((q,u)=>q+U[u.k].dmg*attU(u.k)*gradoM(u),0),d=L.reduce((q,u)=>q+(U[u.k].ar||0),0)/L.length;return`<div class="sts">${svi('hp',Math.round(h)+" of "+Math.round(m),"Total health")}${svi('at',Math.round(a),"Total attack")}${svi('de',n1(d),"Average defence")}</div>`};
 const NEM=['bandit','bandarch','capo','barb','brute','viking','berserk','pirate','pirgun','kspear','ksword','karch','kknight','kcata'];
@@ -94,3 +94,6 @@ function macGeo(g,w,h,s,l,li){const R=i=>hsh(i*7+s,i*3+s*2),st=l>0;if(!li)g.box(
 {const D0=drawTags;drawTags=function(c){D0(c);if(!S.founded||CAM.sd>60)return;for(const m of S.mac||[]){if((m.t==='wall'||B[m.t].line)&&UI.mac!==m)continue;const[w,h]=macD(m),s=scr(m.x+w/2,hAt(m.x+w/2,m.z+h/2)+.7,m.z+h/2);if(!s||s[0]<-20||s[0]>VW+20||s[1]<-20||s[1]>VH+20)continue;const y=s[1]-22;c.fillStyle='#4a4038';c.beginPath();c.arc(s[0],y,15,0,7);c.moveTo(s[0]-5,y+13);c.lineTo(s[0]+5,y+13);c.lineTo(s[0],y+21);c.fill();c.fillStyle='#fff6df';c.beginPath();c.arc(s[0],y,12.5,0,7);c.fill();c.drawImage(rico('tools').c,s[0]-11,y-11,22,22)}}}
 
 // scambi a mano: due colonne di bottoni sempre larghe uguali
+
+/* la fascia in alto del pannello compare solo quando l'immagine è scorsa via */
+$('side').addEventListener('scroll',()=>{const s=$('side');s.classList.toggle('scorsa',s.scrollTop>130)},{passive:true});

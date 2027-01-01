@@ -477,6 +477,26 @@ body:not(.mob) .crc:not(.pz){gap:3px}body:not(.mob) .crc:not(.pz) button{min-wid
 #modal.wide .scn img[src*=insolvente],#modal.wide .scn img[src*=crisi],#modal.wide .scn img[src*=prestito]{max-height:min(32vh,320px)}#modal.wide .scn img[src*=insolvente]{object-position:50% 22%}#modal.wide .scn img[src*=crisi]{object-position:50% 42%}
 /* la scritta d'attesa ha un fondo suo: si legge anche se il dipinto non è ancora arrivato */
 #busy{color:#2e1708}#busy>div{padding:24px 40px 26px;border-radius:6px;background:#f6e8c6;box-shadow:inset 0 0 0 1.5px #a3762e,inset 0 0 0 5px #f6e8c6,inset 0 0 0 6px #a3762e88,0 8px 26px #0007}#busy small{color:#4a2c14;font-weight:600;font-size:19px;margin-top:10px}.mob #busy>div{padding:18px 22px 20px;max-width:86vw}
+/* barre di scorrimento di bronzo, senza frecce né binario bianco */
+@supports selector(::-webkit-scrollbar){#side,#gpop,.lpg,#blist,#tut,#modal>div,#modal textarea,.sl{scrollbar-width:auto!important;scrollbar-color:auto!important}
+::-webkit-scrollbar{width:13px;height:13px;background:#0000}::-webkit-scrollbar-button{display:none;width:0;height:0}::-webkit-scrollbar-track{margin:10px 0;background:#5b3a2018;border:4px solid #0000;background-clip:padding-box;border-radius:8px}::-webkit-scrollbar-thumb{min-height:44px;border:3px solid #0000;border-radius:8px;background:linear-gradient(90deg,#c9a25a,#8f6a2e) padding-box}::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#e0bb70,#a87d38) padding-box}::-webkit-scrollbar-thumb:active{background:#7d2413 padding-box}::-webkit-scrollbar-corner{background:#0000}
+#blist::-webkit-scrollbar-track{background:#ffffff1c padding-box}}
+@supports not selector(::-webkit-scrollbar){#modal>div{scrollbar-width:thin;scrollbar-color:#a5834a #0000}}
+/* il testo che scorre svanisce dietro due fasce di pergamena invece di passare sopra la cornice */
+#modal>div:not(:has(.scn))::before,body:not(.mob):not(.land) #side::before{--cb:#ead9b0;--cs:13px;opacity:1;z-index:3;box-shadow:0 -6px 0 0 var(--cb),0 6px 0 0 var(--cb);background:linear-gradient(var(--cb) 60%,#ead9b000) 0 0/100% var(--cs) no-repeat border-box,linear-gradient(0deg,var(--cb) 60%,#ead9b000) 0 100%/100% var(--cs) no-repeat border-box}
+body:not(.mob):not(.land) #side{padding:18px 20px 28px;width:392px}body:not(.mob):not(.land) #side :is(.hero,.sr){margin-left:-20px;margin-right:-20px}body:not(.mob):not(.land) #side .foot{margin:10px -20px -28px;padding:10px 20px 22px}body:not(.mob):not(.land) #side::before{--cs:19px}
+body:not(.mob):not(.land) #side .hero{margin-top:-18px}body:not(.mob):not(.land) #side:not(.scorsa):has(.hero)::before{box-shadow:0 6px 0 0 var(--cb);background:linear-gradient(0deg,var(--cb) 60%,#ead9b000) 0 100%/100% var(--cs) no-repeat border-box}
+#modal>div:not(:has(.scn)){padding:28px 30px}.mob #modal>div:not(:has(.scn)){padding:22px 18px}#modal.corte>div{padding:0 22px 20px!important}
+#modal>div:not(:has(.scn))::before{--cs:21px}.mob #modal>div:not(:has(.scn))::before{--cs:15px}
+/* le quattro vie: una riga sola su desktop, pulsanti allineati */
+.via{display:flex;flex-direction:column}.via>.act{margin-top:auto;padding-top:10px}.via>.vp{margin-bottom:0}
+#modal.quattro>div{width:min(1320px,100%)!important}
+@media(min-width:1000px){#modal.quattro .vie{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0}#modal.quattro h2{font-size:30px;margin-bottom:2px}#modal.quattro>div>p{margin:2px 0 6px}.quattro .via{padding:12px 12px 11px}.quattro .via .vh img{width:48px;height:48px}.quattro .via .vh h3{font-size:20px}.quattro .via>p{min-height:3.9em;line-height:1.3}.quattro .vr{font-size:14.5px}.quattro .vr small{line-height:1.2;display:block}.quattro .vr br{display:none}.quattro .vr{min-height:31px}.quattro .vr:has(small){min-height:46px}.quattro .vp{font-size:14.5px;padding:6px 9px;flex:1}.quattro .via>.act button{width:100%}}
+@media(min-width:1000px) and (max-height:700px){.quattro .via>p{min-height:0}.quattro .vp{font-size:14px;line-height:1.22}}
+button.cftr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:2px 0 12px;padding:5px 12px 5px 8px;background:linear-gradient(#fff6dc,#ecdcb3);border:1px solid #b08d4c;border-radius:6px;box-shadow:0 1px 2px #5b452a33;color:#5e2018;text-shadow:none;font-weight:700;text-align:left}
+button.cftr:hover{background:linear-gradient(#fffaea,#f3e5c0);border-color:#8a6526}
+.cftr i{display:flex;flex:none}.cftr i img{width:32px;height:32px;border-radius:50%;border:1.5px solid #b08d4c;object-fit:cover;margin-left:-9px}.cftr i img:first-child{margin-left:0}
+.cftr span{flex:1}.cftr::after{content:'';width:8px;height:8px;border:solid #8a3a26;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
