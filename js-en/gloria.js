@@ -10,7 +10,7 @@ function gloRivale(){let m=0,n='';for(const i of alive()){const p=prestige(i);if
 const domMx=()=>BIG()?5:Math.max(1,gloRiv().length||3), domN=()=>BIG()?vasN()+cadN()+(S.ras||0):gloRiv().length?cadN():cnt('outpost');
 const VIE={
  mag:{n:"The Magnificent",m:"The path of beauty",c:'#8f3b6e',im:()=>bico('opera',3),d:"Artists, monuments and fame: all Italy will come to look at your city.",
-  f:()=>{const[p,n]=gloRivale(),q=Math.max(1050,p+1);return[["Different wonders",meravN(),3,"Arch, baptistery, colossus, temple or amphitheatre"],["Talents at court",S.court.length,3],["Prestige",Math.floor(prestige(-1)),q,p>=1050?"To surpass, "+n:'']]},
+  f:()=>{const[p,n]=gloRivale(),q=Math.max(1050,p+1);return[["Different wonders",meravN(),3,"Arch, baptistery, colossus, temple, amphitheatre or your city’s own wonder"],["Talents at court",S.court.length,3],["Prestige",Math.floor(prestige(-1)),q,p>=1050?"To surpass, "+n:'']]},
   t:"The Great Work",p:"Build the greatest temple in Italy in four stages. Each asks for luxury goods and a year of work.",
   on:()=>!!operaB(),pc:()=>operaN()/4,rg:()=>"Stages completed "+operaN()+" of 4",bt:"Lay the first stone",go(){UI.panel=null;UI.setMode('opera')},
   st(){const O=operaB();return O.site?"Work is under way on the Great Work.":O.l<3?operaWhy(O)?"The masters are preparing the next stage, "+mesiT(glo().op+YEAR-S.time)+'.':"The next stage of the Great Work can begin.":''},

@@ -10,7 +10,7 @@ function gloRivale(){let m=0,n='';for(const i of alive()){const p=prestige(i);if
 const domMx=()=>BIG()?5:Math.max(1,gloRiv().length||3), domN=()=>BIG()?vasN()+cadN()+(S.ras||0):gloRiv().length?cadN():cnt('outpost');
 const VIE={
  mag:{n:'Il Magnifico',m:'La via della bellezza',c:'#8f3b6e',im:()=>bico('opera',3),d:'Artisti, monumenti e fama: l’Italia intera verrà a guardare la tua città.',
-  f:()=>{const[p,n]=gloRivale(),q=Math.max(1050,p+1);return[['Meraviglie diverse',meravN(),3,'Arco, battistero, colosso, tempio o anfiteatro'],['Talenti a corte',S.court.length,3],['Prestigio',Math.floor(prestige(-1)),q,p>=1050?'Da superare, '+n:'']]},
+  f:()=>{const[p,n]=gloRivale(),q=Math.max(1050,p+1);return[['Meraviglie diverse',meravN(),3,'Arco, battistero, colosso, tempio, anfiteatro o la meraviglia della tua città'],['Talenti a corte',S.court.length,3],['Prestigio',Math.floor(prestige(-1)),q,p>=1050?'Da superare, '+n:'']]},
   t:'La Grande Opera',p:'Costruisci il tempio più grande d’Italia in quattro tappe. Ognuna chiede merci di lusso e un anno di lavori.',
   on:()=>!!operaB(),pc:()=>operaN()/4,rg:()=>'Tappe concluse '+operaN()+' su 4',bt:'Posa la prima pietra',go(){UI.panel=null;UI.setMode('opera')},
   st(){const O=operaB();return O.site?'Lavori in corso alla Grande Opera.':O.l<3?operaWhy(O)?'I maestri preparano la prossima tappa, '+mesiT(glo().op+YEAR-S.time)+'.':'La prossima tappa della Grande Opera può cominciare.':''},

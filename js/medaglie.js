@@ -23,7 +23,7 @@ const MED=[
  ['alleato','Parola data','Stringi un’alleanza con un regno o una città.',()=>S.pact.some(p=>p===2)||(S.cit||[]).some(q=>q.p===2)],
  ['vassallo','Il primo vassallo','Rendi vassalla una città.',()=>viz()>=1],
  ['egemone','L’ago della bilancia','Rendi vassalle cinque città.',()=>[viz(),5]],
- ['meraviglia','La meraviglia','Costruisci un colosso, un tempio o un anfiteatro.',()=>S.b.some(b=>['colosso','tempio','anfiteatro'].includes(b.t)&&b.grow>=1)],
+ ['meraviglia','La meraviglia','Costruisci un colosso, un tempio, un anfiteatro o la meraviglia della tua città.',()=>S.b.some(b=>['colosso','tempio','anfiteatro',...GLO_M].includes(b.t)&&b.grow>=1)],
  ['splendore','Splendore d’Italia','Raggiungi 1050 punti di prestigio.',()=>[S.founded?prestige(-1):0,1050]],
  ['corona','La corona','Vinci la partita e conquista la corona.',()=>S.crown]];
 const Medaglie=window.Medaglie={v:null,

@@ -23,7 +23,7 @@ const MED=[
  ['alleato',"Word of honour","Form an alliance with a kingdom or a city.",()=>S.pact.some(p=>p===2)||(S.cit||[]).some(q=>q.p===2)],
  ['vassallo',"The first vassal","Make a city your vassal.",()=>viz()>=1],
  ['egemone',"Holding the balance","Make five cities your vassals.",()=>[viz(),5]],
- ['meraviglia',"The wonder","Build a colossus, a temple or an amphitheatre.",()=>S.b.some(b=>['colosso','tempio','anfiteatro'].includes(b.t)&&b.grow>=1)],
+ ['meraviglia',"The wonder","Build a colossus, a temple, an amphitheatre or your city’s own wonder.",()=>S.b.some(b=>['colosso','tempio','anfiteatro',...GLO_M].includes(b.t)&&b.grow>=1)],
  ['splendore',"Splendour of Italy","Reach 1050 prestige points.",()=>[S.founded?prestige(-1):0,1050]],
  ['corona',"The crown","Win the game and claim the crown.",()=>S.crown]];
 const Medaglie=window.Medaglie={v:null,
