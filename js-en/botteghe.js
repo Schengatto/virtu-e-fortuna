@@ -3,7 +3,6 @@ const agiDi=l=>{let n=0;for(const r in AGI)if(l>=AGI[r].l)n+=S.agi?.[r]||0;retur
 function agiTick(){const A=S.agi||(S.agi={});for(const r in AGI){let p=0;S.pop.forEach((n,l)=>{if(l>=AGI[r].l)p+=n});const q=p*AGI[r].u/6000;let g=0;if(q>0){const t=Math.min(S.st[r]||0,q);if(t>0){S.st[r]-=t;S.use[r]=t*60}g=t/q}A[r]=lerp(A[r]||0,g,.12);if(A[r]<.005)A[r]=0}}
 const agiTi=t=>`<h3>${t}</h3>`;
 const agiBox=b=>{const L=Object.keys(AGI).filter(r=>b.l>=AGI[r].l);return L.length?agiTi("Comforts")+`<small>They are not needed to evolve the house. Where they arrive, people are happier and pay up to ${Math.round(AGI_T*100*L.length)}% more taxes.</small>`+L.map(r=>{const v=S.agi?.[r]||0;return`<div class="need">${ic(r)}<span>${RES[r].n}${pc(v,'g')}</span><b>${Math.round(v*100)}%</b></div>`}).join('')+agiTi("Nearby services"):''};
-{const T0=UI.cards;UI.cards=function(){T0.call(this);let g=null,v=0;const fine=()=>g&&g.classList.toggle('hid',!v);for(const c of $('cards').children){if(c.classList.contains('cgl')){fine();g=c;v=0}else if(c.dataset.t&&!c.classList.contains('hid'))v=1}fine()}}
 
 // ---- merci
 const scarpa=(g,x,z,c,r=0)=>{g.push(x,0,z,r);g.box(0,0,.06,.17,.05,.46,'#3a2418');g.box(0,.05,.16,.16,.1,.26,c,9);g.ball(0,.1,.25,.08,.06,.09,c,9);g.cyl(0,.05,-.06,.1,.09,.36,9,c,9);g.cyl(0,.38,-.06,.115,.115,.06,9,'#e3c48c',9);g.box(0,.2,.05,.1,.02,.06,P.gd);g.pop()};
@@ -64,5 +63,3 @@ Object.assign(MODEL,{
   [[.2,.25,.8],[.95,.45,2.2],[.45,.95,4.1],[1.05,1.05,5.4],[-.15,.7,3],[.7,.15,1.6]].slice(0,3+l).forEach(([x,z,r])=>{g.push(x,0,z,r);for(const a of[-1,1])for(const b of[-1,1])g.box(a*.055,0,b*.12,.04,.1,.04,'#b9785f',9);g.push(0,.17,0,0,1,Math.PI/2);g.ell(0,-.2,0,.075,.075,.125,.11,.13,10,'#d99a85',9);g.ell(0,-.07,0,.125,.11,.12,.105,.14,10,'#8a4a3e',9);g.ell(0,.07,0,.12,.105,.07,.07,.14,10,'#d99a85',9);g.cyl(0,.21,0,.04,.035,.06,8,'#e8b3a0',9);g.pop();for(const s of[-1,1])g.box(s*.055,.24,.16,.05,.05,.02,'#c98570',9);g.seg([0,.2,-.2],[.03,.25,-.25],.01,.008,'#c98570',9,4);g.pop()});
   // salumi appesi a stagionare
   g.push(-1.0,0,.35);for(const x of[-.28,.42])g.box(x,0,0,.045,.78,.045,P.tm,3);g.box(.07,.76,0,.85,.04,.04,P.tm,3);for(let i=0;i<4;i++)i%2?(g.cyl(-.14+i*.16,.36,0,.03,.03,.38,7,'#8f2f2a',9)):prosciutto(g,-.14+i*.16,.76,0,.68);g.pop();if(l)camino(g,-1.05,.6,-1.0,.6+l*.25)}});
-// la scheda scelta resta sempre bene in vista
-{const vista=()=>{const e=$('tabs'),b=e.querySelector('button.on');if(b&&e.scrollWidth>e.clientWidth)e.scrollLeft=b.offsetLeft-e.offsetLeft-(e.clientWidth-b.offsetWidth)/2};const t0=UI.tabs;let ult=null;UI.tabs=function(){t0.call(this);if(ult!==this.tab){ult=this.tab;vista()}}}

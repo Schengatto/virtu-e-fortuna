@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.59.0';
+const VER = '0.60.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -36,25 +36,21 @@ const HARVEST = [1,1.35,1.2,.35];
 // c=categoria, s=[larghezza,profondità], k=costo (g=monete), w=lavoratori, u=manutenzione/min, i=ingressi, o=uscite, t=secondi per ciclo
 // un=[classe minima, abitanti richiesti], r=raggio, sv=servizio, site=vincolo di posizione, act=attività per la gestione dei lavoratori
 // schede delle costruzioni: id, nome, icona, edifici in ordine di filiera
-// l'ultimo elenco divide la scheda in gruppi: [etichetta, primo edificio del gruppo]
+// ogni categoria è divisa in gruppi, e dentro un gruppo gli edifici seguono la filiera: chi produce sta prima di chi lavora
 const CATS = [
-  ['casa',"Town",'house',['castle','house','market','well','pompieri','cimitero']],
-  ['via',"Roads and ports",'port',['road','paved','bridge','store','granaio','port','cantiere','outpost','rocca'],[["Roads",'road'],["Storage",'store'],["Sea",'port'],["Fiefs",'outpost']]],
-  ['cibo',"Food",'bakery',['fisher','hunter','dairy','norcineria','farm','mill','bakery','hopfarm','brewery','vineyard','winery'],[["Fish and meat",'fisher'],["Bread",'farm'],["Drinks",'hopfarm']]],
-  ['min',"Mines",'ironmine',['quarry','claypit','charcoal','coalmine','ironmine','saltmine','goldmine'],[["Quarries",'quarry'],["Coal",'charcoal'],["Metals, salt",'ironmine']]],
-  ['mat',"Industry",'smelter',['lumber','sawmill','kiln','glassworks','smelter','toolmaker'],[["Wood",'lumber'],["Furnaces",'kiln'],["Iron",'smelter']]],
-  ['art',"Workshops",'weaver',['sheep','weaver','tailor','gelseto','setificio','conceria','calzolaio','vasaio','apiary','chandler','scriptorium','artshop','goldsmith'],[["Wool",'sheep'],["Silk",'gelseto'],["Leather",'conceria'],["House",'vasaio'],["Luxury",'scriptorium']]],
-  ['sap',"Services",'school',['chapel','school','academy','doctor','dentist','infirmary','gabella','bank'],[["Faith and learning",'chapel'],["Health",'doctor'],["Money",'gabella']]],
-  ['sal',"Leisure",'arena',['tavern','bath','arena','garden','parco'],[["Venues",'tavern'],["Green",'garden']]],
-  ['dec',"Decorations",'fontana',['aiuola','statua','fontana','piazza','piazzona','monumento','arco','battistero','colosso','tempio','anfiteatro'],[["Details",'aiuola'],["Squares",'piazza'],["Monuments",'monumento']]],
-  ['mil',"Defence",'tower',['wall','gate','tower','beacon','fortezza','ballista','bastion','battery','stakes','fossa','tagliola','pece','mina','calderone'],[["Walls and towers",'wall'],["Artillery",'ballista'],["Traps",'stakes']]],
-  ['arm',"Army",'barracks',['barracks','archery','siege','weaponsmith','armorer','bowyer','powdermill','stable'],[["Troops",'barracks'],["Arms",'weaponsmith']]]];
+  ['casa',"Town",'house',[["Homes",['castle','house','market','well','pompieri','cimitero']],["Roads",['road','paved','bridge']],["Storage",['store','granaio']],["Ports and fiefs",['port','cantiere','outpost','rocca']]]],
+  ['cibo',"Food",'bakery',[["Fish and meat",['fisher','hunter','dairy','norcineria']],["Bread",['farm','mill','bakery']],["Beer",['hopfarm','brewery']],["Wine",['vineyard','winery']]]],
+  ['mat',"Materials",'lumber',[["Wood",['lumber','sawmill','charcoal']],["Stone and clay",['quarry','claypit','kiln','glassworks']],["Iron",['coalmine','ironmine','smelter','toolmaker']],["Salt and gold",['saltmine','goldmine']]]],
+  ['art',"Workshops",'weaver',[["Wool",['sheep','weaver','tailor']],["Silk",['gelseto','setificio']],["Leather",['conceria','calzolaio']],["House",['vasaio','apiary','chandler']],["Luxury",['scriptorium','artshop','goldsmith']]]],
+  ['sap',"Services",'school',[["Faith and learning",['chapel','school','academy']],["Health",['doctor','dentist','infirmary']],["Money",['gabella','bank']],["Leisure",['tavern','bath','arena']],["Green",['garden','parco']]]],
+  ['dec',"Decorations",'fontana',[["Details",['aiuola','statua','fontana']],["Squares",['piazza','piazzona']],["Monuments",['monumento','arco','battistero','colosso','tempio','anfiteatro']]]],
+  ['mil',"War",'barracks',[["Troops",['barracks','archery','stable','siege']],["Arms",['weaponsmith','armorer','bowyer','powdermill']],["Walls and towers",['wall','gate','tower','beacon','fortezza']],["Artillery",['ballista','bastion','battery']],["Traps",['stakes','fossa','tagliola','pece','mina','calderone']]]]].map(c=>[c[0],c[1],c[2],c[3].flatMap(g=>g[1]),c[3]]);
 const B = {
   castle:{n:"Castle",c:'mil',uniq:1,lv:["Wooden keep","Podestà’s stronghold","Lord’s castle","Ducal castle","Prince’s fortress"],d:"The centre of the town: the first building to raise after the port. Its level decides which buildings you can raise and how far they can be upgraded. It guards treasure and goods, trains the militia and shoots at attackers. Once it is finished you have three years of peace; if it falls, the game is lost.",s:[5,5],hp:[3600,6000,9500,14000,20000],k:{g:800,planks:70,stone:60,tools:12},rng:[7,8,9,9.8,10.5],dmg:[9,13,18,23,30],rate:1.1,
     ups:[{g:600,planks:40,stone:40},{g:2000,planks:50,stone:90,bricks:60,tools:20},{g:4800,stone:170,bricks:120,tools:40,glass:16,cloth:15},{g:10000,stone:300,bricks:200,tools:80,glass:40,iron:40,books:6,jewels:6}]},
   hall:{n:"Town hall",c:'casa',uniq:1,lv:["Common house","Podestà’s palace","People’s palace","Palace of the Signoria","Ducal palace"],d:"The keystone of the town: its level decides which buildings you can build and how far you can upgrade them.",s:[3,3],k:{g:150,planks:14,stone:8},hp:[700,1100,1700,2500,3600],
     ups:[{g:400,planks:30,stone:20},{g:1200,planks:40,stone:40,bricks:40,tools:10},{g:3000,stone:90,bricks:80,tools:25,glass:12,cloth:15},{g:7000,stone:180,bricks:120,tools:50,glass:40,books:6,jewels:6}]},
-  road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle, a warehouse or a granary. Drag to lay it.",s:[1,1],k:{g:1},line:1},
+  road:{n:"Dirt road",c:'casa',d:"Links every building to the port, the castle, a warehouse or a granary. Drag to lay it. Where it crosses your walls, a gate appears.",s:[1,1],k:{g:1},line:1},
   paved:{n:"Paved road",c:'casa',d:"Carts go about 40% faster. Drag over a dirt road to pave it, or tap an existing road.",s:[1,1],k:{g:3,stone:1},line:1},
   bridge:{n:"Bridge",c:'casa',d:"Crosses rivers. Drag from one bank to the other: you get a bridge over water and a road on land. Pave it and it turns to stone.",s:[1,1],k:{g:8,planks:3},line:1},
   house:{n:"House",c:'casa',lv:["Peasants’ house","Artisans’ house","Merchants’ house","Patrician palace"],d:"Gives your people a roof. It must be built near a market. Once needs are met you can evolve it all the way to a palace.",s:[2,2],k:{g:15,planks:3},hp:[180,260,360,520],
@@ -135,7 +131,7 @@ const B = {
   dentist:{n:"Tooth-puller",c:'serv',lv:["Barber and tooth-puller","Surgeon","Master surgeon"],d:"Teeth, bloodletting and small wounds: helps healing and keeps spirits up.",s:[2,2],k:{g:120,planks:6,bricks:4},w:1,u:4,sv:'dentist',r:10,act:'serv'},
   arena:{n:"Palio field",c:'serv',lv:["Palio field","Lists","Classical theatre"],d:"Horse races, jousts and comedies for the nobles.",s:[4,4],k:{g:900,planks:40,stone:24,cloth:12,tools:12},w:4,u:20,sv:'arena',r:13,},
 
-  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls","Star-shaped walls"],d:"Drag to trace the wall: a gate appears where it crosses a road. It starts as a palisade and, with a level 2 castle, upgrades to stone walls, one section at a time or all at once. Towers, ballistas and bastions can be added later, right on top.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
+  wall:{n:"Walls",c:'mil',lv:["Palisade","Stone walls","Bastioned walls","Star-shaped walls"],d:"Drag to trace the wall: a gate appears where it crosses a road, and a road laid later opens one. It starts as a palisade and, with a level 2 castle, upgrades to stone walls, one section at a time or all at once. Towers, ballistas and bastions can be added later, right on top.",s:[1,1],k:{g:5,wood:2},hp:[260,800,1500,2250],line:1,ups:[{g:12,stone:4},{g:25,stone:6,tools:1},{g:45,stone:9,bricks:5}]},
   gate:{n:"Gate",c:'mil',lv:["Wooden gate","Iron-bound gate","Barbican","Monumental gate"],d:"Lets your people through and stops enemies. Placed on a road.",s:[1,1],k:{g:30,wood:6,planks:4},hp:[320,900,1700,2550],ups:[{g:60,stone:10,tools:2},{g:120,stone:14,iron:4},{g:300,stone:24,bricks:14,iron:6}]},
   tower:{n:"Tower",c:'mil',lv:["Wooden turret","Stone tower","Culverin tower","Artillery tower"],d:"Shoots at approaching enemies on its own. It can also be built on top of walls.",s:[1,1],k:{g:80,planks:10,stone:4},w:1,u:4,hp:[380,900,1500,2250],rng:[6.5,7.5,9,10],dmg:[9,15,28,39],rate:1.3,ups:[{g:180,stone:16,tools:3},{g:450,stone:20,iron:8,planks:12},{g:1100,stone:34,bricks:24,iron:12,powder:4}]},
   stakes:{n:"Cheval de frise",c:'mil',lv:["Cheval de frise","Spiked palisade","Iron-clad barrier"],d:"Sharpened stakes, dragged out in a line: they slow attackers and wound whoever tries to break them. Roads stay clear.",s:[1,1],k:{g:4,wood:2},hp:[170,380,700],line:1,ups:[{g:8,wood:3,tools:1},{g:18,iron:2}]},

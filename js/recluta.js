@@ -14,4 +14,4 @@ UI.recBox=function(){if(!S.founded||S.demo)return'';const K=Object.keys(U).filte
   this.recG='';if(no.length){const m=[...new Set(no.filter(k=>!recEd(k).length&&!S.b.some(b=>b.t===U[k].from[0])).map(k=>U[k].from[0]))].filter(t=>unlocked(t));this.recG=`<h3>Da sbloccare</h3>`+no.map(k=>`<div class="row recn"><img src="${truI(k)}" alt=""><span class="f">${U[k].n}<br><small>${recNo(k)}</small></span></div>`).join('')+(m.length?`<div class="act">${m.map(t=>`<button data-a="recc" data-t="${t}">Costruisci: ${B[t].n.toLowerCase()}</button>`).join('')}</div>`:'')}
   return h};
 {const W0=UI.p_war;UI.p_war=function(){const h=W0.call(this),i=h.indexOf('<h3>');const q=this.recBox();return(i<0?h+q:h.slice(0,i)+q+h.slice(i))+(q?this.recG:'')}}
-Object.assign(UI.acts,{rec(d){const r=recluta(d.k,+d.n||1);say(r,'coin');UI.side(1);UI.top()},recc(d){UI.panel=null;UI.side(1);UI.tab=CATS.find(c=>c[3].includes(d.t))[0];UI.tabs();UI.cards();UI.setMode(d.t)}});
+Object.assign(UI.acts,{rec(d){const r=recluta(d.k,+d.n||1);say(r,'coin');UI.side(1);UI.top()},recc(d){UI.panel=null;UI.side(1);UI.setMode(d.t)}});

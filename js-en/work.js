@@ -107,7 +107,7 @@ function drawWork(dt,T){drawCrew(T);const amp=SPD?.75:0;
 // anteprima di strade e mura: percorso che aggira gli ostacoli e geometria reale
 let rpK='',rpV=[];
 function roadPath(a,b,x1,z1){const k=[a,b,x1,z1,S.b.length,S.rc,UI.mode].join();if(k===rpK)return rpV;rpK=k;const X0=Math.max(1,Math.min(a,x1)-9),X2=Math.min(N-2,Math.max(a,x1)+9),Z0=Math.max(1,Math.min(b,z1)-9),Z2=Math.min(N-2,Math.max(b,z1)+9);
-  const C=new Map(),cost=(x,z)=>{const i=ix(x,z);let c=C.get(i);if(c===undefined){c=W.road[i]?6:canPlace(UI.mode==='bridge'?'bridge':'road',x,z,0)?0:isRiv(x,z)?30:W.tree[i]?12:10;C.set(i,c)}return c};if(!inb(a,b)||!inb(x1,z1)||!cost(a,b)||!cost(x1,z1))return rpV=null;
+  const C=new Map(),cost=(x,z)=>{const i=ix(x,z);let c=C.get(i);if(c===undefined){c=W.road[i]?6:UI.mode!=='bridge'&&muroDi(x,z)&&!varcoNo(muroDi(x,z))?60:canPlace(UI.mode==='bridge'?'bridge':'road',x,z,0)?0:isRiv(x,z)?30:W.tree[i]?12:10;C.set(i,c)}return c};if(!inb(a,b)||!inb(x1,z1)||!cost(a,b)||!cost(x1,z1))return rpV=null;
   const D=new Map(),pr=new Map(),bk=[[]];const s0=ix(a,b)*4;for(let d=0;d<4;d++){D.set(s0+d,0);bk[0].push(s0+d)}let end=-1;for(let q=0;q<bk.length&&end<0;q++)for(const s of bk[q]||[]){if(D.get(s)!==q)continue;const i=s>>2,d=s&3,x=i%N,z=(i-x)/N;if(x===x1&&z===z1){end=s;break}for(let e=0;e<4;e++){const X=x+dirV[e][0],Z=z+dirV[e][1];if(X<X0||X>X2||Z<Z0||Z>Z2)continue;const c=cost(X,Z);if(!c)continue;const v=q+c+(e!==d?3:0),n=ix(X,Z)*4+e;if(v<(D.get(n)??1e9)){D.set(n,v);pr.set(n,s);(bk[v]||(bk[v]=[])).push(n)}}}
   if(end<0)return rpV=null;const o=[];for(let s=end;s!==undefined;s=pr.get(s)){const i=s>>2;o.push([i%N,Math.floor(i/N)])}return rpV=o.reverse()}
 let lgM=null,lgK='';

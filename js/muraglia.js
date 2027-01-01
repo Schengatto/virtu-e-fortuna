@@ -39,3 +39,14 @@ function muroTorna(u,c){if(!muroSu(c[0],c[1]))return;const o=muroOff(c);u.x=c[0]
 {const P0=UI.p_b;UI.p_b=function(){const h=P0.call(this),b=this.sel;if(!b||b.o||b.t!=='wall'&&b.t!=='gate'||!S.founded||S.demo)return h;const n=S.u.filter(u=>!u.dead&&u.mu).length,L=muroLib();return h+`<h3>Soldati sulle mura</h3>`+(b.l<1?'<p>Con le mura di pietra i soldati possono salire sul camminamento.</p>':`<p>Seleziona fanti o tiratori e indica un tratto di mura per farli salire, due per tratto. Da lassù tirano più lontano, subiscono metà dei danni e la mischia non li raggiunge. Se il tratto crolla, cadono e si feriscono.</p><div class="row"><span class="f">Sulle mura adesso</span><b>${n}</b></div><div class="act"><button class="pri" data-a="musu" ${L.length?'':'disabled'}>Fai salire i tiratori${L.length?', '+L.length:''}</button>${n?'<button data-a="mugi">Falli scendere tutti</button>':''}</div>`)}}
 const muroLib=()=>S.u.filter(u=>!u.dead&&!u.brd&&!u.mu&&!u.ally&&!u.nv&&muroSale(u)&&U[u.k].rng>2);
 Object.assign(UI.acts,{musu(){const b=UI.sel;if(b)say(salite(muroLib(),b));UI.side(1)},mugi(){for(const u of S.u)if(u.mu){scendi(u);u.gx=u.x;u.gz=u.z;u.ff=null}sfx('click');UI.side(1)}});
+
+// ---- una strada che attraversa le mura: quel tratto diventa una porta dello stesso livello, e i costruttori la montano sul posto
+const muroDi=(x,z)=>{const b=inb(x,z)&&S.by[W.occ[ix(x,z)]];return b&&!b.o&&b.t==='wall'&&b.grow>=1&&!b.site?b:null};
+const muroQui=(x,z)=>{const b=inb(x,z)&&S.by[W.occ[ix(x,z)]];return b&&!b.o&&(b.t==='wall'||b.t==='gate'||MUROK.has(b.t))?b:null};
+function varcoNo(b){const e=muroQui(b.x+1,b.z),o=muroQui(b.x-1,b.z),s=muroQui(b.x,b.z+1),n=muroQui(b.x,b.z-1);if((e||o)&&(s||n))return'la porta si apre solo in un tratto di mura dritto';if([e,o,s,n].some(q=>q?.t==='gate'))return'c’è già una porta qui accanto';return''}
+// la strada può attraversare le mura, non correrci sopra
+function varcoOk(x,z){const b=muroDi(x,z);if(!b||varcoNo(b)||othr(ix(x,z)))return false;if(!line)return true;const L=linePts(),i=L.findIndex(p=>p[0]===x&&p[1]===z);return![L[i-1],L[i+1]].some(p=>p&&muroQui(...p))}
+function varco(b,t){const k=ix(b.x,b.z);b.t='gate';b.daM=W.road[k]?2:1;b.hp=Math.round(b.hp/B.wall.hp[b.l]*B.gate.hp[b.l]);W.road[k]=t==='paved'?2:1;markRd(b.x,b.z);S.rc=(S.rc||0)+1;if(S.ter)terDirty();openSite(b);S.net=1;W.dirty=1;G3.wd=1;if(UI.sel===b)UI.side(1)}
+{const C0=closeSite;closeSite=function(b){C0(b);if(b.daM){b.daM=0;emit('Porta aperta nelle mura.','unit',b.x+.5,b.z+.5)}};
+ // annullando i lavori il tratto di mura torna com'era
+ const K0=cancelSite;cancelSite=function(b){if(!b.daM||b.t!=='gate')return K0(b);const k=siteCost(b),i=ix(b.x,b.z);for(const r in k)if(r==='g')S.gold+=inG('rimb',k.g);else addRes(r,k[r]);b.site=null;b.t='wall';b.grow=1;b.daM=0;b.hp=Math.round(b.hp/B.gate.hp[b.l]*B.wall.hp[b.l]);W.road[i]=0;markRd(b.x,b.z);S.rc=(S.rc||0)+1;S.net=1;W.dirty=1;G3.wd=1;if(UI.sel===b)UI.side(1)}}

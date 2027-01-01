@@ -55,7 +55,7 @@ MODEL.granaio=(g,l)=>{const covone=(x,z,s=1)=>{g.push(x,0,z,0,s);g.cyl(0,0,0,.09
   if(l>1)banner(g,-w/2,y+h*.5,.42,P.lap,.8);covone(-.76,.62,.95);covone(-.6,.78,.85);sack(g,.5,.62);sack(g,.68,.66);sack(g,.58,.8);barrel(g,.8,.42,.9)};
 }
 // ---- cantieri. A lavori non iniziati si vede solo il terreno picchettato; poi ponteggi, e l'edificio che sale una fila alla volta
-const cantG={},faseDi=b=>b.grow>=1||b.site?.up?-1:b.site&&!(b.site.work>0)?0:1+Math.min(2,Math.floor(b.grow*3));
+const cantG={},faseDi=b=>b.grow>=1||b.site?.up?-1:b.site&&!b.site.smo&&!(b.site.work>0)?0:1+Math.min(2,Math.floor(b.grow*3));
 const picchetti=(g,w,h,m)=>{g.box(0,-.27,0,w-.08,.3,h-.08,'#8b6a44',11);for(let i=0;i<w*h*3;i++)g.blob((hsh(i,3)-.5)*(w-.4),.03,(hsh(i,4)-.5)*(h-.4),.09,.03,.07,i%2?'#7a5b38':'#a07d52',5);const x=w/2-.08,z=h/2-.08,A=[[-x,-z],[x,-z],[x,z],[-x,z]];A.forEach(([a,b],i)=>{g.box(a,-.1,b,.06,.52,.06,'#c69657',3);g.box(a,.34,b,.065,.08,.065,'#c23a24');const[c,d]=A[(i+1)%4];g.seg([a,.3,b],[c,.3,d],.012,.012,'#f1e6c8',0,3);for(let k=1;k<3;k++){const X=lerp(a,c,k/3),Z=lerp(b,d,k/3);g.tri([X-.04*(a!==c),.3,Z-.04*(b!==d)],[X+.04*(a!==c),.3,Z+.04*(b!==d)],[X,.18,Z],'#c23a24',9);g.tri([X+.04*(a!==c),.3,Z+.04*(b!==d)],[X-.04*(a!==c),.3,Z-.04*(b!==d)],[X,.18,Z],'#c23a24',9)}});
   if(m&&w*h>1){const s=Math.min(1,w/2.4);g.push(-w*.22,.03,h*.18,.3,s);for(let i=0;i<6;i++)g.box((i%2)*.03,Math.floor(i/2)*.06,(i%2)*.16-.08,.8,.05,.14,i%2?'#d9ae72':'#c69657',3);g.pop();g.push(w*.24,.03,-h*.16,-.4,s);for(let i=0;i<5;i++)g.box(-.2+(i%3)*.2+(i>2)*.1,(i>2)*.15,0,.18,.14,.2,i%2?'#b9b2a4':'#a39c8e',1);g.pop();
     // cartello con il martello
