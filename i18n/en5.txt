@@ -2696,3 +2696,5 @@ La Lega italica si scioglie. => The Italic League dissolves.
 Il Banchiere dei re => The Banker of kings
 Riporta a casa i debiti dei sovrani. => Bring home the debts of sovereigns.
 Tieni unita la Lega italica. => Hold the Italic League together.
+
+La prima pietra della Grande Opera => The first stone of the Great Work
