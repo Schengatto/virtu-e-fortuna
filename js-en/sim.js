@@ -1,6 +1,7 @@
 // Stato e simulazione economica
 let S=null;
 const POP=()=>S.pop[0]+S.pop[1]+S.pop[2]+S.pop[3]+(S.camp||0)+tenN();
+let ICM='';
 const emit=(m,k='',x,z)=>window.onMsg&&onMsg(m,k,x,z);
 const PR0={casa:2,cibo:3,mat:2,min:2,art:1,serv:2,mil:1};
 function newState(o){return{v:1,td:1,fz:o.fz&&fzOk(o.fz),mi:o.mi?1:0,pex:[],gid:o.gid||'',demo:o.demo||0,seed:o.seed,name:o.name,diff:o.diff,time:0,gold:Math.round(primiK().g+DIFF[o.diff].gold*.55),st:Object.fromEntries(Object.entries(START).map(([k,v])=>[k,(primiK()[k]||0)+Math.round(v*DIFF[o.diff].st)])),founded:0,home:0,camp:18,tech:{},sci:0,court:[],pir:[],fl:[],shT:0,b:[],by:{},id:0,u:[],uid:0,pop:[0,0,0,0],free:0,wf:0,hap:60,tax:1,pr:{...PR0},got:{},goal:0,won:0,lost:0,
@@ -117,8 +118,8 @@ const portL=()=>{let l=-1;for(const b of S.b)if(b.t==='port'&&b.grow>=1)l=Math.m
 function price(r,buy,l=portL()){const p=RES[r].p,pact=S.pact.some(x=>x>0)?.06:0;const f=TK('lettera')*.08;const c=p*(1-f)*(1-EF('compra'))*([2.1,1.6,1.4,1.25,1.2][l]-pact);return buy?c:Math.min(c*.97,p*(1+f)*(1+.1*TK('fiere')+EF('vendi'))*([.4,.62,.74,.86,.92][l]+pact))}
 function rates(dt){S.mkT=(S.mkT||0)+dt;if(S.mkT>=20){S.rate=S.rate||{};for(const r in RES)S.rate[r]=lerp(S.rate[r]||0,(S.mk[r]||0)*60/S.mkT,S.rate[r]===undefined?1:.6);S.mk={};S.mkT=0}}
 function events(){if(S.plague>0){S.plague--;if(!S.plague)emit("The plague has passed.",'good')}if(S.fest>0)S.fest--;if(S.time<S.evAt||fighting())return;S.evAt=S.time+260+Math.random()*220;const p=POP(),r=Math.random();
-  if(r<.25&&p>90){S.plague=70;emit("A plague strikes the town: houses near an infirmary are protected.",'bad')}
-  else if(r<.45&&p>40){const b=S.b.filter(b=>['house','bakery','kiln','smelter','tavern'].includes(b.t)&&!hasWell(b));if(b.length){const x=b[Math.floor(Math.random()*b.length)];x.hp=maxHp(x)*.42;emit("Fire! "+B[x.t].n+" ablaze: a nearby well will put it out, or repair it.",'bad',bcx(x),bcz(x))}}
+  if(r<.25&&p>90){S.plague=70;ICM='e_peste';cartolina('peste',"Plague");emit("A plague strikes the town: houses near an infirmary are protected.",'bad')}
+  else if(r<.45&&p>40){const b=S.b.filter(b=>['house','bakery','kiln','smelter','tavern'].includes(b.t)&&!hasWell(b));if(b.length){const x=b[Math.floor(Math.random()*b.length)];x.hp=maxHp(x)*.42;ICM='e_fuoco';cartolina('incendio',"Fire in town");emit("Fire! "+B[x.t].n+" ablaze: a nearby well will put it out, or repair it.",'bad',bcx(x),bcz(x))}}
   else if(r<.7){const g=80+Math.round(p*1.2);S.gold+=g;emit("A caravan of pilgrims leaves "+g+" coins in offerings.",'good')}
   else{S.fest=60;emit("A generous harvest: for a minute the town celebrates and works harder.",'good')}}
 function goals(){const g=GOALS[S.goal];if(!g)return;const[a,b]=g.f();if(a>=b){for(const r in g.k)if(r==='g')S.gold+=inG('obie',g.k[r]);else addRes(r,g.k[r]);S.goal++;emit("Goal achieved: "+g.n,'goal');window.sfx&&sfx('goal');if(g.win&&!S.crown){S.crown=1;window.UI&&UI.end(1)}}}

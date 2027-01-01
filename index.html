@@ -385,6 +385,15 @@ body.land #tut.tgr{top:50%;width:min(560px,70vw);padding:6px 18px 10px}body.land
 body #tut.tgr{animation:tgin .2s ease-out}
 @keyframes tgin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){body #tut.tgr{animation:none}}
+#log .mi{display:flex;align-items:center;gap:8px;padding-left:6px}#log .mi img{width:34px;height:34px;flex:none;filter:drop-shadow(0 1px 2px #0008)}
+.ud .ld{background:none}.rc>img{border-radius:4px;box-shadow:0 0 0 1px #5b4024}#tfd img.sov{height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 0 0 2px #b88a3a}
+.scn{margin:-20px -24px 14px;border-bottom:3px solid #7a4a22}.scn img{display:block;width:100%;aspect-ratio:13/7;max-height:36vh;object-fit:cover;object-position:50% 60%}.mob .scn{margin:-14px -16px 12px}.land .scn img{max-height:31vh}
+#cart{position:fixed;left:50%;top:calc(var(--th,85px) + 14px);transform:translateX(-50%);width:min(430px,calc(100vw - 32px));z-index:28;padding:5px;min-height:0;border-radius:6px;background:#3b2414;box-shadow:0 0 0 2px #c9993f,0 12px 34px #000a;animation:cartin .45s ease-out;cursor:pointer;display:block}
+#cart.hid{display:none}#cart img{display:block;width:100%;border-radius:3px}#cart b{display:block;font-family:Cinzel,serif;font-size:20px;color:#f6e3b4;padding:8px 6px 5px;text-align:center;line-height:1.15}.land #cart{width:min(300px,42vw)}.land #cart b{font-size:16px;padding:5px 4px 2px}
+@keyframes cartin{from{opacity:0;transform:translate(-50%,-14px)}}@media(prefers-reduced-motion:reduce){#cart{animation:none}}
+.land #modal .scn img{max-height:23vh}.land #modal .row>.por{width:74px;height:74px}.land #modal .scn+h2{font-size:24px;margin:0 0 4px}.land #modal .scn{margin-bottom:8px}
+body:not(.mob) #cart{top:calc(var(--th,85px) + 112px)}.land.cv #log{display:none}
+.leff,.lsto{flex:none}
 </style>
 <div id="hud" class="hid">
  <div id="top"><div id="r1"></div><div id="r2"></div></div>
@@ -402,6 +411,6 @@ if(LANG==='en')document.getElementById('tname').value='Florence';
 for(const b of document.querySelectorAll('[data-lsel]'))b.value=LANG;
 function setLang(l){if(l===LANG)return;try{window.saveGame&&saveGame()}catch(e){}try{localStorage.setItem('bc_lang',l)}catch(e){}window.name='bc_'+l;location.reload()}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-lsel]'))setLang(e.target.value)});
-for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "castelli", "natura", "world", "suolo", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "regni", "scultura", "decori", "prestigio", "feudi", "giacimenti", "muraglia", "recluta", "pesca", "fazioni", "aiuto", "music", "musiche", "main", "soldati", "livelli", "covi", "pesci","botteghe", "miniere", "saves", "scuola", "medaglie", "suoni", "prestito", "corsa", "passo", "veterani", "sposta", "aggiorna"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
+for(const f of ["data", "gfx", "models", "rina", "icone", "palazzi", "gente", "edifici", "banner", "modelli2", "modelli3", "castelli", "natura", "world", "suolo", "italia", "europa", "sim", "war", "work", "realms", "ui", "crew", "ship", "tech", "ritratti", "pirates", "battaglioni", "borgo", "disoccupati", "vita", "araldi", "guerra", "bilancio", "progresso", "tutorial", "difese", "libri", "flotta", "rotte", "barre", "scheda", "mercanti", "eta", "citta", "regni", "scultura", "decori", "prestigio", "feudi", "giacimenti", "muraglia", "recluta", "pesca", "fazioni", "aiuto", "music", "musiche", "main", "soldati", "livelli", "covi", "pesci","botteghe", "miniere", "saves", "scuola", "medaglie", "suoni", "prestito", "corsa", "sovrani", "passo", "veterani", "sposta", "aggiorna"]){const s=document.createElement('script');s.async=false;s.src=(LANG==='en'?'js-en/':'js/')+f+'.js';document.head.append(s)}
 </script>
 </body></html>

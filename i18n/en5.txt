@@ -2265,3 +2265,10 @@ Il pagatore segue il campo e conta gli uomini uno a uno. => The paymaster follow
 Esercito stabile => Standing army
 Paga dagli spadaccini in su −18%. => Pay from swordsmen up −18%.
 Carlo VII di Francia crea le compagnie d’ordinanza nel 1445. => Charles VII of France creates the ordinance companies in 1445.
+
+Pestilenza => Plague
+Incendio nel borgo => Fire in town
+Il castello è finito => The castle is finished
+Il borgo è sotto attacco => The town is under attack
+Il porto è fondato => The port is founded
+Vele nere all’orizzonte => Black sails on the horizon
