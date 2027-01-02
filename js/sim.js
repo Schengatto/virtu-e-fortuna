@@ -96,11 +96,11 @@ function second(){ // una volta al secondo di gioco
   S.pop=[0,0,0,0];for(const b of S.b)if(b.t==='house')S.pop[b.l]+=b.n;
   // consumi
   const D={};S.pop.forEach((p,t)=>{for(const n of TIERS[t].needs)D[n]=(D[n]||0)+p*USE[n]/6000});D.food=(D.food||0)+(S.army+(S.founded?S.camp+tenN():0))*.12/60;
-  S.use={};let fv=0;for(const n in D){let g=1;if(n==='food'){const a=FOODS.filter(f=>S.st[f]>.05);fv=a.length;let need=D[n];if(need>0){for(let i=0;i<a.length;i++){const q=Math.min(S.st[a[i]],need/(a.length-i));S.st[a[i]]-=q;need-=q;S.use[a[i]]=q*60}g=1-need/D[n]}}else if(D[n]>0){const q=Math.min(S.st[n]||0,D[n]);if(S.st[n])S.st[n]-=q;S.use[n]=q*60;g=q/D[n]}S.sat[n]=lerp(S.sat[n]??1,g,.12)}
+  S.use={};let fv=0;for(const n in D){let g=1;if(n==='food'){const a=FOODS.filter(f=>S.st[f]>.05);fv=a.length;let need=D[n];if(need>0){for(let i=0;i<a.length;i++){const q=Math.min(S.st[a[i]],need/(a.length-i));S.st[a[i]]-=q;need-=q;S.use[a[i]]=q*60}g=1-need/D[n]}}else if(D[n]>0){const q=Math.min(S.st[n]||0,D[n]);if(S.st[n])S.st[n]-=q;S.use[n]=q*60;g=riceve(n,q)}S.sat[n]=lerp(S.sat[n]??1,g,.12)}
   S.dem=D;S.fv=fv;{const q=POP()*1.5/6000;S.oilOn=(S.st.oil||0)>q?1:0;if(S.oilOn){S.st.oil-=q;S.use.oil=q*60}}agiTick();let cold=0;if(w){const q=S.b.filter(b=>b.t==='house').length*.35/60,t=Math.min(S.st.wood||0,q);S.st.wood-=t;cold=q>0&&t<q*.5?1:0;S.use.wood=t*60}S.cold=cold;
   // case
   let tax=0,hs=0,hn=0;const dh=disHap()+lutHap()+presHap(),LV=lavoro();let aff=0,imp=0;const tx=[10,0,-16][S.tax],tm=[.6,1,1.45][S.tax];
-  for(const b of S.b)if(b.t==='house'){const T=TIERS[b.l];let a=0,q=0;for(const n of T.needs){const k=n==='food'?3:1;a+=k*(S.sat[n]??(n==='food'?1:0));q+=k}for(const[s,l]of T.sv){a+=hasSv(b,s,l);q+=1}b.sat=a/q;
+  for(const b of S.b)if(b.t==='house'){const T=TIERS[b.l];let a=0,q=0;for(const n of T.needs){const k=n==='food'?3:1;a+=k*(beneOk(n)?1:n==='food'?S.sat.food:0);q+=k}for(const[s,l]of T.sv){a+=hasSv(b,s,l);q+=1}b.sat=a/q;
     let h=22+b.sat*62+tx+hapAdd()+(S.po?.papa?.bl>S.time?7:0)+lifeHap(b)+Math.min(4,fv)*2+(S.oilOn?3:0)+agiDi(b.l)*AGI_H+(hasSv(b,'well',0)?4:0)-(cold?18:0)-(S.plague>0&&!hasSv(b,'infirmary',0)?14:0)+(S.fest>0?12:0)+dh-((S.sat.food??1)<.4?25:0);b.hap=lerp(b.hap,clamp(h,0,100),.05);
     if(b.grow<1)continue;if(b.con<0){if(b.n>0)b.n=Math.max(0,b.n-.1);continue}
     if(S.camp>0&&b.n<T.cap){const q=Math.min(.6,S.camp,T.cap-b.n);b.n+=q;S.camp-=q;if(S.camp<.05)S.camp=0}

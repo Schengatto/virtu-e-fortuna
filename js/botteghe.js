@@ -1,6 +1,6 @@
 // Agi del borgo e nuove filiere: seta, cuoio, maiolica e salumi. Merci, modelli, artigiani e consumi.
 const agiDi=l=>{let n=0;for(const r in AGI)if(l>=AGI[r].l)n+=S.agi?.[r]||0;return n};
-function agiTick(){const A=S.agi||(S.agi={});for(const r in AGI){let p=0;S.pop.forEach((n,l)=>{if(l>=AGI[r].l)p+=n});const q=p*AGI[r].u/6000;let g=0;if(q>0){const t=Math.min(S.st[r]||0,q);if(t>0){S.st[r]-=t;S.use[r]=t*60}g=t/q}A[r]=lerp(A[r]||0,g,.12);if(A[r]<.005)A[r]=0}}
+function agiTick(){const A=S.agi||(S.agi={});for(const r in AGI){let p=0;S.pop.forEach((n,l)=>{if(l>=AGI[r].l)p+=n});const q=p*AGI[r].u/6000;let g=0;if(q>0){const t=Math.min(S.st[r]||0,q);if(t>0){S.st[r]-=t;S.use[r]=t*60}g=riceve('a:'+r,t)}A[r]=lerp(A[r]||0,g,.12);if(A[r]<.005)A[r]=0}}
 const agiTi=t=>`<h3>${t}</h3>`;
 const agiBox=b=>{const L=Object.keys(AGI).filter(r=>b.l>=AGI[r].l);return L.length?agiTi('Agi')+`<small>Non servono per evolvere la casa. Dove arrivano, la gente è più felice e paga fino al ${Math.round(AGI_T*100*L.length)}% di tasse in più.</small>`+L.map(r=>{const v=S.agi?.[r]||0;return`<div class="need">${ic(r)}<span>${RES[r].n}${pc(v,'g')}</span><b>${Math.round(v*100)}%</b></div>`}).join('')+agiTi('Servizi vicini'):''};
 

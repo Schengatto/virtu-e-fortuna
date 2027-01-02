@@ -2,8 +2,9 @@
 // PIRATERIA: covi sulla costa che fanno da porto, flotte che cacciano in gruppo chiunque navighi, e regni che pattugliano il mare
 const COVN=["Pirate cove","Pirate landing","Pirate harbour","Pirate stronghold"];
 const cvL=()=>(S.cmp||[]).filter(c=>c.t===2), cvId=c=>c.x*1000+c.z, cvDi=p=>cvL().find(c=>cvId(c)===p.cv), cvNavi=c=>S.pir.filter(p=>p.cv===cvId(c));
-// quante navi può tenere un covo, e quante in tutto il mare
-const cvCap=c=>clamp(2+Math.round(c.v*.4+((PIRN[S.diff]||2)-2)*.6),1,6);
+// un covo ha al massimo quattro navi: due all'ormeggio e due in mare a caccia di mercantili
+const CVX=4, CVP=2;
+const cvCap=c=>clamp(Math.round(2.4+c.v*.25+((PIRN[S.diff]||2)-2)*.5),2,CVX);
 function cvMax(){const L=cvL();if(!L.length)return S.cvT===undefined?S.time<(S.peace||0)?1:PIRN[S.diff]||2:1;const n=L.reduce((a,c)=>a+cvCap(c),0);return Math.min(5+3*(PIRN[S.diff]||2),S.time<(S.peace||0)?Math.ceil(n*.6):n)}
 // ---- il molo: la spiaggia più vicina con mare aperto davanti
 function cvMolo(c){if(c.mo)return c.mo;let b=null;for(const d of dirV)for(let o=-2;o<3;o++)for(let q=2;q<12;q++){const x=c.x+d[0]*q+d[1]*o,z=c.z+d[1]*q+d[0]*o;if(!inb(x,z))break;if(W.T[ix(x,z)]!==0)continue;if(b&&b.q<=q+Math.abs(o)*.3)break;let ok=1;for(let k=0;k<13&&ok;k++)for(const e of[-2,0,2]){const X=x+d[0]*k+d[1]*e,Z=z+d[1]*k+d[0]*e;if(!inb(X,Z)||k>1&&!seaGrid()[ix(X,Z)]){ok=0;break}}if(ok)b={x:x+.5-d[0]*.5,z:z+.5-d[1]*.5,d,q:q+Math.abs(o)*.3};break}return c.mo=b||{x:c.x,z:c.z,d:[0,1],q:0,no:1}}
@@ -11,6 +12,9 @@ const cvOrm=(c,i)=>{const m=cvMolo(c),[a,b]=m.d,s=i%2?-1:1,o=3.3+Math.floor(i/2)
 const cvVicino=(p,c,r=6)=>{const m=cvMolo(c);return Math.hypot(p.x-m.x-m.d[0]*4,p.z-m.z-m.d[1]*4)<r};
 // pochi a terra: il grosso degli uomini è sulle navi. Quelle ormeggiate lasciano qualche uomo di guardia
 const cvCasa=c=>cvNavi(c).filter(p=>p.orm).length;
+// chi sta in mare e chi in porto: le navi malconce rientrano a ripararsi e una sana prende il loro posto
+function cvTurni(P){const sana=p=>!p.fug&&p.hp>(p.mx||pirHp())*.6,n=Math.min(CVP,Math.ceil(P.length/2)),fuori=p=>p.mar||p.st==='fl';for(const p of P)if(p.mar&&p.st!=='fl'&&!sana(p)&&P.some(q=>!fuori(q)&&sana(q)))p.mar=0;
+  let k=P.filter(fuori).length;const min=Math.max(n,P.length-CVP);for(const p of P.filter(p=>!fuori(p)).sort((a,b)=>b.hp/(b.mx||1)-a.hp/(a.mx||1))){if(k>=min)break;if(!sana(p)&&k>=P.length-CVP)break;p.mar=1;p.orm=0;p.t=0;k++}for(const p of P)if(k>min&&p.mar&&p.st!=='fl'){p.mar=0;k--}}
 function cvUomini(c){return 3+Math.round(c.v*.9)+cvCasa(c)*2}
 const cvTesto=c=>"Pirate ships sail from this hidden harbour to hunt merchants of every flag. Few stay ashore, because most of the crew is at sea. "+(cvCasa(c)?"Now "+cvCasa(c)+' '+(cvCasa(c)===1?"ship is":"ships are")+" moored here, with a few extra men on guard.":"The fleet is out now, and this is the best moment to strike.")+" If you destroy it, the seas become safer.";
 // ---- dove nasce: costa di nessuno, lontana da tutti
@@ -24,13 +28,14 @@ function cvNasce(v){const c=cvPosto();if(!c)return null;c.v=clamp(Math.round(v),
 function cvSec(){if(!S.founded||S.tut||!S.cmp||S.time<45)return;
   if(S.cvT===undefined){const L=cvL();if(!L.length){const n=(BIG()?4:2)+(PIRN[S.diff]>2?1:0);for(let i=0;i<n;i++)if(cvNasce(livNuovo()*(i?.8:.6)))for(let q=0;q<2&&S.pir.length<cvMax();q++)addPirate()}S.cvT=S.time+YEAR*(2+Math.random()*1.5)}
   if(S.time>S.cvT){S.cvT=S.time+YEAR*(2+Math.random()*1.5);if(cvL().length<(BIG()?5:3)){const c=cvNasce(livNuovo()*.8);if(c)emit("The pirates have opened a new den on the coast: "+nomeC(c)+", level "+c.v+'.','bad',c.x,c.z)}}
-  const L=cvL();for(const p of S.pir){if(p.cv&&!cvDi(p)){p.cv=0;p.orm=0;if(p.st==='fl')p.st='roam'}if(!p.cv&&L.length){const c=L.filter(c=>cvNavi(c).length<cvCap(c)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(c)p.cv=cvId(c)}}
+  const L=cvL();
+  // partite salvate con porti più affollati: le navi di troppo passano a un altro covo con posto, o spariscono
+  for(const c of L)for(const p of cvNavi(c).filter(p=>p.st!=='fl').slice(0,Math.max(0,cvNavi(c).length-CVX))){const o=L.find(o=>o!==c&&cvNavi(o).length<cvCap(o));if(o){p.cv=cvId(o);p.orm=0;p.p=null}else S.pir.splice(S.pir.indexOf(p),1)}
+  for(const p of S.pir){if(p.cv&&!cvDi(p)){p.cv=0;p.orm=0;if(p.st==='fl')p.st='roam'}if(!p.cv&&L.length){const c=L.filter(c=>cvNavi(c).length<cvCap(c)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(c)p.cv=cvId(c)}}
   for(const c of L){if(c.g)continue;if(c.gr===undefined)c.gr=S.time+YEAR*(1.3+Math.random());if(S.time>c.gr){c.gr=S.time+YEAR*(1.3+Math.random());if(c.v<livMax())livCampo(c,c.v+1)}
-   const P=cvNavi(c);let k=0;for(const p of P){if(p.st!=='roam'){p.orm=0;continue}if(p.pat>S.time){p.orm=0;continue}const q=cvOrm(c,k++),d=Math.hypot(p.x-q[0],p.z-q[1]);p.ormP=q;if(d<.5){p.orm=1;p.p=null;p.t=9;const m=p.mx||pirHp();if(p.hp<m)p.hp=Math.min(m,p.hp+m*.02);if(p.hp>m*.7)p.fug=0}else if(!p.p&&!(p.ira>S.time)){p.orm=0;p.t=9;pirGo(p,q[0],q[1]);if(p.p&&d<9)p.p=[[p.x,p.z],[q[0],q[1]]]}}
-   // ogni tanto una nave esce da sola in perlustrazione
-   if(Math.random()<1/190&&P.length>2){const p=P.find(p=>p.orm&&p.hp>(p.mx||1)*.7);if(p&&!P.some(q=>q.pat>S.time)){p.pat=S.time+45+Math.random()*40;p.orm=0;p.t=0}}
-   if(c.fT===undefined)c.fT=S.time+60+Math.random()*120;if(S.time>c.fT){const V=P.filter(p=>p.st==='roam'&&!p.fug&&p.hp>(p.mx||pirHp())*.6&&cvVicino(p,c,16));if(V.length<2){c.fT=S.time+25;continue}// dal secondo anno due covi possono unirsi in una grande flotta
-    if(yearsIn()>=2&&Math.random()<.35){const o=L.filter(o=>o!==c&&!o.g&&Math.hypot(o.x-c.x,o.z-c.z)<cvR()).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z))[0];if(o)V.push(...cvNavi(o).filter(p=>p.orm&&p.hp>(p.mx||1)*.6))}const t=cvPreda(c,V);c.fT=S.time+(t?150+Math.random()*190:30);if(t)cvSalpa(c,V.slice(0,8),t)}}
+   const P=cvNavi(c);cvTurni(P);let k=0;for(const p of P){if(p.st!=='roam'||p.mar){p.orm=0;continue}const q=cvOrm(c,k++),d=Math.hypot(p.x-q[0],p.z-q[1]);p.ormP=q;if(d<.5){p.orm=1;p.p=null;p.t=9;const m=p.mx||pirHp();if(p.hp<m)p.hp=Math.min(m,p.hp+m*.02);if(p.hp>m*.7)p.fug=0}else if(!p.p&&!(p.ira>S.time)){p.orm=0;p.t=9;pirGo(p,q[0],q[1]);if(p.p&&d<9)p.p=[[p.x,p.z],[q[0],q[1]]]}}
+   if(c.fT===undefined)c.fT=S.time+60+Math.random()*120;if(S.time>c.fT){const cac=P=>P.filter(p=>p.mar&&p.st==='roam'&&!p.fug&&p.hp>(p.mx||pirHp())*.6),V=cac(P);if(V.length<2||Math.hypot(V[0].x-V[1].x,V[0].z-V[1].z)>cvR()){c.fT=S.time+25;continue}// dal secondo anno due covi possono unirsi in una grande flotta
+    if(yearsIn()>=2&&Math.random()<.35){const o=L.filter(o=>o!==c&&!o.g&&Math.hypot(o.x-c.x,o.z-c.z)<cvR()).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z))[0];if(o)V.push(...cac(cvNavi(o)))}const t=cvPreda(V[0],V);c.fT=S.time+(t?150+Math.random()*190:30);if(t)cvSalpa(c,V.slice(0,8),t)}}
   cvFlotte();cvPattuglie();cvRive()}
 // ---- le prede: navi del borgo, mercantili e galee dei regni. Le ben scortate fanno paura
 const cvVivo=t=>t&&(S.fl.includes(t)&&t.dock===null||(S.nem||[]).includes(t)||(S.rs||[]).includes(t));
