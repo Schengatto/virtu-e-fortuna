@@ -59,6 +59,6 @@ function facFight(dt){for(const f of[...S.fb]){if(f.st!=='fight')continue;f.t+=d
       if(ff){const n=follow(u,ff,dt);if(n)step(u,n[0]+.5+(hsh(u.id,3)-.5)*.6,n[1]+.5+(hsh(u.id,4)-.5)*.6,dt)}};
     for(const u of A)run(u,D,f.ff,Math.max(5,U[u.k].rng+1),1);for(const u of D)run(u,A,f.df,14,0);
     for(const L of[A,D])for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01;if(d<.3){const p=(.3-d)*.3/d;a.x-=dx*p;a.z-=dz*p;b.x+=dx*p;b.z+=dz*p}}
-    for(const b of B0){const d=B[b.t];if(!d.rng||b.grow<1)continue;b.cd=(b.cd||0)-dt;if(b.cd>0)continue;const u=nearest({x:bcx(b),z:bcz(b)},A,d.rng[b.l]);if(u){b.cd=d.rate*1.6;shoot(bcx(b),b.y+1.8,bcz(b),u,d.dmg[b.l]*.55,{by:null,bolt:b.t==='ballista'})}}
+    for(const b of B0){const d=B[b.t];if(!d.rng||b.grow<1)continue;b.cd=(b.cd||0)-dt;if(b.cd>0)continue;const u=nearest({x:bcx(b),z:bcz(b)},A,d.rng[b.l]);if(u){b.cd=d.rate*1.6;mira(b,u);b.spT=S.time;shoot(bcx(b),b.y+1.8,bcz(b),u,d.dmg[b.l]*.55,{by:null,bolt:b.t==='ballista'})}}
     if(!A.length||f.raz>=3||f.t>150){const win=A.length&&f.raz>=1;if(f.a>=0)S.rv[f.a].mil+=A.length;Q.mil+=D.length;S.fb.splice(S.fb.indexOf(f),1);const k=f.a>=0?copK(f.a,f.b):-1;if(k>=0&&win&&Q.mil<4&&Math.random()<.4)S.fr[k]=-20;for(const u of A)puff(u.x,hAt(u.x,u.z)+.3,u.z,2,.6);emit(win?fNome(f)+' saccheggia '+REALMS[f.b].isl+" and withdraws: "+f.raz+(f.raz===1?" building destroyed.":" buildings destroyed."):REALMS[f.b].isl+" repels the attack: "+fNome(f)+" withdraws.",'',f.lx,f.lz)}}}
 

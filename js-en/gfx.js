@@ -126,6 +126,8 @@ class Geo{
   push(x=0,y=0,z=0,ry=0,s=1,rx=0,rz=0){this.st.push(this.M.clone());
     const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(s,s,s));this.M.multiply(m);return this}
   pop(){this.M=this.st.pop();return this}
+  // pezzo che ruota da solo: nel modello in gioco resta fuori e diventa una maglia a parte
+  arma(k,x,y,z,r,fn,lim=9,rin=0){ARMI[k]||(ARMI[k]={f:fn,rin});if(!this.sola){this.push(x,y,z,r);fn(this);return this.pop()}const v=new THREE.Vector3(x,y,z).applyMatrix4(this.M),e=this.M.elements;this.armi.push([v.x,v.y,v.z,Math.atan2(e[8],e[10])+r,Math.hypot(e[8],e[9],e[10]),k,lim]);return this}
   tri(a,b,c,col,m=0){const sf=this.sf,Yl=sf&&[a[1],b[1],c[1]],e=this.M.elements,t=v=>[e[0]*v[0]+e[4]*v[1]+e[8]*v[2]+e[12],e[1]*v[0]+e[5]*v[1]+e[9]*v[2]+e[13],e[2]*v[0]+e[6]*v[1]+e[10]*v[2]+e[14]];
     a=t(a);b=t(b);c=t(c);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
     let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;const k=lin(col);

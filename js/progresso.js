@@ -27,4 +27,4 @@ FILT.tas.n='Tasse e spese';FILT.tas.d='In verde quanto versa ogni casa al minuto
   const a=T.some(t=>t[1])?'<h3>Tasse per ceto</h3>'+T.map((t,i)=>t[1]?row(bico('house',i),B.house.lv[i],t[1],t[0],'+'):'').join(''):'',z=Object.keys(M).length?'<h3>Paghe per truppa</h3>'+Object.entries(M).sort((p,q)=>q[1][0]-p[1][0]).map(([k,m])=>row(truI(k),U[k].n,m[1],m[0],'−')).join(''):'';const h=Q0.call(this),i=h.indexOf('<h3>Edifici più costosi');const act='<div class="act"><button data-a="vmap">Mostra tasse e spese sulla mappa</button></div>';return i<0?h.replace('<h3>Tasse</h3>',act+a+z+'<h3>Tasse</h3>'):h.slice(0,i)+act+a+z+h.slice(i)};
 UI.acts.vmap=function(){UI.panel=null;UI.side(1);UI.filt='tas';UI.fltOn=0;UI.flt()}}
 // nomi dei gruppi di merci: se non ci stanno per intero restano solo le icone
-{const T0=UI.tick;UI.tick=function(){T0.call(this);const r=$('r2');if(this.mob||!r)return;r.classList.remove('cor');if([...r.querySelectorAll('.gn')].some(e=>e.scrollWidth>e.clientWidth+1))r.classList.add('cor')}}
+{const T0=UI.tick;UI.tick=function(){T0.call(this);$('r2')?.classList.toggle('cor',!this.mob&&innerWidth<1480)}}

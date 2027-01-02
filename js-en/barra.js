@@ -1,0 +1,31 @@
+'use strict';
+// BARRA IN ALTO: ogni voce ha un posto e una larghezza fissi, così quando i numeri cambiano niente si sposta
+const BSV={0:'<path d="M7 4.500h3.600v15H7zM13.400 4.500H17v15h-3.600z"/>',1:'<path d="M8 4.500v15L19 12z"/>',2:'<path d="M3.500 5v14L12 12zM12 5v14l8.500-7z"/>',4:'<path d="M1.500 6v12L8.500 12zM8.500 6v12l7-6zM15.500 6v12l7-6z"/>'};
+const bsv=v=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${BSV[v]}</svg>`,
+ INGR='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+ BVEL=[['0',"Pause"],['1',"Normal speed"],['2',"Double speed"],['4',"Quadruple speed"]];
+UI.barra=function(){const p=POP(),i=S.inc,m=this.mob,hl=HL(),f=S.fin||{},t=S.trf||0,pace=S.founded&&S.time<(S.peace||0);
+ const liv=hl?`<span class="lvp" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${n<=hl?'on':''}"></i>`).join('')}</span>`:'';
+ const city=`<button class="bcit" data-a="hall" title="Go to the castle" aria-label="${hl?"Go to the castle, level "+hl:"Go to the castle"}"><img class="w" src="${banImg(BAN,30,36)}" alt="">${m?`<b class="lvn">${hl||''}</b>`:`<span><b>${esc(S.name)}</b><small>${hl?"Castle "+hl:S.founded?"No castle":"At sea"}${liv}</small></span>`}</button>`;
+ const oro=`<button class="st bilb b-oro ${this.panel==='bil'?'on':''}" data-a="open" data-p="bil" title="Budget: income and expenses" aria-label="Budget: income and expenses">${ic('coin')}<b>${fm(S.gold)}</b><span class="dd inc">${m?`<i class="${i<0?'me':'pi'}">${i>=0?'+':'−'}${fm(Math.abs(i))}</i>`:`<i class="pi" title="Income per minute">+${fm(Math.round((f.tax||0)+Math.max(0,t)))}</i><i class="me" title="Expenses per minute">−${fm(Math.round((f.up||0)+(f.arm||0)+(f.cant||0)+Math.max(0,-t)))}</i>`}</span></button>`;
+ const pop=`<button class="st bilb b-pop ${this.panel==='lav'?'on':''}" data-a="open" data-p="lav" title="Residents: assign jobs" aria-label="Residents: assign jobs">${ic('pop')}<b>${fm(p)}</b><span class="dd fre">${m?`<i>${S.free}</i>`:`<i>inhabitants</i><i>${S.free} idle</i>`}</span></button>`;
+ const fel=`<span class="st b-fel" title="Happiness">${m&&!this.land?'':ic('fel',"Happiness")}<b style="color:${S.hap<40?'var(--bad)':''}">${Math.round(S.hap)}%</b>${m?'':"<span class=\"dd\"><i>happiness</i></span>"}</span>`;
+ const cal=`<span class="cal" title="${SEASONS[season()]}, ${MONTHS[monthN()].toLowerCase()}, year ${year()}"><i style="background:${['#7fae3f','#e0a62e','#b8622c','#8fb3cc'][season()]}"></i><span><b>${m||innerWidth<=1260?MONTHS[monthN()].slice(0,3):MONTHS[monthN()]}, year ${year()}</b><small>${pace?m||innerWidth<=1260||S.peace>=SENZA?"At peace":"Peace until "+MONTHS[monthN(S.peace)].slice(0,3)+", year "+year(S.peace):SEASONS[season()]}</small></span></span>`;
+ const vel=m?`<button data-a="spc" title="Speed" aria-label="${BVEL.find(v=>+v[0]===SPD)?.[1]||"Speed"}" class="${SPD?'':'on'}">${bsv(SPD||0)}</button>`:`<span class="vel" role="group" aria-label="Speed">${BVEL.map(([v,n])=>`<button data-a="spd" data-v="${v}" title="${n}" aria-label="${n}" class="${+v===SPD?'on':''}">${bsv(v)}</button>`).join('')}</span>`;
+ const full=Full.can()&&!m?`<button class="bic" data-a="full" title="${Full.on()?"Exit full screen":"Full screen"} (F11)" aria-label="Full screen">${Full.ico()}</button>`:'';
+ return city+oro+pop+fel+`<span class="bsp"></span>`+cal+`<span id="spd">${vel}${full}<button class="bic" data-a="menu" title="Menu" aria-label="Menu">${INGR}</button></span>`};
+// le merci: colonne in proporzione fissa, decisa dal nome e dal numero di voci e non dalle quantità
+{const s=document.createElement('style');s.textContent=RGROUPS.map((g,i)=>`body:not(.mob) #r2 .rg:nth-child(${i+1}){flex:${Math.round(46+g.n.length*7.6+g.k.length*56)} 1 0}body:not(.mob) #r2.cor .rg:nth-child(${i+1}){flex:${36+g.k.length*56} 1 0}`).join('');document.head.append(s)}
+// SIGILLO DI CHIUSURA: sta nell'angolo della cornice, fuori dal contenuto, uguale per tutte le schede
+const XSIG={};
+{const mod=()=>{const m=$('modal');if(m.classList.contains('hid'))return null;const q=m.querySelector('[data-v="close"],[data-a="mclose"],.x');return q||UI.menuOpen||UI.saveOpen?q||1:null};
+ const DO={side:[()=>$('side'),()=>!$('side').classList.contains('hid'),()=>UI.acts.close?UI.acts.close():$('side').querySelector('.x')?.click()],
+  army:[()=>$('army'),()=>!$('army').classList.contains('hid'),()=>$('army').querySelector('.x')?.click()],
+  flt:[()=>$('flt'),()=>!$('flt').classList.contains('hid'),()=>$('flt').querySelector('[data-a=fltx]')?.click()],
+  modal:[()=>$('modal').firstElementChild,()=>!!mod(),()=>{const q=mod();q&&q.click?q.click():UI.closeM()}]};
+ for(const k in DO){const b=document.createElement('button');b.className='xsig hid';b.dataset.k=k;b.setAttribute('aria-label',"Close");b.title="Close";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg>';
+  b.addEventListener('click',e=>{e.stopPropagation();DO[k][2]();UI.sigilli()});for(const v of['pointerdown','pointerup'])b.addEventListener(v,e=>e.stopPropagation());(k==='modal'?$('modal'):$('hud')).append(b);XSIG[k]=b}
+ UI.sigilli=function(){const coperto=!$('modal').classList.contains('hid')||UI.treeOpen;for(const k in DO){const b=XSIG[k],e=DO[k][0]();let r=null;if(e&&DO[k][1]()&&(k==='modal'||!coperto)){r=e.getBoundingClientRect();if(r.width<40||r.height<40)r=null}b.classList.toggle('hid',!r);if(!r)continue;const g=UI.mob?20:17,f=k==='modal'?6:8,x=Math.round(Math.min(r.right-f,innerWidth-g-4)),y=Math.round(Math.max(r.top+f,g+4)),s=`translate(${x}px,${y}px)`;if(b._s!==s){b._s=s;b.style.transform=s}}};
+ let t=0;const via=()=>{const f=performance.now()+450;if(t)return;const g=n=>{UI.sigilli();t=n<f?requestAnimationFrame(g):0};t=requestAnimationFrame(g)};
+ const ob=new MutationObserver(via);for(const k in DO){const e=k==='modal'?$('modal'):$(k);ob.observe(e,{attributes:true,attributeFilter:['class']})}ob.observe($('modal').firstElementChild,{childList:true});ob.observe(document.body,{attributes:true,attributeFilter:['class']});
+ if(window.ResizeObserver){const ro=new ResizeObserver(via);for(const k in DO)ro.observe(k==='modal'?$('modal').firstElementChild:$(k))}addEventListener('resize',via);setInterval(()=>UI.sigilli(),300)}

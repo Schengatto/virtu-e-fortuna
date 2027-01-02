@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.80.0';
+const VER = '0.81.0';
 const RES = {
   wood:{n:"Logs",g:"Building",p:4}, planks:{n:"Planks",g:"Building",p:7}, stone:{n:"Stone",g:"Building",p:8},
   clay:{n:"Clay",g:"Building",p:4}, bricks:{n:"Bricks",g:"Building",p:9}, tools:{n:"Tools",g:"Building",p:16}, glass:{n:"Glass",g:"Building",p:20},
@@ -158,6 +158,9 @@ const B = {
   powdermill:{n:"Powder mill",c:'mil',lv:["Powder mill","Water-powered powder mill","Ducal powder works"],d:"Saltpetre and coal ground by water power: powder for arquebuses and cannons.",s:[2,2],k:{g:320,planks:12,stone:14,tools:5},w:2,u:9,i:{coal:.7,salt:.5},o:{powder:1},t:14},
   stable:{n:"Horse breeder",c:'mil',lv:["Stud farm","Stables","Royal stables"],d:"Grain-fed warhorses.",s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
 };
+// SERVIZI: raggio di copertura di partenza e quanto si allarga a ogni livello
+const SVZ = new Set(['well','pompieri','chapel','school','doctor','dentist','infirmary','gabella','tavern','bath','arena','garden','parco']);
+const radT = (t, l = 0) => Math.round(B[t].r * (1 + (t === 'well' ? .4 : .25) * l) * 10) / 10; // +25% a livello, +40% il pozzo
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
 // il castello degli altri feudi
 B.rocca={...B.castle,n:"Fief castle",uniq:0,max:1,c:'mil',d:"The castle of another fief, only one for each port. It defends the area and stores goods. Together with its port it doubles the hold and the cargo sent home, and makes the fief’s workshops and quarries yield more.",lv:["Fief keep","Fief stronghold","Fief castle","Marquis’s castle","Fief fortress"],hp:[2200,3600,5600,8200,12000],k:{g:2500,planks:110,stone:140,bricks:60,tools:20},

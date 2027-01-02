@@ -13,7 +13,7 @@ function pirTick(dt){for(const s of[...S.pir]){s.cool-=dt;const v=(s.st==='chase
 function pirSec(){if(!S.founded)return;const max=cvMax();if(S.time>(S.pirAt||0)&&S.pir.length<max){addPirate();S.pirAt=S.time+(cvL().length?45:140)}
   for(const s of[...S.pir]){
     // torri, castello e fortezze sulla costa tirano sulle navi a portata
-    for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1))continue;if(Math.hypot(bcx(b)-s.x,bcz(b)-s.z)<d.rng[b.l]+4){s.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:s.x+(Math.random()-.5),z:s.z+(Math.random()-.5),dead:1},0,{by:null})}}
+    for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1))continue;if(Math.hypot(bcx(b)-s.x,bcz(b)-s.z)<d.rng[b.l]+4){mira(b,s);b.spT=S.time;s.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:s.x+(Math.random()-.5),z:s.z+(Math.random()-.5),dead:1},0,{by:null})}}
     if(s.hp<=0){sinkPirate(s,"Your towers sink a pirate ship!");continue}
     if(s.st==='roam'){const m=s.cool<0&&S.time>(S.peace||0)&&S.fl.find(f=>f.dock===null&&f.p&&(NAVI[f.t].gun<8||NAVI[f.t].cl==='m'&&f.hp<NAVI[f.t].hp*.6)&&(!scVicine(f)||Math.random()<.008)&&Math.hypot(f.x-s.x,f.z-s.z)<24);if(m){s.st='chase';s.tg=m.id;s.rt=0;cartolina('pirati',"Black sails on the horizon");emit("Black sails in sight: a pirate ship is chasing yours!",'bad',s.x,s.z);sfx('horn')}
       else if(!s.p){s.t--;if(s.t<=0){const q=pirSpot(0);if(q)pirGo(s,...q);s.t=3+Math.random()*6}}}

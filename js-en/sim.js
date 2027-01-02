@@ -12,7 +12,7 @@ const bw=b=>dims(b.t,b.r)[0],bd=b=>dims(b.t,b.r)[1],bcx=b=>b.x+bw(b)/2,bcz=b=>b.
 // spese correnti di un edificio e paga dei soldati, al minuto
 const upOf=b=>B[b.t].u*.75*DIFF[S.diff].up*(1+b.l*.5)*(b.on||B[b.t].sv?1:.4), pagaMul=()=>1-.25*TK('condotta')-EF("wage"), pagaU=k=>{const p=PAGA[k]||4;return p*pagaMul()*(p>=7?1-EF('pagap'):1)}, pagaS=u=>pagaU(u.k)*(1+PGR*(u.xl||0)); // pagap: saperi per le truppe scelte, dagli spadaccini in su
 const maxHp=b=>B[b.t].hp[Math.min(b.l,B[b.t].hp.length-1)]*(b.o&&b.t==='castle'?1.8:1)*(b.o?1:hpMul(b.t));
-const srad=b=>B[b.t].r?B[b.t].r+(B[b.t].sv?b.l*1.5:0)+(b.t==='market'&&!b.o&&TK('piazze')?4:0)+(b.t==='lumber'?b.l:0):0;
+const srad=b=>B[b.t].r?(SVZ.has(b.t)?radT(b.t,b.l):B[b.t].r+(B[b.t].sv?b.l*1.5:0))+(b.t==='market'&&!b.o&&TK('piazze')?4:0)+(b.t==='lumber'?b.l:0):0;
 const CASC=[40,80,150,240,340]; // capienza data dal castello
 const CAPM=[40,90,160,260], capOf=r=>{const cb=CIBO.has(r)?'granaio':'store';let c=60;for(const b of S.b)if(!b.dead&&b.grow>=1){if(b.t==='castle')c+=CASC[b.l];if(b.t==='rocca')c+=CASC[b.l]/2;if(b.t===cb)c+=CAPM[b.l];if(b.t==='port')c+=[50,80,120,180][b.l]}return c+EF('cap')};
 const reqs=t=>{if(!S.founded)return t==='port'?[]:["the trading port"];if(t==='port'&&!HL()&&!S.unl?.house)return["the castle"];const r=REQ[t];if(!r||S.unl?.[t])return[];const o=[];if(HL()<r[0])o.push(r[0]===1?"the castle":"castle level "+r[0]);for(const b of r[1])if(!cnt(b)&&!(b==='coalmine'&&cnt('charcoal')))o.push(B[b].n.toLowerCase());if(BT[t]&&!TK(BT[t]))o.push("the knowledge of "+TECH[BT[t]].n);if(t==='opera'&&!operaOk())o.push("the path of the Magnificent, with all its goals reached");return o};
@@ -101,7 +101,7 @@ function second(){ // una volta al secondo di gioco
   // case
   let tax=0,hs=0,hn=0;const dh=disHap()+lutHap()+presHap(),LV=lavoro();let aff=0,imp=0;const tx=[10,0,-16][S.tax],tm=[.6,1,1.45][S.tax];
   for(const b of S.b)if(b.t==='house'){const T=TIERS[b.l];let a=0,q=0;for(const n of T.needs){const k=n==='food'?3:1;a+=k*(beneOk(n)?1:n==='food'?S.sat.food:0);q+=k}for(const[s,l]of T.sv){a+=hasSv(b,s,l);q+=1}b.sat=a/q;
-    let h=22+b.sat*62+tx+hapAdd()+(S.po?.papa?.bl>S.time?7:0)+lifeHap(b)+Math.min(4,fv)*2+(S.oilOn?3:0)+agiDi(b.l)*AGI_H+(hasSv(b,'well',0)?4:0)-(cold?18:0)-(S.plague>0&&!hasSv(b,'infirmary',0)?14:0)+(S.fest>0?12:0)+dh-((S.sat.food??1)<.4?25:0);b.hap=lerp(b.hap,clamp(h,0,100),.05);
+    let h=22+b.sat*62+tx+hapAdd()+(S.po?.papa?.bl>S.time?7:0)+lifeHap(b)+Math.min(4,fv)*2+(S.oilOn?3:0)+agiDi(b.l)*AGI_H+(hasSv(b,'well',0)?4:0)+svLivH(b)-(cold?18:0)-(S.plague>0&&!hasSv(b,'infirmary',0)?14:0)+(S.fest>0?12:0)+dh-((S.sat.food??1)<.4?25:0);b.hap=lerp(b.hap,clamp(h,0,100),.05);
     if(b.grow<1)continue;if(b.con<0){if(b.n>0)b.n=Math.max(0,b.n-.1);continue}
     if(S.camp>0&&b.n<T.cap){const q=Math.min(.6,S.camp,T.cap-b.n);b.n+=q;S.camp-=q;if(S.camp<.05)S.camp=0}
     if(b.hap>40&&b.n>=1.5&&b.n<T.cap&&(S.sat.food??1)>.5){const q=Math.min(T.cap-b.n,b.n*.0006*natM()*(1+EF('nasc'))*(1+(b.hap-40)/40));b.n+=q;DEM()[0]+=q;S.nat=(S.nat||0)+q}else if(b.hap<32)b.n=Math.max(0,b.n-.06);

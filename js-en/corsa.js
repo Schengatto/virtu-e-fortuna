@@ -13,7 +13,7 @@ function nemMove(s,dt){const v=(s.g?s.tg?2.3:1.7:1.55)*SPK(),n=s.p?.[s.i+1];if(!
 {const T0=pirTick;pirTick=function(dt){T0(dt);for(const s of S.nem||[])nemMove(s,dt)}}
 function nemSec(){S.nem=S.nem||[];if(!S.founded||S.tut)return;if(S.time>(S.nemT||0)&&S.nem.filter(n=>!n.pat).length<4+Math.min(2,potenze().filter(k=>warD(k)).length)){nemAdd();S.nemT=S.time+55+Math.random()*50}
   for(const n of[...S.nem]){const via=()=>S.nem.splice(S.nem.indexOf(n),1);if(n.own<100?!S.rv[n.own]?.alive:!citQ(n.own)){via();continue}const w=warD(n.own);
-    if(w)for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1)||Math.hypot(bcx(b)-n.x,bcz(b)-n.z)>=d.rng[b.l]+4)continue;n.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:n.x,z:n.z,dead:1},0,{by:null})}
+    if(w)for(const b of S.b){const d=B[b.t];if(!d.rng||b.grow<1||(d.w&&b.w<1)||Math.hypot(bcx(b)-n.x,bcz(b)-n.z)>=d.rng[b.l]+4)continue;mira(b,n);b.spT=S.time;n.hp-=d.dmg[b.l]*.55*dmgMul(b.t);if(Math.random()<.4)shoot(bcx(b),b.y+2,bcz(b),{x:n.x,z:n.z,dead:1},0,{by:null})}
     if(n.hp<=0){nemGiu(n,null);continue}
     if(n.pat&&!w)continue;if(n.g){if(!w){via();continue}let m=S.fl.find(f=>f.id===n.tg&&f.dock===null&&Math.hypot(f.x-n.x,f.z-n.z)<36);if(!m){m=S.fl.find(f=>f.dock===null&&Math.hypot(f.x-n.x,f.z-n.z)<24);if(m&&n.tg!==m.id){emit("A "+nemN(n)+" is heading for your ship!",'bad',n.x,n.z);sfx('horn')}}n.tg=m?m.id:0;
       if(m){const d=Math.hypot(m.x-n.x,m.z-n.z);if(d>6)pirGo(n,m.x,m.z);else n.p=null;if(d<9&&S.time>=n.fc){n.fc=S.time+3;tiro(n,m);m.hp-=16*DIFF[S.diff].k*annoK(.04);if(m.hp<=0)affonda(m)}}else if(!n.p&&++n.t>5){n.t=0;const q=pirSpot(0);if(q)pirGo(n,...q)}}

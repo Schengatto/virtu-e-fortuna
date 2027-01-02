@@ -12,7 +12,7 @@ function merVisite(){for(const b of hubs()){const v=mvOf(b);
   if(b.ms>0){b.ms--;if(b.ms>0&&b.ms%5===0)hubDeal(b);if(b.ms<=0){b.ms=0;b.mq=null}}
   if(b.dl>0&&--b.dl<=0){b.dl=0;if(b.t==='port')merArriva(b,SOSTA)}
   if(b.ms>0||b.dl>0||v.n>=VIS_A||S.time<v.t||fighting())continue;
-  if(b.t==='port'){shipIn(b);b.dl=12}else{const c=caravan(b);if(!c){v.t=S.time+20;continue}c.deal=b.id;c.w0=SOSTA;b.dl=90}
+  if(b.t==='port'){b.dl=shipIn(b)}else{const c=caravan(b);if(!c){v.t=S.time+20;continue}c.deal=b.id;c.w0=SOSTA;b.dl=90}
   mvNuova(b)}}
 // chi salva durante una visita la ritrova subito dopo il caricamento
 const mvPack=()=>{const o={};for(const b of S.b)if(isHub(b)&&!b.o&&S.mv?.[b.id]){const v=S.mv[b.id],c=b.ms>0||b.dl>0;o[b.id]=[v.y,Math.max(0,v.n-(c?1:0)),Math.round(c?S.time+4:v.t)]}return o};

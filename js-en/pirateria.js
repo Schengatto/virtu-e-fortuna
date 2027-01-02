@@ -63,7 +63,7 @@ function cvPattuglie(){S.nem=S.nem||[];const A=S.nem.filter(n=>n.pat);if(S.time>
    if(!n.p&&!n.casa){const q=pirSpot(0);if(q&&Math.hypot(q[0]-n.x,q[1]-n.z)<(BIG()?400:130))nbVai(n,...q)}}}
 const nbVai=(n,x,z)=>{n.p=seaPath(n.x,n.z,x,z);n.i=0};
 // torri, castelli e porti dei regni tirano sui pirati che si avvicinano
-function cvRive(){for(const p of[...S.pir]){if(p.orm)continue;let n=0,q=null;for(const b of rvB()){if(b.dead||b.grow<1)continue;const d=B[b.t],r=d.rng?d.rng[b.l]+3.5:0;if(!r||distB(p,b)>r)continue;n+=d.dmg[b.l]*.3;q=b}if(!q)continue;p.hp-=n;if(Math.random()<.5)bordata({x:bcx(q),z:bcz(q),y0:q.y+1.6},p,1);if(p.hp<=0)cvGiu(p,null)}}
+function cvRive(){for(const p of[...S.pir]){if(p.orm)continue;let n=0,q=null;for(const b of rvB()){if(b.dead||b.grow<1)continue;const d=B[b.t],r=d.rng?d.rng[b.l]+3.5:0;if(!r||distB(p,b)>r)continue;n+=d.dmg[b.l]*.3;q=b;mira(b,p);b.spT=S.time}if(!q)continue;p.hp-=n;if(Math.random()<.5)bordata({x:bcx(q),z:bcz(q),y0:q.y+1.6},p,1);if(p.hp<=0)cvGiu(p,null)}}
 // ---- manovra: formazione dietro la capofila, poi tutti addosso alla preda
 function cvTick(dt){const all=S.fl.concat(S.pir,S.nem||[],S.rs||[]);for(const F of S.pfl||[]){const l=F.L[0];if(!l)continue;if(F.st==='va'&&cvVivo(F.t))for(const p of F.L){if(p.st==='fl'&&Math.hypot(p.x-F.t.x,p.z-F.t.z)<8){p.p=null;nbManovra(p,F.t,2.6*SPK(),dt,all);p.lot=S.time}}
    // la capofila rallenta per chi resta indietro, e le navi non si salgono addosso

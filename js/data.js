@@ -1,5 +1,5 @@
 // Virtus et Fortuna: dati di gioco. Tutti i numeri del bilanciamento stanno qui.
-const VER = '0.80.0';
+const VER = '0.81.0';
 const RES = {
   wood:{n:'Legname',g:'Costruzione',p:4}, planks:{n:'Assi',g:'Costruzione',p:7}, stone:{n:'Pietra',g:'Costruzione',p:8},
   clay:{n:'Argilla',g:'Costruzione',p:4}, bricks:{n:'Mattoni',g:'Costruzione',p:9}, tools:{n:'Attrezzi',g:'Costruzione',p:16}, glass:{n:'Vetro',g:'Costruzione',p:20},
@@ -158,6 +158,9 @@ const B = {
   powdermill:{n:'Polveriera',c:'mil',lv:['Polveriera','Mulino da polvere','Polverificio ducale'],d:'Salnitro e carbone macinati ad acqua: polvere per archibugi e cannoni.',s:[2,2],k:{g:320,planks:12,stone:14,tools:5},w:2,u:9,i:{coal:.7,salt:.5},o:{powder:1},t:14},
   stable:{n:'Allevamento di cavalli',c:'mil',lv:['Allevamento','Scuderia','Scuderia reale'],d:'Destrieri da guerra nutriti a grano.',s:[4,3],k:{g:350,planks:18,tools:6},w:3,u:9,i:{grain:1.5},o:{horses:1},t:18,}
 };
+// SERVIZI: raggio di copertura di partenza e quanto si allarga a ogni livello
+const SVZ = new Set(['well','pompieri','chapel','school','doctor','dentist','infirmary','gabella','tavern','bath','arena','garden','parco']);
+const radT = (t, l = 0) => Math.round(B[t].r * (1 + (t === 'well' ? .4 : .25) * l) * 10) / 10; // +25% a livello, +40% il pozzo
 for (const k in B) { const d = B[k]; d.id = k; d.hp ||= [220,340,500]; d.act ||= d.c;  d.u ||= 0; d.w ||= 0; }
 // il castello degli altri feudi
 B.rocca={...B.castle,n:'Castello del feudo',uniq:0,max:1,c:'mil',d:'Il castello di un altro feudo, uno solo per ciascun porto. Difende la zona e conserva merci. Insieme al suo porto raddoppia la stiva e i carichi verso casa, e fa rendere di più le botteghe e le cave del feudo.',lv:['Mastio del feudo','Rocca del feudo','Castello del feudo','Castello marchionale','Fortezza del feudo'],hp:[2200,3600,5600,8200,12000],k:{g:2500,planks:110,stone:140,bricks:60,tools:20},

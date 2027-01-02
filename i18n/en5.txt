@@ -2983,3 +2983,13 @@ I soldati scelti lasciano l’esercito e tornano a lavorare. Prima puoi decidere
 il cibo non basta => there is not enough food
 non arriva:  => not arriving: 
 Non basta => Not enough
+I manovali portano i materiali dal porto e poi arrivano i costruttori. Se vuoi fare prima premi le tre frecce in alto. => Labourers bring materials from the port, then the builders arrive. Press the three arrows at the top to speed things up.
+Un carro di mercanti è in viaggio verso il tuo mercato. Seguilo sulla strada, o premi le tre frecce in alto per fare prima. => A merchants’ cart is on its way to your market. Follow it along the road, or press the three arrows at the top to speed things up.
+copre => covers
+caselle invece di => tiles instead of
+case servite più felici => happier homes in range
+Copertura => Coverage
+Vai al castello, livello => Go to the castle, level
+Copre => Covers
+caselle intorno. => tiles around it.
+Al livello successivo => At the next level

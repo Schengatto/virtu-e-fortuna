@@ -113,7 +113,7 @@ MODEL.opera=(g,l)=>{const M=MARM,V=VERD,C='#e9dcc0',R=P.red,rig=(x,y,z,w,d,n,h)=
 const PASS={piazza:3,piazzona:8,parco:6,fontana:2,anfiteatro:4,battistero:2,tempio:3};
 {const D0=drawTrav;drawTrav=function(T){D0(T);if(S.demo&&!PLAY)return;for(const b of S.b){const n=PASS[b.t];if(!n||b.grow<1||Math.abs(b.x-CAM.sx)>45||Math.abs(b.z-CAM.sz)>45)continue;const R=Math.min(bw(b),bd(b))/2*(b.t==='anfiteatro'?.34:.78),m=Math.min(n,Math.ceil(POP()/12));for(let i=0;i<m;i++){const w=i%3===2,q=i*2.399+b.id,a=q+(w?0:T*.11*(i%2?1:-1)),r=R*(.72+.28*hsh(i,b.id)),x=bcx(b)+Math.cos(a)*r,z=bcz(b)+Math.sin(a)*r;putU('f'+(i%3+1)+(i%2),x,b.y+.05,z,w?-a-Math.PI/2:-a+(i%2?0:Math.PI),T*5+i,w||!SPD?0:.5,0,.95)}}}}
 // quanto un edificio abbellisce la zona, per il cartellino di costruzione e la scheda
-const belTx0=(t,l=0)=>{const f=INFL[t];return f&&f[0]>0&&(B[t].dec||t==='garden')?`<p class="mant">Makes the area more pleasant: <b>+${Math.round(f[0]*(1+l*.3))}</b> within ${f[1]+l} tiles.</p>`:''};
+const belTx0=(t,l=0)=>{const f=INFL[t];return f&&f[0]>0&&(B[t].dec||t==='garden')?`<p class="mant">Makes the area more pleasant: <b>+${Math.round(f[0]*(1+l*.3))}</b> within ${f[1]+l*(t==='garden'?2:1)} tiles.</p>`:''};
 const maxTxt=d=>d===B.market?"Each castle level allows one more.":d===B.rocca?"One for each other fief.":d===B.outpost?"Each level of the main castle allows one more fief.":d.max>1?"Each castle level allows this many more: "+d.max+'.':"Each castle level allows one more, and the Fortress network discovery two more.";
 {const P0=UI.p_b;UI.p_b=function(){const b=this.sel,h=P0.call(this);if(b.o||!B[b.t].dec)return h;return h+presB(b.t,b)+"<p>Nearby homes are happier and evolve more easily.</p>"}}
 
