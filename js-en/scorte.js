@@ -28,5 +28,5 @@ Object.assign(UI.acts,{limr(d){UI.limA=UI.limA===d.r?null:d.r;sfx('click');UI.si
 const Mis={on:0,el:null,t:[],n:0,gpu(){const g=rend.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');let s='';try{s=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)+''}catch(x){}return s.replace(/^ANGLE \((.*)\)$/,'$1').replace(/ Direct3D.*| \(0x.*/,'').split(',').slice(0,2).pop().trim()||s},
  set(v){this.on=v?1:0;try{localStorage.setItem('bc_mis',this.on)}catch(e){}if(!this.on){this.el?.remove();this.el=null;return}if(!this.el){this.el=document.createElement('div');this.el.id='mis';document.body.append(this.el)}},
  passo(t){if(!this.on)return;if(this.u)this.t.push(t-this.u);this.u=t;if(this.t.length<60)return;const L=this.t.sort((a,b)=>a-b),m=L.reduce((a,b)=>a+b,0)/L.length;this.t=[];this.el.textContent=Math.round(1000/m)+" frames per second, slowest "+Math.round(L[L.length-1])+' ms, '+ov.width+'×'+ov.height+', '+this.gpu()}};
-{let v=0;try{v=localStorage.getItem('bc_mis')==='1'}catch(e){}if(v)Mis.set(1);(function giro(t){requestAnimationFrame(giro);Mis.passo(t)})(0)}
+{let v=0;try{v=localStorage.getItem('bc_mis')==='1'}catch(e){}if(v)Mis.set(1)}
 UI.acts.mis=()=>{Mis.set(!Mis.on);UI.menu()};

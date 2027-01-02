@@ -152,9 +152,9 @@ function overlay(dt){const c=oc;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,
   for(let i=FX.pop.length;i--;){const f=FX.pop[i];f.t+=dt*.7;if(f.t>1){FX.pop.splice(i,1);continue}if(CAM.sd>42)continue;const s=scr(f.x,hAt(f.x,f.z)+.7+f.t*.6,f.z);if(!on(s))continue;c.globalAlpha=1-f.t*f.t;c.drawImage(rico(f.r).c,s[0]-24,s[1]-12,24,24);c.font='800 16px "Alegreya Sans",sans-serif';c.lineWidth=4;c.strokeStyle='#2b1c10';c.fillStyle='#fff';const q='+'+(Math.round(f.n*10)/10+'').replace('.',',');c.strokeText(q,s[0]+2,s[1]+6);c.fillText(q,s[0]+2,s[1]+6);c.globalAlpha=1}
   if(boxs){c.strokeStyle='#fff';c.lineWidth=2;c.fillStyle='#ffffff22';const[a,b,d,e]=boxs;c.fillRect(a,b,d-a,e-b);c.strokeRect(a,b,d-a,e-b)}}
 function simulate(d){while(d>0){const s=Math.min(.05,d);d-=s;S.time+=s;if(PLAY)waves();produce(s);if(S.u.length||S.foe.length||S.pj.length)combat(s);townsfolk(s);if(S.trv.length)travel(s);if(PLAY){vitaTick(s);gueTick(s)}if(PLAY){if(S.founded){cantTick(s);rotTick(s)}fleetTick(s);shipTick(s);pirTick(s)}rates(s);secA+=s;if(secA>=1){secA-=1;second();}if(S.over)break}}
-function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000||.016,dt=Math.min(.06,raw);last=t;if(!S||window.HOLD||!PLAY&&!S.demo)return;perf(raw);tick(dt)}
+function frame(t){requestAnimationFrame(frame);if(!Ritmo.passa(t))return;Mis.passo(t);const raw=(t-last)/1000||.016,dt=Math.min(.06,raw);last=t;if(!S||window.HOLD||!PLAY&&!S.demo)return;perf(raw);tick(dt)}
 // se il dispositivo fatica, la risoluzione scende da sola fino a restare fluida
-let pfS=0,pfN=0,pfP=0,pfX=0;function perf(d){if(!PLAY||d>.5||document.hidden)return;pfS+=d;if(++pfN<100)return;const a=pfS/pfN;pfS=pfN=0;
+let pfS=0,pfN=0,pfP=0,pfX=0;function perf(d){if(!PLAY||d>.5||document.hidden)return;pfS+=d;if(++pfN<100)return;const a=pfS/pfN;pfS=pfN=0;if(Ritmo.cap===30&&a<.042)return;
   // sotto i 45 fotogrammi al secondo si prova un passo in meno; se non serve (schermo lento, non scheda lenta) si torna indietro e non si insiste
   if(pfP){if(a>pfP*.94&&a<.036){RSC+=.1;pfX=1;pfP=0;resize();return}pfP=0}if(a>.022&&a<=.036&&!pfX&&RSC>.72){pfP=a;RSC-=.1;resize();return}if(a>.036){if(RSC>.65){RSC-=.15;resize()}else if(QUAL)setQual(0)}}
 function tick(dt){

@@ -2993,3 +2993,6 @@ Vai al castello, livello => Go to the castle, level
 Copre => Covers
 caselle intorno. => tiles around it.
 Al livello successivo => At the next level
+Fotogrammi al secondo => Frames per second
+Con 30 il dispositivo scalda e consuma meno => At 30 the device runs cooler and uses less power
+Senza limite => No limit
